@@ -1,0 +1,92 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat&display=swap");
+
+
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    font-family: "Montserrat", sans-serif;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+}
+
+main {
+    border: 10px solid black;
+    padding: 50px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+ul {
+    list-style-type: none;
+    width: 100%;
+}
+
+#input {
+    width: 200px;
+    padding: 10px;
+}
+
+#input:focus {
+    outline: none;
+}
+
+#btn {
+    width:100px;
+    border-style: none;
+    border: 1px solid black;
+    cursor: pointer;
+}
+
+#input, #btn {
+    height: 35px;
+    font-size: 1rem;
+}
+
+.right {
+    float: right;
+}
+
+.left, .right, .ability-list {
+    line-height: 160%;
+}
+
+.name {
+    margin-top: 25px;
+}
+
+.sprite {
+    height:100%;
+    width:100%;
+}
+
+.ablts-title {
+    margin-top: 35px;
+}
+
+.stats-title, .ablts-title {
+    margin-bottom: 12px;
+}
+
+.name, .stats-title, .ablts-title {
+    text-align: center;
+}
+
+.stats-content, .ablts-content {
+    padding-bottom: 15px;
+    border-bottom: 10px solid black;
+}
+
+.ability-list{
+   font-size: 1rem;
+}
