@@ -2,11 +2,12 @@
 const container = document.getElementById('container'),
       card = document.getElementById('pkmn-card'),
       submit = document.getElementById('btn'),
-      input = document.getElementById('input');
+      input = document.getElementById('input'),
+      pokedex = document.getElementById('pokedex');
 
 // create async/await function:
 const getPokemon = async () => {
-    
+
     // clear card, input field and console after each request:
     card.innerHTML = '';
     input.innerHTML = '';
@@ -16,6 +17,12 @@ const getPokemon = async () => {
     const url = 'https://pokeapi.co/api/v2/pokemon';
 
     // initialize try/fetch:
+    // if (
+    //     input.value.length > 0 &&
+    //     /^[a-zA-Z]+$/.test(input.value.length)
+    // ) {} else {
+    //     window.alert("You have to use letters only");
+    //   } 
     try {
     const response = await fetch(`${url}/${input.value.toLowerCase()}`,
         {
@@ -37,7 +44,7 @@ const getPokemon = async () => {
 
     // include names from pokeapi.json:
     names.classList.add('name');
-    names.innerText = data.name.toUpperCase();
+    names.innerText = `~ ${data.name.toUpperCase()} ~`;
     card.append(names);
     // include images from pokeapi.json:
     img.classList.add('sprite');
@@ -46,7 +53,7 @@ const getPokemon = async () => {
 
     // include stats from pokeapi.json:
     stats_title.classList.add('stats-title');
-    stats_title.innerText = 'STATS';
+    stats_title.innerText = '~ STATS ~';
     card.append(stats_title);
     // loop through stats and include aswell:
     stats.classList.add('stats-content');
@@ -62,11 +69,10 @@ const getPokemon = async () => {
 
     // include abilities from pokeapi.json:
     ablts_title.classList.add('ablts-title');
-    ablts_title.innerText = 'ABILITIES';
+    ablts_title.innerText = '~ ABILITIES ~';
     card.append(ablts_title);
     // loop through abilities and include aswell:
     ablts.classList.add('ablts-content');
-
     data.abilities.map((ablt) => {
         ablts.innerHTML += `
             <li id="abilities">
@@ -76,6 +82,25 @@ const getPokemon = async () => {
         console.log(ablt.ability.name);
     });
     card.append(ablts);
+
+    // include pokedex animation wobble upon request:
+    // pokedex.innerHTML = `
+    // <style>
+    // animation: wobble 3s ease linear;
+
+    // @keyframes wobble {
+    //     0% {
+    //         transform: scale(1);
+    //     },
+    //     50% {
+    //         transform: scale(3);
+    //     },
+    //     100% {
+    //         transform: scale(1);
+    //     }
+    // }
+    // </style>
+    // `
 
     } catch (error) {
     console.log(error, error.message);
