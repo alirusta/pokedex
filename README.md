@@ -1,13 +1,15 @@
 # Grand Pokédex
 
-A fast, tactile Pokédex built in React around [PokéAPI](https://pokeapi.co/). Search any Pokémon by name or national Pokédex number, unfold the hardware screen, inspect base stats and abilities, flip sprites, and toggle shiny forms — in English, German, and Japanese.
+A personal Pokédex built with React and the [PokéAPI](https://pokeapi.co/), designed like a classic red Pokédex that smoothly folds open to reveal each Pokémon's entry.
 
-## Features
+## Current Features
 
-- **Hardware-inspired shell:** Classic red Pokédex casing with a pulsing blue camera lens while scanning, status LEDs, and a smooth closed-to-open screen hinge (respects `prefers-reduced-motion`).
-- **Search by name or number:** Supports inputs like `pikachu`, `25`, `#25`, or `mr mime` (automatically normalized to `mr-mime`), with clear error feedback for empty queries, unknown Pokémon, and network issues.
-- **Interactive Pokémon card:** Color-coded type pills, front/back sprite preview on hover, click-to-toggle shiny form (with official artwork fallback when pixel sprites are unavailable), visual base stat bars, and abilities with hidden abilities tagged.
-- **Multilingual (EN / DE / JA):** Instant language switching for UI copy, stats, types, and official localized Pokémon names from PokéAPI species data.
+- **Pokédex hardware UI:** Classic red chassis with a pulsing camera lens while scanning, status LEDs, global sound mute toggle, and a smooth closed-to-open display bay (respecting `prefers-reduced-motion`).
+- **Instant EN / DE / JA autocomplete:** Search by English, German, or Japanese name, Pokédex number (`25`, `#25`), or special form (`Mega Charizard X`, `Glurak`, `ピカチュウ`) with keyboard navigation and popularity-aware ranking backed by a compact static index.
+- **Interactive sprite stage & game versions:** Toggle Front / Back, Shiny (front and back), and official Pokémon cries right on the sprite stage, or switch between historical game-version sprites (`Gen I · Red / Blue` through `Gen IX`) with zero extra API calls.
+- **Unified special-form switcher:** Switch between Mega, Gigantamax, and regional forms directly on the card with in-memory caching, or jump straight into a form from autocomplete.
+- **Audio & cries:** Plays official PokéAPI cries with legacy fallback and a subtle Rotom cry on search, controlled by a persisted header mute toggle.
+- **Multilingual (EN / DE / JA):** Instant language switching for UI copy, stats, types, and official localized Pokémon names.
 
 ## Tech Stack
 
@@ -38,9 +40,10 @@ npm run dev
 ```text
 src/
 ├── components/   # PokedexShell, SearchBar, PokemonCard (+ CSS Modules)
-├── hooks/        # useLanguage, usePokemon
+├── data/         # Compact static EN / DE / JA autocomplete index
+├── hooks/        # useLanguage, usePokemon, useSound
 ├── i18n/         # EN / DE / JA translations
-├── services/     # PokéAPI client and query normalization
+├── services/     # PokéAPI client, local search index, audio playback
 └── styles/       # Global tokens and Rotom backdrop
 ```
 
@@ -48,6 +51,6 @@ src/
 
 Grand Pokédex is structured to grow into a full Pokémon reference platform over time:
 
-- **Encyclopedia:** Full movesets, held items, evolution chains, and type effectiveness matchups.
+- **Encyclopedia:** Full movesets, held items, evolution chains, per-version Pokédex entries, and type effectiveness matchups.
 - **Accounts & Teams:** User accounts with saved favorites and custom team builders.
 - **Battle Simulator:** Turn-based matchup and damage calculator powered by the same core data.
