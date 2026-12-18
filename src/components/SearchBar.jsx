@@ -2,6 +2,82 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { searchPokemonIndex } from '../services/pokemonSearch'
 import styles from './SearchBar.module.css'
 
+function RotomIcon({ excited }) {
+  return (
+    <svg
+      className={excited ? styles.icon + ' ' + styles.iconExcited : styles.icon}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        d="M12 0.6 L14.6 5.2 L12.4 5.2 L13.4 7 L9.6 3.6 L11.6 3.6 Z"
+        fill="#fde68a"
+      />
+      <ellipse
+        cx="12"
+        cy="14"
+        rx="10.2"
+        ry="8.6"
+        fill="#f97316"
+        stroke="#fdba74"
+        strokeWidth="1"
+      />
+      {excited ? (
+        <g
+          fill="none"
+          stroke="#7dd3fc"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M5.6 13 L8 10.6 L10.4 13" />
+          <path d="M13.6 13 L16 10.6 L18.4 13" />
+        </g>
+      ) : (
+        <g>
+          <ellipse
+            cx="8"
+            cy="11.8"
+            rx="2.7"
+            ry="3"
+            fill="#38bdf8"
+            stroke="#e0f2fe"
+            strokeWidth="0.8"
+          />
+          <ellipse
+            cx="16"
+            cy="11.8"
+            rx="2.7"
+            ry="3"
+            fill="#38bdf8"
+            stroke="#e0f2fe"
+            strokeWidth="0.8"
+          />
+          <circle cx="8.6" cy="11.4" r="1" fill="#fff" />
+          <circle cx="16.6" cy="11.4" r="1" fill="#fff" />
+        </g>
+      )}
+      {excited ? (
+        <path
+          d="M7 16 L17 16 L15.6 19.4 L13.8 18 L12 19.8 L10.2 18 L8.4 19.4 Z"
+          fill="#fff"
+          stroke="#7c2d12"
+          strokeWidth="0.6"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M7.6 16.6 Q12 19.6 16.4 16.6"
+          fill="none"
+          stroke="#fff"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      )}
+    </svg>
+  )
+}
+
 const LISTBOX_ID = 'pokedex-suggestions'
 
 /**
@@ -13,6 +89,17 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const wrapRef = useRef(null)
+  const [isExcited, setIsExcited] = useState(false)
+  const exciteTimer = useRef(null)
+
+  useEffect(() => () => clearTimeout(exciteTimer.current), [])
+
+  // Brief happy face so even instant cached searches show it
+  function excite() {
+    clearTimeout(exciteTimer.current)
+    setIsExcited(true)
+    exciteTimer.current = setTimeout(() => setIsExcited(false), 1200)
+  }
 
   const suggestions = useMemo(() => {
     if (!query.trim()) return []
@@ -38,6 +125,7 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
     setQuery(label)
     setIsDropdownOpen(false)
     setActiveIndex(-1)
+    excite()
     onSearch(item.slug)
   }
 
@@ -70,6 +158,7 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
     event.preventDefault()
     setIsDropdownOpen(false)
     setActiveIndex(-1)
+    excite()
     onSearch(query)
   }
 
@@ -164,20 +253,13 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
           )}
         </div>
 
-        <button type="submit" className={styles.button} disabled={isLoading}>
-          <svg
-            className={styles.icon}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
+        <button
+          type="submit"
+          className={styles.button}
+          disabled={isLoading}
+          onClick={excite}
+        >
+          <RotomIcon excited={isLoading || isExcited} />
           <span>{isLoading ? t.searching : t.searchButton}</span>
         </button>
       </form>
