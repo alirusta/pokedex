@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useLanguage } from './hooks/useLanguage'
 import { usePokemon } from './hooks/usePokemon'
 import { useSound } from './hooks/useSound'
@@ -20,6 +21,17 @@ export function App() {
     selectForm,
     close,
   } = usePokemon()
+
+  // Keep the tab title and meta description in the active language and Pokémon
+  const pageTitle = pokemon
+    ? `${pokemon.names[lang] || pokemon.slug} (#${String(pokemon.id).padStart(3, '0')}) — Grand Pokédex`
+    : t.seoTitle
+  useEffect(() => {
+    document.title = pageTitle
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', t.seoDescription)
+  }, [pageTitle, t.seoDescription])
 
   function handleSearch(rawQuery) {
     if (rawQuery.trim()) {
