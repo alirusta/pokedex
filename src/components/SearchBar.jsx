@@ -16,8 +16,8 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
 
   const suggestions = useMemo(() => {
     if (!query.trim()) return []
-    return searchPokemonIndex(query, { limit: 10 })
-  }, [query])
+    return searchPokemonIndex(query, lang, { limit: 10 })
+  }, [query, lang])
 
   const showDropdown = isDropdownOpen && suggestions.length > 0
 
@@ -133,7 +133,11 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
                     role="option"
                     aria-selected={isActive}
                     className={`${styles.option} ${isActive ? styles.optionActive : ''}`}
-                    onMouseEnter={() => setActiveIndex(idx)}
+                    // mousemove, not mouseenter: an option appearing under a resting
+                    // cursor must not become the Enter target for the typed text
+                    onMouseMove={() => {
+                      if (activeIndex !== idx) setActiveIndex(idx)
+                    }}
                     onMouseDown={(event) => {
                       // Prevent input blur before selection runs
                       event.preventDefault()

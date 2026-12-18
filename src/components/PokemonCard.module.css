@@ -247,6 +247,7 @@
 }
 
 .versionSelect {
+  min-width: 0;
   max-width: 185px;
   padding: 0.28rem 0.5rem;
   border-radius: 8px;
