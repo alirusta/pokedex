@@ -9,6 +9,8 @@ import styles from './PokedexShell.module.css'
 export function PokedexShell({
   lang,
   onLangChange,
+  isMuted,
+  onToggleMute,
   t,
   isLoading,
   isOpen,
@@ -67,27 +69,71 @@ export function PokedexShell({
           </div>
         </div>
 
-        {/* Language switch: EN / DE / JA, the active one is marked as pressed */}
-        <div
-          className={styles.langGroup}
-          role="group"
-          aria-label={t.langSwitcherLabel}
-        >
-          {LANGUAGES.map((item) => {
-            const active = item.code === lang
-            return (
-              <button
-                key={item.code}
-                type="button"
-                className={`${styles.langBtn} ${active ? styles.langBtnActive : ''}`}
-                aria-pressed={active}
-                title={item.name}
-                onClick={() => onLangChange(item.code)}
+        <div className={styles.controlsCluster}>
+          {/* Global sound mute toggle persisted in localStorage */}
+          <button
+            type="button"
+            className={`${styles.muteBtn} ${isMuted ? styles.muteBtnMuted : ''}`}
+            aria-pressed={isMuted}
+            aria-label={isMuted ? t.soundOffAria : t.soundOnAria}
+            title={isMuted ? t.soundOffAria : t.soundOnAria}
+            onClick={onToggleMute}
+          >
+            {isMuted ? (
+              <svg
+                className={styles.muteIcon}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                {item.label}
-              </button>
-            )
-          })}
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            ) : (
+              <svg
+                className={styles.muteIcon}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+            )}
+          </button>
+
+          {/* Language switch: EN / DE / JA, the active one is marked as pressed */}
+          <div
+            className={styles.langGroup}
+            role="group"
+            aria-label={t.langSwitcherLabel}
+          >
+            {LANGUAGES.map((item) => {
+              const active = item.code === lang
+              return (
+                <button
+                  key={item.code}
+                  type="button"
+                  className={`${styles.langBtn} ${active ? styles.langBtnActive : ''}`}
+                  aria-pressed={active}
+                  title={item.name}
+                  onClick={() => onLangChange(item.code)}
+                >
+                  {item.label}
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
 
