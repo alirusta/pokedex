@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { playAudioSources, ROTOM_CRY_URL } from '../services/sound'
+import {
+  playAudioSources,
+  ROTOM_CRY_URL,
+  shouldPlayScanSound,
+} from '../services/sound'
 
 const MUTE_STORAGE_KEY = 'grand-pokedex-muted'
 
@@ -31,7 +35,8 @@ export function useSound() {
   }, [])
 
   const playRotomSearch = useCallback(() => {
-    if (isMuted) return
+    // Count every trigger (even muted) so spam detection stays consistent
+    if (!shouldPlayScanSound() || isMuted) return
     playAudioSources([ROTOM_CRY_URL], { volume: 0.28 })
   }, [isMuted])
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from './hooks/useLanguage'
 import { usePokemon } from './hooks/usePokemon'
 import { useSound } from './hooks/useSound'
@@ -22,6 +22,18 @@ export function App() {
     selectForm,
     close,
   } = usePokemon()
+
+  // Rotom flash + cry only on Search and Random, never Prev/Next
+  // Shiny face lasts ~1.2 s so even instant cached results show it
+  const [isScanning, setIsScanning] = useState(false)
+  const scanTimer = useRef(null)
+  useEffect(() => () => clearTimeout(scanTimer.current), [])
+  function scan() {
+    clearTimeout(scanTimer.current)
+    setIsScanning(true)
+    scanTimer.current = setTimeout(() => setIsScanning(false), 1200)
+    playRotomSearch()
+  }
 
   // Keep the tab title and meta description in the active language and Pokémon
   const pageTitle = pokemon
@@ -74,12 +86,13 @@ export function App() {
     do {
       id = 1 + Math.floor(Math.random() * MAX_DEX)
     } while (id === currentId)
+    scan()
     search(String(id))
   }
 
   function handleSearch(rawQuery) {
     if (rawQuery.trim()) {
-      playRotomSearch()
+      scan()
     }
     search(rawQuery)
   }
@@ -115,6 +128,7 @@ export function App() {
             lang={lang}
             t={t}
             isLoading={isLoading}
+            isScanning={isScanning}
             errorCode={errorCode}
             onSearch={handleSearch}
           />
