@@ -194,6 +194,24 @@ function extractVarieties(speciesData, fallbackSlug) {
         ? null
         : formatVarietyLabel(entry.pokemon.name, speciesSlug),
     }))
+    .sort((a, b) => formRank(a) - formRank(b)) // stable: same rank keeps API order
+}
+
+// Cosmetic-only forms (Pikachu costumes, caps, etc.) that don't change gameplay
+const COSMETIC_PATTERN = /-(cap|rock-star|belle|pop-star|phd|libre|cosplay)/
+
+/**
+ * Game-relevance rank for a form pill, lowest first:
+ * Base → Mega/Primal → Gigantamax → Regional → other battle forms → cosmetic.
+ */
+function formRank({ slug, isDefault }) {
+  if (isDefault) return 0
+  // Checked first so costumes like "pikachu-alola-cap" don't count as regional
+  if (COSMETIC_PATTERN.test(slug)) return 5
+  if (/-(mega|primal)/.test(slug)) return 1
+  if (slug.includes('-gmax')) return 2
+  if (/-(alola|galar|hisui|paldea)/.test(slug)) return 3
+  return 4
 }
 
 async function fetchPokemonRaw(query, { signal } = {}) {
