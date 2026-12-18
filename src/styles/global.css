@@ -51,6 +51,11 @@ body {
   display: grid;
   place-items: center;
   padding: clamp(1rem, 3vw, 2.25rem) clamp(0.75rem, 3vw, 1.5rem);
+  /* Keep content clear of notches and home indicators (viewport-fit=cover) */
+  padding-top: max(clamp(1rem, 3vw, 2.25rem), env(safe-area-inset-top));
+  padding-right: max(clamp(0.75rem, 3vw, 1.5rem), env(safe-area-inset-right));
+  padding-bottom: max(clamp(1rem, 3vw, 2.25rem), env(safe-area-inset-bottom));
+  padding-left: max(clamp(0.75rem, 3vw, 1.5rem), env(safe-area-inset-left));
 }
 
 button,
@@ -76,4 +81,23 @@ select:focus-visible {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Instant taps (no double-tap zoom delay) and a light press cue on touch */
+button,
+input,
+select,
+[role='option'] {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  button:active:not(:disabled) {
+    filter: brightness(0.92);
+  }
+
+  /* Fixed backgrounds stutter or break on mobile browsers */
+  body {
+    background-attachment: scroll;
+  }
 }
