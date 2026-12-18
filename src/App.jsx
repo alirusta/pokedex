@@ -3,6 +3,7 @@ import { useLanguage } from './hooks/useLanguage'
 import { usePokemon } from './hooks/usePokemon'
 import { useSound } from './hooks/useSound'
 import { PokedexShell } from './components/PokedexShell'
+import { LegalFooter } from './components/LegalFooter'
 import { SearchBar } from './components/SearchBar'
 import { PokemonCard } from './components/PokemonCard'
 
@@ -95,42 +96,45 @@ export function App() {
   }
 
   return (
-    <PokedexShell
-      lang={lang}
-      onLangChange={setLang}
-      isMuted={isMuted}
-      onToggleMute={toggleMute}
-      t={t}
-      isLoading={isLoading || isFormLoading}
-      isOpen={isOpen}
-      onClose={handleClose}
-      prevId={prevId}
-      nextId={nextId}
-      onNavigate={(id) => search(String(id))}
-      onRandom={handleRandom}
-      searchSlot={
-        <SearchBar
-          lang={lang}
-          t={t}
-          isLoading={isLoading}
-          errorCode={errorCode}
-          onSearch={handleSearch}
-        />
-      }
-      screenSlot={
-        pokemon ? (
-          // Keyed by slug so sprite/version state resets cleanly on each Pokémon or form
-          <PokemonCard
-            key={pokemon.slug}
-            pokemon={pokemon}
+    <>
+      <PokedexShell
+        lang={lang}
+        onLangChange={setLang}
+        isMuted={isMuted}
+        onToggleMute={toggleMute}
+        t={t}
+        isLoading={isLoading || isFormLoading}
+        isOpen={isOpen}
+        onClose={handleClose}
+        prevId={prevId}
+        nextId={nextId}
+        onNavigate={(id) => search(String(id))}
+        onRandom={handleRandom}
+        searchSlot={
+          <SearchBar
             lang={lang}
             t={t}
-            isFormLoading={isFormLoading}
-            onSelectForm={selectForm}
-            onPlayCry={playCry}
+            isLoading={isLoading}
+            errorCode={errorCode}
+            onSearch={handleSearch}
           />
-        ) : null
-      }
-    />
+        }
+        screenSlot={
+          pokemon ? (
+            // Keyed by slug so sprite/version state resets cleanly on each Pokémon or form
+            <PokemonCard
+              key={pokemon.slug}
+              pokemon={pokemon}
+              lang={lang}
+              t={t}
+              isFormLoading={isFormLoading}
+              onSelectForm={selectForm}
+              onPlayCry={playCry}
+            />
+          ) : null
+        }
+      />
+      <LegalFooter t={t} />
+    </>
   )
 }
