@@ -1,0 +1,77 @@
+:root {
+  --font-sans:
+    'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+
+  /* Pokédex hardware palette */
+  --dex-red: #dc2626;
+  --dex-red-dark: #b91c1c;
+  --dex-red-deep: #7f1d1d;
+  --dex-border: #2a0a0a;
+  --dex-bezel: #e5e7eb;
+  --dex-bezel-dark: #cbd5e1;
+  --dex-screen: #f8fafc;
+  --dex-screen-ink: #0f172a;
+  --dex-screen-muted: #475569;
+
+  /* Focus ring */
+  --focus-ring: #38bdf8;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: #f8fafc;
+  background-color: #0f1218;
+  /* Subtle Rotom backdrop nod to the original vanilla Pokédex */
+  background-image:
+    linear-gradient(180deg, rgba(13, 17, 25, 0.8), rgba(9, 12, 18, 0.92)),
+    url('/img/rotom-bg.webp');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.25rem) clamp(0.75rem, 3vw, 1.5rem);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
