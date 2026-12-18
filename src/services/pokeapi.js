@@ -13,7 +13,17 @@ export class PokeApiError extends Error {
  * Turns user input like "  Mr  Mime " or "#25" into a PokéAPI slug ("mr-mime", "25").
  */
 export function normalizeQuery(raw) {
-  return raw.trim().replace(/^#/, '').toLowerCase().replace(/\s+/g, '-')
+  const query = raw
+    .trim()
+    .replace(/^#/, '')
+    // Drop punctuation people type in names ("Mr. Mime", "Farfetch'd"); no PokéAPI slug uses it
+    .replace(/[.'’:]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+
+  // PokéAPI only accepts plain numbers, so "025" becomes "25"
+  return /^\d+$/.test(query) ? String(Number(query)) : query
 }
 
 /**

@@ -10,6 +10,7 @@ export const LANGUAGES = [
   { code: 'ja', label: 'JA', name: '日本語' },
 ]
 
+// All UI text per language. Error keys match the error codes from services/pokeapi.js.
 export const TRANSLATIONS = {
   en: {
     title: '~ GRAND POKÉDEX ~',

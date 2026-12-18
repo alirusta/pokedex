@@ -8,11 +8,13 @@ import styles from './SearchBar.module.css'
 export function SearchBar({ t, isLoading, errorCode, onSearch }) {
   const [query, setQuery] = useState('')
 
+  // Runs on button click and on Enter inside the input (native form submit)
   function handleSubmit(event) {
     event.preventDefault()
     onSearch(query)
   }
 
+  // Error codes from the API layer map to the message in the current language
   const errorMessage = errorCode
     ? (t.errors[errorCode] ?? t.errors.NETWORK_ERROR)
     : null
