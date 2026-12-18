@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatSlug } from '../services/pokeapi'
+import FormSwitcher from './FormSwitcher'
 import styles from './PokemonCard.module.css'
 
 // Background + high-contrast text color for every Pokémon type
@@ -187,26 +188,17 @@ export function PokemonCard({
 
       {/* Special-form switcher (Mega, Gigantamax, regional forms, etc.) */}
       {pokemon.varieties.length > 1 && (
-        <div className={styles.formsRow} role="group" aria-label={t.formsLabel}>
-          {pokemon.varieties.map((variety) => {
-            const active = variety.slug === pokemon.slug
-            const label = variety.isDefault ? t.baseForm : variety.label
-            return (
-              <button
-                key={variety.slug}
-                type="button"
-                className={`${styles.formPill} ${active ? styles.formPillActive : ''}`}
-                aria-pressed={active}
-                disabled={isFormLoading && !active}
-                onClick={() => {
-                  if (!active) onSelectForm(variety.slug)
-                }}
-              >
-                {label}
-              </button>
-            )
-          })}
-        </div>
+        <FormSwitcher
+          forms={pokemon.varieties.map((v) => ({
+            slug: v.slug,
+            label: v.isDefault ? t.baseForm : v.label,
+          }))}
+          activeSlug={pokemon.slug}
+          disabled={isFormLoading}
+          label={t.formsLabel}
+          moreLabel={(count) => t.moreForms.replace('{count}', count)}
+          onSelect={onSelectForm}
+        />
       )}
 
       {/* Interactive sprite stage + compact controls */}

@@ -52,48 +52,6 @@
 }
 
 /* Special-form switcher pills */
-.formsRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.formPill {
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #334155;
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 0.26rem 0.65rem;
-  border-radius: 999px;
-  cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
-}
-
-.formPill:hover:not(:disabled) {
-  background: #f1f5f9;
-  border-color: #94a3b8;
-}
-
-.formPillActive {
-  background: #0f172a;
-  border-color: #0f172a;
-  color: #f8fafc;
-}
-
-.formPillActive:hover:not(:disabled) {
-  background: #1e293b;
-  border-color: #1e293b;
-}
-
-.formPill:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
 /* Interactive sprite stage */
 .stage {
   display: flex;
@@ -358,7 +316,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stage,
-  .formPill,
   .ctrlBtn,
   .spritePixel,
   .spriteArtwork,
