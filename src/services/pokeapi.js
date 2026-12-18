@@ -1,4 +1,67 @@
+import { resolveLocalSlug } from './pokemonSearch'
+
 const API_BASE = 'https://pokeapi.co/api/v2'
+
+// In-memory caches so switching forms or revisiting a Pokémon is instant
+const pokemonCache = new Map()
+const speciesCache = new Map()
+
+// Canonical generation order and readable game labels for sprites.versions
+const GENERATION_ORDER = [
+  ['generation-i', 'Gen I'],
+  ['generation-ii', 'Gen II'],
+  ['generation-iii', 'Gen III'],
+  ['generation-iv', 'Gen IV'],
+  ['generation-v', 'Gen V'],
+  ['generation-vi', 'Gen VI'],
+  ['generation-vii', 'Gen VII'],
+  ['generation-viii', 'Gen VIII'],
+  ['generation-ix', 'Gen IX'],
+]
+
+const VERSION_LABELS = {
+  'red-blue': 'Red / Blue',
+  'red-green-japan': 'Red / Green (JP)',
+  yellow: 'Yellow',
+  gold: 'Gold',
+  silver: 'Silver',
+  crystal: 'Crystal',
+  'ruby-sapphire': 'Ruby / Sapphire',
+  emerald: 'Emerald',
+  'firered-leafgreen': 'FireRed / LeafGreen',
+  'diamond-pearl': 'Diamond / Pearl',
+  platinum: 'Platinum',
+  'heartgold-soulsilver': 'HeartGold / SoulSilver',
+  'black-white': 'Black / White',
+  'x-y': 'X / Y',
+  'omega-ruby-alpha-sapphire': 'Omega Ruby / Alpha Sapphire',
+  'ultra-sun-ultra-moon': 'Ultra Sun / Ultra Moon',
+  'lets-go-pikachu-lets-go-eevee': "Let's Go",
+  'sword-shield': 'Sword / Shield',
+  'brilliant-diamond-shining-pearl': 'BD / SP',
+  'legends-arceus': 'Legends: Arceus',
+  'scarlet-violet': 'Scarlet / Violet',
+  'legends-za': 'Legends: Z-A',
+  champions: 'Champions',
+}
+
+// Readable short labels for common regional and battle form suffixes
+const FORM_SUFFIX_LABELS = {
+  mega: 'Mega',
+  'mega-x': 'Mega X',
+  'mega-y': 'Mega Y',
+  gmax: 'Gigantamax',
+  alola: 'Alolan',
+  galar: 'Galarian',
+  hisui: 'Hisuian',
+  paldea: 'Paldean',
+  primal: 'Primal',
+  origin: 'Origin',
+  therian: 'Therian',
+  incarnate: 'Incarnate',
+  crowned: 'Crowned',
+  eternamax: 'Eternamax',
+}
 
 // Error codes mapped to localized messages in src/i18n/translations.js
 export class PokeApiError extends Error {
@@ -37,6 +100,21 @@ export function formatSlug(slug) {
 }
 
 /**
+ * Formats a variety slug like "charizard-mega-x" into a compact pill label ("Mega X").
+ */
+function formatVarietyLabel(varietySlug, speciesSlug) {
+  const prefix = `${speciesSlug}-`
+  const suffix = varietySlug.startsWith(prefix)
+    ? varietySlug.slice(prefix.length)
+    : varietySlug
+
+  if (FORM_SUFFIX_LABELS[suffix]) {
+    return FORM_SUFFIX_LABELS[suffix]
+  }
+  return formatSlug(suffix)
+}
+
+/**
  * Picks official EN / DE / JA names from a PokéAPI species response.
  * Falls back cleanly to the formatted base slug if any language is missing.
  */
@@ -63,15 +141,64 @@ function extractLocalizedNames(speciesData, fallbackSlug) {
 }
 
 /**
- * Fetches a Pokémon by name or Pokédex number, then fetches its species entry
- * for official localized names. If the species call fails, the card still works
- * using the base name.
+ * Extracts available game-version sprite sets from sprites.versions (zero extra API calls).
+ * Skips menu icon buckets and any version without at least a front sprite.
  */
-export async function fetchPokemon(rawQuery, { signal } = {}) {
-  const query = normalizeQuery(rawQuery)
-  if (!query) {
-    throw new PokeApiError('EMPTY_QUERY')
+function extractSpriteVersions(rawVersions) {
+  if (!rawVersions || typeof rawVersions !== 'object') return []
+
+  const list = []
+  for (const [genKey, genLabel] of GENERATION_ORDER) {
+    const games = rawVersions[genKey]
+    if (!games || typeof games !== 'object') continue
+
+    for (const [gameKey, spriteSet] of Object.entries(games)) {
+      if (gameKey === 'icons' || !spriteSet?.front_default) continue
+
+      const gameLabel = VERSION_LABELS[gameKey] ?? formatSlug(gameKey)
+      list.push({
+        id: `${genKey}/${gameKey}`,
+        label: `${genLabel} · ${gameLabel}`,
+        sprites: {
+          front: spriteSet.front_default ?? null,
+          back: spriteSet.back_default ?? null,
+          frontShiny: spriteSet.front_shiny ?? null,
+          backShiny: spriteSet.back_shiny ?? null,
+        },
+      })
+    }
   }
+
+  return list
+}
+
+/**
+ * Extracts species varieties (Mega, Gigantamax, regional forms, etc.)
+ * so the card can render form switcher pills.
+ */
+function extractVarieties(speciesData, fallbackSlug) {
+  if (
+    !Array.isArray(speciesData?.varieties) ||
+    speciesData.varieties.length <= 1
+  ) {
+    return []
+  }
+
+  const speciesSlug = speciesData.name || fallbackSlug
+  return speciesData.varieties
+    .filter((entry) => entry?.pokemon?.name)
+    .map((entry) => ({
+      slug: entry.pokemon.name,
+      isDefault: Boolean(entry.is_default),
+      label: entry.is_default
+        ? null
+        : formatVarietyLabel(entry.pokemon.name, speciesSlug),
+    }))
+}
+
+async function fetchPokemonRaw(query, { signal } = {}) {
+  const cached = pokemonCache.get(query)
+  if (cached) return cached
 
   let response
   try {
@@ -91,28 +218,39 @@ export async function fetchPokemon(rawQuery, { signal } = {}) {
   }
 
   const data = await response.json()
+  pokemonCache.set(query, data)
+  pokemonCache.set(data.name, data)
+  return data
+}
 
-  // Fetch localized species names without blocking the card if species fails
-  let speciesData = null
+async function fetchSpeciesRaw(speciesUrl, { signal } = {}) {
+  const cached = speciesCache.get(speciesUrl)
+  if (cached) return cached
+
   try {
-    const speciesUrl =
-      data.species?.url || `${API_BASE}/pokemon-species/${data.id}`
-    const speciesResponse = await fetch(speciesUrl, { signal })
-    if (speciesResponse.ok) {
-      speciesData = await speciesResponse.json()
-    }
+    const response = await fetch(speciesUrl, { signal })
+    if (!response.ok) return null
+    const data = await response.json()
+    speciesCache.set(speciesUrl, data)
+    return data
   } catch (err) {
     if (err.name === 'AbortError') throw err
-    // Graceful fallback: keep base slug name
+    return null
   }
+}
 
+function buildPokemonModel(data, speciesData) {
   const artwork = data.sprites?.other?.['official-artwork']
-
   return {
-    id: data.id,
+    id: speciesData?.id ?? data.id,
+    pokemonId: data.id,
     slug: data.name,
     names: extractLocalizedNames(speciesData, data.name),
     types: data.types.map((entry) => entry.type.name),
+    cries: {
+      latest: data.cries?.latest ?? null,
+      legacy: data.cries?.legacy ?? null,
+    },
     sprites: {
       front: data.sprites?.front_default ?? null,
       back: data.sprites?.back_default ?? null,
@@ -121,6 +259,8 @@ export async function fetchPokemon(rawQuery, { signal } = {}) {
       artwork: artwork?.front_default ?? null,
       artworkShiny: artwork?.front_shiny ?? null,
     },
+    versions: extractSpriteVersions(data.sprites?.versions),
+    varieties: extractVarieties(speciesData, data.name),
     stats: data.stats.map((entry) => ({
       key: entry.stat.name,
       value: entry.base_stat,
@@ -131,4 +271,23 @@ export async function fetchPokemon(rawQuery, { signal } = {}) {
       isHidden: entry.is_hidden,
     })),
   }
+}
+
+/**
+ * Fetches a Pokémon by name, localized name, form slug, or Pokédex number,
+ * then fetches its species entry for official localized names and varieties.
+ */
+export async function fetchPokemon(rawQuery, { signal } = {}) {
+  const resolved = resolveLocalSlug(rawQuery)
+  const query = resolved || normalizeQuery(rawQuery)
+  if (!query) {
+    throw new PokeApiError('EMPTY_QUERY')
+  }
+
+  const data = await fetchPokemonRaw(query, { signal })
+  const speciesUrl =
+    data.species?.url || `${API_BASE}/pokemon-species/${data.id}`
+  const speciesData = await fetchSpeciesRaw(speciesUrl, { signal })
+
+  return buildPokemonModel(data, speciesData)
 }

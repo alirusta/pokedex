@@ -35,26 +35,40 @@ function getStatBarColor(value) {
 }
 
 /**
- * Picks the best available sprite for the current hover + shiny state,
- * falling back to official artwork if pixel sprites are missing or fail to load.
+ * Picks the best available sprite for the active version + front/back + shiny state.
+ * Falls back to official artwork (normal or shiny) when default pixel sprites are missing.
  */
-function pickSprite(sprites, { isShiny, isHovered, forceArtwork }) {
+function pickSprite(
+  activeSprites,
+  fallbackSprites,
+  { isShiny, isBack, isCustomVersion, forceArtwork },
+) {
   if (!forceArtwork) {
     if (isShiny) {
-      if (isHovered && sprites.backShiny)
-        return { src: sprites.backShiny, isPixel: true }
-      if (sprites.frontShiny) return { src: sprites.frontShiny, isPixel: true }
+      if (isBack && activeSprites.backShiny) {
+        return { src: activeSprites.backShiny, isPixel: true }
+      }
+      if (activeSprites.frontShiny) {
+        return { src: activeSprites.frontShiny, isPixel: true }
+      }
     } else {
-      if (isHovered && sprites.back) return { src: sprites.back, isPixel: true }
-      if (sprites.front) return { src: sprites.front, isPixel: true }
+      if (isBack && activeSprites.back) {
+        return { src: activeSprites.back, isPixel: true }
+      }
+      if (activeSprites.front) {
+        return { src: activeSprites.front, isPixel: true }
+      }
     }
   }
 
-  if (isShiny && sprites.artworkShiny) {
-    return { src: sprites.artworkShiny, isPixel: false }
-  }
-  if (sprites.artwork) {
-    return { src: sprites.artwork, isPixel: false }
+  // Only fall back to official artwork on the Default / Latest view
+  if (!isCustomVersion) {
+    if (isShiny && fallbackSprites.artworkShiny) {
+      return { src: fallbackSprites.artworkShiny, isPixel: false }
+    }
+    if (fallbackSprites.artwork) {
+      return { src: fallbackSprites.artwork, isPixel: false }
+    }
   }
 
   return { src: null, isPixel: false }
@@ -62,11 +76,22 @@ function pickSprite(sprites, { isShiny, isHovered, forceArtwork }) {
 
 /**
  * Displays a single Pokémon's Pokédex entry: number, localized name, type pills,
- * interactive front/back/shiny sprite, base stat bars, and abilities.
+ * special-form switcher, sprite stage with Front/Back, Shiny, Cry & Version controls,
+ * base stat bars, and abilities.
  */
-export function PokemonCard({ pokemon, lang, t }) {
+export function PokemonCard({
+  pokemon,
+  lang,
+  t,
+  isFormLoading,
+  onSelectForm,
+  onPlayCry,
+}) {
+  // Kept as a clean top-level state so it can drive future per-version moves,
+  // Pokédex flavor text, and backend queries without restructuring the card.
+  const [selectedVersion, setSelectedVersion] = useState('default')
+  const [isBack, setIsBack] = useState(false)
   const [isShiny, setIsShiny] = useState(false)
-  const [isHovered, setIsHovered] = useState(false)
   const [pixelFailed, setPixelFailed] = useState(false)
 
   // Localized name for the active language; updates instantly when switching language
@@ -74,11 +99,63 @@ export function PokemonCard({ pokemon, lang, t }) {
   // National Pokédex number, padded to three digits (#025)
   const dexNumber = `#${String(pokemon.id).padStart(3, '0')}`
 
-  const { src, isPixel } = pickSprite(pokemon.sprites, {
-    isShiny,
-    isHovered,
+  const versionEntry =
+    selectedVersion === 'default'
+      ? null
+      : (pokemon.versions.find((v) => v.id === selectedVersion) ?? null)
+
+  const activeSprites = versionEntry ? versionEntry.sprites : pokemon.sprites
+  const isCustomVersion = Boolean(versionEntry)
+
+  const hasBack = Boolean(activeSprites.back || activeSprites.backShiny)
+  const hasShiny = Boolean(
+    activeSprites.frontShiny ||
+    activeSprites.backShiny ||
+    (!isCustomVersion && pokemon.sprites.artworkShiny),
+  )
+  const hasCry = Boolean(pokemon.cries?.latest || pokemon.cries?.legacy)
+
+  const { src, isPixel } = pickSprite(activeSprites, pokemon.sprites, {
+    isShiny: isShiny && hasShiny,
+    isBack: isBack && hasBack,
+    isCustomVersion,
     forceArtwork: pixelFailed,
   })
+
+  function handleVersionChange(event) {
+    const nextId = event.target.value
+    setSelectedVersion(nextId)
+    setPixelFailed(false)
+
+    const nextEntry =
+      nextId === 'default'
+        ? null
+        : (pokemon.versions.find((v) => v.id === nextId) ?? null)
+    const nextSprites = nextEntry ? nextEntry.sprites : pokemon.sprites
+
+    // Cleanly reset active flags if the chosen game version lacks back or shiny sprites
+    if (!nextSprites.back && !nextSprites.backShiny) {
+      setIsBack(false)
+    }
+    const nextHasShiny = Boolean(
+      nextSprites.frontShiny ||
+      nextSprites.backShiny ||
+      (!nextEntry && pokemon.sprites.artworkShiny),
+    )
+    if (!nextHasShiny) {
+      setIsShiny(false)
+    }
+  }
+
+  function handleToggleShiny() {
+    if (!hasShiny) return
+    setIsShiny((prev) => !prev)
+  }
+
+  const spriteAltParts = [displayName]
+  if (isBack && hasBack) spriteAltParts.push(t.spriteBack)
+  if (isShiny && hasShiny) spriteAltParts.push(t.shinyActive)
+  const spriteAlt = spriteAltParts.join(' — ')
 
   return (
     <article className={styles.card} aria-label={displayName}>
@@ -108,38 +185,113 @@ export function PokemonCard({ pokemon, lang, t }) {
         </div>
       </header>
 
-      <div className={styles.stageWrap}>
-        {/* Sprite stage: hover shows the back sprite, click toggles the shiny form */}
+      {/* Special-form switcher (Mega, Gigantamax, regional forms, etc.) */}
+      {pokemon.varieties.length > 1 && (
+        <div className={styles.formsRow} role="group" aria-label={t.formsLabel}>
+          {pokemon.varieties.map((variety) => {
+            const active = variety.slug === pokemon.slug
+            const label = variety.isDefault ? t.baseForm : variety.label
+            return (
+              <button
+                key={variety.slug}
+                type="button"
+                className={`${styles.formPill} ${active ? styles.formPillActive : ''}`}
+                aria-pressed={active}
+                disabled={isFormLoading && !active}
+                onClick={() => {
+                  if (!active) onSelectForm(variety.slug)
+                }}
+              >
+                {label}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {/* Interactive sprite stage + compact controls */}
+      <div
+        className={`${styles.stage} ${isShiny && hasShiny ? styles.stageShiny : ''}`}
+      >
         <button
           type="button"
-          className={`${styles.stage} ${isShiny ? styles.stageShiny : ''}`}
-          aria-pressed={isShiny}
+          className={styles.spriteTrigger}
+          onClick={handleToggleShiny}
+          disabled={!hasShiny}
           aria-label={t.shinyToggleAria}
-          onClick={() => setIsShiny((prev) => !prev)}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
+          aria-pressed={isShiny && hasShiny}
         >
-          <span
-            className={`${styles.shinyBadge} ${isShiny ? styles.shinyBadgeActive : ''}`}
-            aria-hidden="true"
-          >
-            <span>✦</span>
-            <span>{isShiny ? t.shinyActive : t.shinyHint}</span>
-          </span>
-
           {src ? (
             <img
               src={src}
-              alt={isShiny ? `${displayName} (${t.shinyActive})` : displayName}
+              alt={spriteAlt}
               className={isPixel ? styles.spritePixel : styles.spriteArtwork}
               onError={() => {
-                if (isPixel) setPixelFailed(true)
+                if (isPixel && !isCustomVersion) setPixelFailed(true)
               }}
             />
           ) : (
             <span className={styles.noSprite}>{t.noSprite}</span>
           )}
         </button>
+
+        <div className={styles.stageControls}>
+          <div className={styles.stageButtons}>
+            <button
+              type="button"
+              className={`${styles.ctrlBtn} ${isBack && hasBack ? styles.ctrlBtnActive : ''}`}
+              aria-pressed={isBack && hasBack}
+              aria-label={t.spriteViewAria}
+              disabled={!hasBack}
+              onClick={() => setIsBack((prev) => !prev)}
+            >
+              <span aria-hidden="true">⇄</span>
+              <span>{isBack && hasBack ? t.spriteBack : t.spriteFront}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`${styles.ctrlBtn} ${isShiny && hasShiny ? styles.ctrlBtnShiny : ''}`}
+              aria-pressed={isShiny && hasShiny}
+              aria-label={t.shinyToggleAria}
+              disabled={!hasShiny}
+              onClick={handleToggleShiny}
+            >
+              <span aria-hidden="true">✨</span>
+              <span>{t.shinyLabel}</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.ctrlBtn}
+              aria-label={t.cryAria}
+              disabled={!hasCry}
+              onClick={() => onPlayCry(pokemon.cries)}
+            >
+              <span aria-hidden="true">🔊</span>
+              <span>{t.cryLabel}</span>
+            </button>
+          </div>
+
+          {pokemon.versions.length > 0 && (
+            <label className={styles.versionWrap}>
+              <span className={styles.versionLabel}>{t.versionLabel}</span>
+              <select
+                className={styles.versionSelect}
+                value={selectedVersion}
+                onChange={handleVersionChange}
+                aria-label={t.versionLabel}
+              >
+                <option value="default">{t.versionDefault}</option>
+                {pokemon.versions.map((ver) => (
+                  <option key={ver.id} value={ver.id}>
+                    {ver.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
       </div>
 
       {/* Base stats with a bar for each value (scaled to the maximum base stat of 255) */}
