@@ -132,9 +132,25 @@
 }
 
 .icon {
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.iconExcited {
+  transform: scale(1.12) rotate(-6deg);
+  filter: drop-shadow(0 0 3px rgba(125, 211, 252, 0.85));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    transition: none;
+  }
+
+  .iconExcited {
+    transform: none;
+  }
 }
 
 .error {
