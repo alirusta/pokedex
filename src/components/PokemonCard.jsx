@@ -97,6 +97,10 @@ export function PokemonCard({
 
   // Localized name for the active language; updates instantly when switching language
   const displayName = pokemon.names[lang] || formatSlug(pokemon.slug)
+  const genus = pokemon.genus[lang]
+  const flavorText = pokemon.flavorText[lang]
+  const measure = (value, unit) =>
+    `${value.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${unit}`
   // National Pokédex number, padded to three digits (#025)
   const dexNumber = `#${String(pokemon.id).padStart(3, '0')}`
 
@@ -165,6 +169,7 @@ export function PokemonCard({
           <span className={styles.dexNumber}>{dexNumber}</span>
           <h2 className={styles.name}>{displayName}</h2>
         </div>
+        {genus && <p className={styles.genus}>{genus}</p>}
 
         <div className={styles.types}>
           {pokemon.types.map((typeKey) => {
@@ -284,6 +289,21 @@ export function PokemonCard({
             </label>
           )}
         </div>
+      </div>
+
+      {/* Pokédex entry (newest game) with height and weight */}
+      <div className={styles.entry}>
+        {flavorText && <p className={styles.flavor}>{flavorText}</p>}
+        <dl className={styles.measures}>
+          <div className={styles.measure}>
+            <dt>{t.heightLabel}</dt>
+            <dd>{measure(pokemon.heightM, 'm')}</dd>
+          </div>
+          <div className={styles.measure}>
+            <dt>{t.weightLabel}</dt>
+            <dd>{measure(pokemon.weightKg, 'kg')}</dd>
+          </div>
+        </dl>
       </div>
 
       {/* Base stats with a bar for each value (scaled to the maximum base stat of 255) */}

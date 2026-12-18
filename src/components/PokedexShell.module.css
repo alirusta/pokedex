@@ -400,7 +400,45 @@
 }
 
 /* Thumb-friendly tap targets on touch screens */
+.dexNav {
+  display: flex;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.navBtn {
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.navBtn:disabled,
+.muteBtn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navBtn:not(:disabled):hover {
+    background: #fee2e2;
+    border-color: #dc2626;
+  }
+}
+
 @media (pointer: coarse) {
+  .navBtn {
+    min-height: 40px;
+    min-width: 40px;
+  }
+
   .muteBtn {
     min-width: 44px;
     min-height: 44px;
