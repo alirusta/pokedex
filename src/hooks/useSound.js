@@ -1,0 +1,52 @@
+import { useCallback, useEffect, useState } from 'react'
+import { playAudioSources, ROTOM_CRY_URL } from '../services/sound'
+
+const MUTE_STORAGE_KEY = 'grand-pokedex-muted'
+
+function readInitialMuted() {
+  try {
+    return window.localStorage.getItem(MUTE_STORAGE_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Manages global sound mute state (persisted in localStorage)
+ * and provides safe helpers for Rotom search audio and Pokémon cries.
+ */
+export function useSound() {
+  const [isMuted, setIsMuted] = useState(readInitialMuted)
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(MUTE_STORAGE_KEY, String(isMuted))
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }, [isMuted])
+
+  const toggleMute = useCallback(() => {
+    setIsMuted((prev) => !prev)
+  }, [])
+
+  const playRotomSearch = useCallback(() => {
+    if (isMuted) return
+    playAudioSources([ROTOM_CRY_URL], { volume: 0.28 })
+  }, [isMuted])
+
+  const playCry = useCallback(
+    (cries) => {
+      if (isMuted || !cries) return
+      playAudioSources([cries.latest, cries.legacy], { volume: 0.45 })
+    },
+    [isMuted],
+  )
+
+  return {
+    isMuted,
+    toggleMute,
+    playRotomSearch,
+    playCry,
+  }
+}
