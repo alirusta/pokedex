@@ -13,6 +13,36 @@ export const LANGUAGES = [
 // All UI text per language. Error keys match the error codes from services/pokeapi.js.
 export const TRANSLATIONS = {
   en: {
+    legal: {
+      fanProject: 'Unofficial fan project',
+      close: 'Close',
+      credits: {
+        label: 'Legal & Credits',
+        title: 'Legal & Credits',
+        body: [
+          'Grand Pokédex is an unofficial, non-commercial fan and portfolio project. It is not affiliated with, endorsed, sponsored, or approved by Nintendo, Creatures Inc., GAME FREAK Inc., or The Pokémon Company.',
+          'Pokémon and all Pokémon character names, sprites, and cries are trademarks and © of Nintendo, Creatures Inc., and GAME FREAK Inc. They are used here for non-commercial fan purposes only.',
+          'Pokémon data, sprites, and cries are provided by PokéAPI (pokeapi.co), open source under the BSD-3-Clause license. The Montserrat font is self-hosted under the SIL Open Font License 1.1.',
+        ],
+      },
+      privacy: {
+        label: 'Privacy',
+        title: 'Privacy',
+        body: [
+          "Once this site is deployed, this link will redirect to the Privacy Policy on the author's personal website.",
+          'Current behavior: no user accounts, no analytics, and no tracking cookies. Your language and mute preferences stay locally in your browser (localStorage).',
+          'Technically necessary requests go to PokéAPI and GitHub to load Pokémon data, sprites, and cries. Fonts are self-hosted, so no requests go to Google.',
+        ],
+      },
+      impressum: {
+        label: 'Impressum',
+        title: 'Impressum',
+        body: [
+          "Once this site is deployed, this link will redirect to the Impressum (legal notice under § 5 DDG) on the author's personal website.",
+          'No personal address is stored in this public repository.',
+        ],
+      },
+    },
     title: '~ GRAND POKÉDEX ~',
     subtitle: 'Search by name or number',
     seoTitle:
@@ -87,6 +117,36 @@ export const TRANSLATIONS = {
     },
   },
   de: {
+    legal: {
+      fanProject: 'Inoffizielles Fanprojekt',
+      close: 'Schließen',
+      credits: {
+        label: 'Rechtliches & Credits',
+        title: 'Rechtliches & Credits',
+        body: [
+          'Grand Pokédex ist ein inoffizielles, nicht-kommerzielles Fan- und Portfolioprojekt. Es steht in keiner Verbindung zu Nintendo, Creatures Inc., GAME FREAK Inc. oder The Pokémon Company und wird von diesen weder unterstützt, gesponsert noch genehmigt.',
+          'Pokémon sowie alle Namen, Sprites und Rufe der Pokémon-Figuren sind Marken und © von Nintendo, Creatures Inc. und GAME FREAK Inc. Sie werden hier ausschließlich zu nicht-kommerziellen Fanzwecken verwendet.',
+          'Pokémon-Daten, Sprites und Rufe stammen von PokéAPI (pokeapi.co), Open Source unter der BSD-3-Clause-Lizenz. Die Schrift Montserrat wird lokal unter der SIL Open Font License 1.1 bereitgestellt.',
+        ],
+      },
+      privacy: {
+        label: 'Datenschutz',
+        title: 'Datenschutz',
+        body: [
+          'Sobald diese Seite veröffentlicht ist, führt dieser Link zur Datenschutzerklärung auf der persönlichen Website des Autors.',
+          'Aktueller Stand: keine Benutzerkonten, keine Analyse-Tools und keine Tracking-Cookies. Sprach- und Stummschaltungs-Einstellungen bleiben lokal in deinem Browser (localStorage).',
+          'Technisch notwendige Anfragen gehen an PokéAPI und GitHub, um Pokémon-Daten, Sprites und Rufe zu laden. Schriften werden lokal bereitgestellt, es gehen keine Anfragen an Google.',
+        ],
+      },
+      impressum: {
+        label: 'Impressum',
+        title: 'Impressum',
+        body: [
+          'Sobald diese Seite veröffentlicht ist, führt dieser Link zum Impressum (Angaben gemäß § 5 DDG) auf der persönlichen Website des Autors.',
+          'In diesem öffentlichen Repository wird keine private Anschrift gespeichert.',
+        ],
+      },
+    },
     title: '~ GRAND POKÉDEX ~',
     subtitle: 'Suche nach Name oder Nummer',
     seoTitle: 'Grand Pokédex — Alle 1.025 Pokémon, Formen, Sprites & Rufe',
@@ -160,6 +220,36 @@ export const TRANSLATIONS = {
     },
   },
   ja: {
+    legal: {
+      fanProject: '非公式ファンプロジェクト',
+      close: '閉じる',
+      credits: {
+        label: '権利表記',
+        title: '権利表記',
+        body: [
+          'Grand Pokédexは非公式・非営利のファンおよびポートフォリオプロジェクトです。任天堂、株式会社クリーチャーズ、株式会社ゲームフリーク、株式会社ポケモンとは一切関係がなく、承認・後援・提携を受けたものではありません。',
+          'ポケモンおよびポケモンのキャラクター名、スプライト、鳴き声は任天堂、株式会社クリーチャーズ、株式会社ゲームフリークの商標および著作物です。非営利のファン目的でのみ使用しています。',
+          'ポケモンのデータ、スプライト、鳴き声はPokéAPI（pokeapi.co、BSD-3-Clauseライセンスのオープンソース）から提供されています。フォントMontserratはSIL Open Font License 1.1のもとでセルフホストしています。',
+        ],
+      },
+      privacy: {
+        label: 'プライバシー',
+        title: 'プライバシー',
+        body: [
+          'このサイトの公開後、このリンクは作者の個人サイトのプライバシーポリシーへ移動します。',
+          '現在の仕様：ユーザーアカウント、アクセス解析、トラッキングCookieはありません。言語とミュートの設定はブラウザ内（localStorage）にのみ保存されます。',
+          'ポケモンのデータ、スプライト、鳴き声を読み込むため、技術的に必要なリクエストのみをPokéAPIとGitHubに送信します。フォントはセルフホストのため、Googleへのリクエストはありません。',
+        ],
+      },
+      impressum: {
+        label: '運営者情報',
+        title: '運営者情報',
+        body: [
+          'このサイトの公開後、このリンクは作者の個人サイトの運営者情報（ドイツ法 § 5 DDG に基づくImpressum）へ移動します。',
+          'この公開リポジトリには個人の住所を保存していません。',
+        ],
+      },
+    },
     title: '~ GRAND POKÉDEX ~',
     subtitle: '名前か図鑑番号で検索',
     seoTitle: 'グランド図鑑 — 全1025匹のポケモン・フォルム・スプライト・鳴き声',
