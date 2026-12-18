@@ -15,6 +15,10 @@ export const TRANSLATIONS = {
   en: {
     title: '~ GRAND POKÉDEX ~',
     subtitle: 'Search by name or number',
+    seoTitle:
+      'Grand Pokédex — Search All 1,025 Pokémon, Forms, Sprites & Cries',
+    seoDescription:
+      'Search all 1,025 Pokémon by name or number: localized names in English, German and Japanese, stats, abilities, regional and Mega forms, shiny sprites and cries.',
     langSwitcherLabel: 'Language',
     soundOnAria: 'Sound on — click to mute',
     soundOffAria: 'Sound muted — click to unmute',
@@ -79,6 +83,9 @@ export const TRANSLATIONS = {
   de: {
     title: '~ GRAND POKÉDEX ~',
     subtitle: 'Suche nach Name oder Nummer',
+    seoTitle: 'Grand Pokédex — Alle 1.025 Pokémon, Formen, Sprites & Rufe',
+    seoDescription:
+      'Durchsuche alle 1.025 Pokémon nach Name oder Nummer: Namen auf Deutsch, Englisch und Japanisch, Werte, Fähigkeiten, Regional- und Mega-Formen, Shiny-Sprites und Rufe.',
     langSwitcherLabel: 'Sprache',
     soundOnAria: 'Ton an — zum Stummschalten klicken',
     soundOffAria: 'Ton stumm — zum Einschalten klicken',
@@ -143,6 +150,9 @@ export const TRANSLATIONS = {
   ja: {
     title: '~ GRAND POKÉDEX ~',
     subtitle: '名前か図鑑番号で検索',
+    seoTitle: 'グランド図鑑 — 全1025匹のポケモン・フォルム・スプライト・鳴き声',
+    seoDescription:
+      '全1025匹のポケモンを名前か図鑑番号で検索。日本語・英語・ドイツ語の名前、種族値、特性、リージョンフォームやメガシンカ、色違いスプライト、鳴き声を収録。',
     langSwitcherLabel: '言語',
     soundOnAria: 'サウンドオン — クリックでミュート',
     soundOffAria: 'ミュート中 — クリックでサウンドオン',

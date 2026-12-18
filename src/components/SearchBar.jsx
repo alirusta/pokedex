@@ -94,6 +94,10 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
             id="pokedex-search"
             type="search"
             role="combobox"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             aria-expanded={showDropdown}
             aria-controls={LISTBOX_ID}
             aria-autocomplete="list"

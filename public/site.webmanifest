@@ -1,0 +1,17 @@
+{
+  "name": "Grand Pokédex",
+  "short_name": "Pokédex",
+  "description": "Search all 1,025 Pokémon by name or number: localized names in English, German and Japanese, stats, abilities, regional and Mega forms, shiny sprites and cries.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#dc2626",
+  "background_color": "#0f1218",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
