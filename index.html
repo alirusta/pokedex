@@ -1,26 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="index.css">
-    <title>PokéDex</title>
-</head>
-<body>
-
-    <img id="pokedex" src="pokedex.jpg" alt="">
-
-    <h2 id="main-title">~ GRAND POKÉDEX ~</h2>
-
-    <main id="container">
-        <input  type="text" id="input" placeholder="search pokédex . . .">
-
-        <input onclick="getPokemon()" id="btn" type="button" value="🔎🐉">
-        
-        <div id="pkmn-card"></div>
-    </main>
-
-    <script src="index.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Grand Pokédex — look up Pokémon by name or number with localized names, stats, abilities, and shiny sprites."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>Grand Pokédex</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
