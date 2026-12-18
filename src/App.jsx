@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useLanguage } from './hooks/useLanguage'
 import { usePokemon } from './hooks/usePokemon'
 import { useSound } from './hooks/useSound'
@@ -33,6 +33,49 @@ export function App() {
       ?.setAttribute('content', t.seoDescription)
   }, [pageTitle, t.seoDescription])
 
+  // Shareable ?pokemon=<slug> URLs: load on start and on Back/Forward.
+  // Those loads replace the entry (canonical slug) instead of pushing a new one.
+  const replaceUrlRef = useRef(false)
+  useEffect(() => {
+    function loadFromUrl() {
+      const slug = new URLSearchParams(window.location.search).get('pokemon')
+      if (slug) {
+        replaceUrlRef.current = true
+        search(slug)
+      } else {
+        close()
+      }
+    }
+    if (new URLSearchParams(window.location.search).has('pokemon')) {
+      loadFromUrl()
+    }
+    window.addEventListener('popstate', loadFromUrl)
+    return () => window.removeEventListener('popstate', loadFromUrl)
+  }, [search, close])
+
+  useEffect(() => {
+    if (!isOpen || !pokemon) return
+    const url = new URL(window.location.href)
+    const replace = replaceUrlRef.current
+    replaceUrlRef.current = false
+    if (url.searchParams.get('pokemon') === pokemon.slug) return
+    url.searchParams.set('pokemon', pokemon.slug)
+    window.history[replace ? 'replaceState' : 'pushState'](null, '', url)
+  }, [isOpen, pokemon])
+
+  // Dex navigation over National Dex 1–1025, wrapping at both ends
+  const MAX_DEX = 1025
+  const currentId = isOpen && pokemon ? pokemon.id : null
+  const prevId = currentId && (currentId === 1 ? MAX_DEX : currentId - 1)
+  const nextId = currentId && (currentId === MAX_DEX ? 1 : currentId + 1)
+  function handleRandom() {
+    let id
+    do {
+      id = 1 + Math.floor(Math.random() * MAX_DEX)
+    } while (id === currentId)
+    search(String(id))
+  }
+
   function handleSearch(rawQuery) {
     if (rawQuery.trim()) {
       playRotomSearch()
@@ -43,6 +86,11 @@ export function App() {
   // Closing hides the Close button, so move keyboard focus back to the search field
   function handleClose() {
     close()
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('pokemon')) {
+      url.searchParams.delete('pokemon')
+      window.history.pushState(null, '', url)
+    }
     document.getElementById('pokedex-search')?.focus()
   }
 
@@ -56,6 +104,10 @@ export function App() {
       isLoading={isLoading || isFormLoading}
       isOpen={isOpen}
       onClose={handleClose}
+      prevId={prevId}
+      nextId={nextId}
+      onNavigate={(id) => search(String(id))}
+      onRandom={handleRandom}
       searchSlot={
         <SearchBar
           lang={lang}
