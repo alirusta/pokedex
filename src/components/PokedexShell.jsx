@@ -6,6 +6,8 @@ import styles from './PokedexShell.module.css'
  * Shows a compact closed state with the search bar, then smoothly unfolds
  * the display bay when a Pokémon is loaded.
  */
+const pad = (id) => String(id).padStart(3, '0')
+
 export function PokedexShell({
   lang,
   onLangChange,
@@ -15,6 +17,10 @@ export function PokedexShell({
   isLoading,
   isOpen,
   onClose,
+  prevId,
+  nextId,
+  onNavigate,
+  onRandom,
   searchSlot,
   screenSlot,
 }) {
@@ -70,6 +76,30 @@ export function PokedexShell({
         </div>
 
         <div className={styles.controlsCluster}>
+          <button
+            type="button"
+            className={styles.muteBtn}
+            aria-label={t.randomAria}
+            title={t.randomLabel}
+            onClick={onRandom}
+            disabled={isLoading}
+          >
+            <svg
+              className={styles.muteIcon}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" />
+              <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" />
+              <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+            </svg>
+          </button>
           {/* Global sound mute toggle persisted in localStorage */}
           <button
             type="button"
@@ -181,9 +211,40 @@ export function PokedexShell({
 
                 <div className={styles.screen}>{screenSlot}</div>
 
-                <div className={styles.bezelBottom} aria-hidden="true">
-                  <span className={styles.powerDot} />
-                  <div className={styles.speaker}>
+                <div className={styles.bezelBottom}>
+                  <span className={styles.powerDot} aria-hidden="true" />
+                  {prevId && (
+                    <nav className={styles.dexNav} aria-label="Pokédex">
+                      <button
+                        type="button"
+                        className={styles.navBtn}
+                        onClick={() => onNavigate(prevId)}
+                        disabled={isLoading}
+                        aria-label={t.prevAria.replace('{id}', pad(prevId))}
+                      >
+                        ◀ #{pad(prevId)}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.navBtn}
+                        onClick={onRandom}
+                        disabled={isLoading}
+                        aria-label={t.randomAria}
+                      >
+                        {t.randomLabel}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.navBtn}
+                        onClick={() => onNavigate(nextId)}
+                        disabled={isLoading}
+                        aria-label={t.nextAria.replace('{id}', pad(nextId))}
+                      >
+                        #{pad(nextId)} ▶
+                      </button>
+                    </nav>
+                  )}
+                  <div className={styles.speaker} aria-hidden="true">
                     <span className={styles.speakerSlit} />
                     <span className={styles.speakerSlit} />
                     <span className={styles.speakerSlit} />

@@ -257,6 +257,35 @@ async function fetchSpeciesRaw(speciesUrl, { signal } = {}) {
   }
 }
 
+// PokéAPI tags Japanese as "ja" (kanji) or "ja-Hrkt" (kana); prefer kanji, then English
+const LANG_CANDIDATES = {
+  en: ['en'],
+  de: ['de', 'en'],
+  ja: ['ja', 'ja-Hrkt', 'en'],
+}
+
+/**
+ * Picks the last (newest game) entry per UI language from a species list
+ * like genera or flavor_text_entries, falling back to English.
+ */
+function extractLocalized(entries, field) {
+  const result = {}
+  if (!Array.isArray(entries)) return result
+  for (const [code, candidates] of Object.entries(LANG_CANDIDATES)) {
+    for (const candidate of candidates) {
+      const match = entries.findLast((e) => e?.language?.name === candidate)
+      if (match?.[field]) {
+        result[code] = match[field]
+          .replace(/[\f\n\r\t]+/g, ' ')
+          .replace(/\s{2,}/g, ' ')
+          .trim()
+        break
+      }
+    }
+  }
+  return result
+}
+
 function buildPokemonModel(data, speciesData) {
   const artwork = data.sprites?.other?.['official-artwork']
   return {
@@ -264,6 +293,13 @@ function buildPokemonModel(data, speciesData) {
     pokemonId: data.id,
     slug: data.name,
     names: extractLocalizedNames(speciesData, data.name),
+    genus: extractLocalized(speciesData?.genera, 'genus'),
+    flavorText: extractLocalized(
+      speciesData?.flavor_text_entries,
+      'flavor_text',
+    ),
+    heightM: data.height / 10,
+    weightKg: data.weight / 10,
     types: data.types.map((entry) => entry.type.name),
     cries: {
       latest: data.cries?.latest ?? null,

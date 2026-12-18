@@ -349,3 +349,51 @@
     font-size: 1rem;
   }
 }
+
+.genus {
+  flex-basis: 100%;
+  order: 1;
+  margin-top: -0.2rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--dex-screen-muted);
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid rgba(51, 65, 85, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.flavor {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--dex-screen-ink);
+}
+
+.measures {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.measure {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.measure dt {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--dex-screen-muted);
+}
+
+.measure dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
