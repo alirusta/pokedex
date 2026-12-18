@@ -2,82 +2,58 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { searchPokemonIndex } from '../services/pokemonSearch'
 import styles from './SearchBar.module.css'
 
-// Zoomed-in crop of Rotom's face; excited swaps to Shiny Rotom colors
+// Zoomed-in Rotom face filling the circle; excited swaps to Shiny Rotom
 function RotomIcon({ excited }) {
   const aura = excited ? '#fed7aa' : '#7dd3fc'
   const body = excited ? '#ec4899' : '#f97316'
+  const light = excited ? '#f9a8d4' : '#fdba74'
   const iris = excited ? '#22d3ee' : '#2563eb'
-  const shape = (
-    <>
-      <path d="M12 -8 L15.6 7 L8.4 7 Z" />
-      <circle cx="12" cy="14" r="8.4" />
-      <circle cx="12" cy="24" r="3.2" />
-    </>
-  )
+  const gradId = excited ? 'rotom-shiny' : 'rotom-normal'
+  const eyes = [
+    [7.3, -16],
+    [16.7, 16],
+  ]
   return (
     <svg
       className={excited ? styles.icon + ' ' + styles.iconExcited : styles.icon}
       viewBox="0 0 24 24"
       aria-hidden="true"
     >
-      <g fill={aura} stroke={aura} strokeWidth="3" strokeLinejoin="round">
-        {shape}
-      </g>
-      <g fill={body}>{shape}</g>
-      <ellipse
-        cx="8.6"
-        cy="13"
-        rx="2.7"
-        ry="3.7"
-        fill="#fff"
-        transform="rotate(-18 8.6 13)"
+      <defs>
+        <radialGradient id={gradId} cx="0.38" cy="0.3" r="0.75">
+          <stop offset="0" stopColor={light} />
+          <stop offset="0.6" stopColor={body} />
+        </radialGradient>
+      </defs>
+      <circle
+        cx="12"
+        cy="12"
+        r="11"
+        fill={'url(#' + gradId + ')'}
+        stroke={aura}
+        strokeWidth="2"
       />
-      <ellipse
-        cx="15.4"
-        cy="13"
-        rx="2.7"
-        ry="3.7"
-        fill="#fff"
-        transform="rotate(18 15.4 13)"
-      />
-      <ellipse
-        cx="9"
-        cy="13.4"
-        rx="1.5"
-        ry="2.3"
-        fill={iris}
-        transform="rotate(-18 9 13.4)"
-      />
-      <ellipse
-        cx="15"
-        cy="13.4"
-        rx="1.5"
-        ry="2.3"
-        fill={iris}
-        transform="rotate(18 15 13.4)"
-      />
-      {/* Rotom's signature line through each iris */}
-      <g stroke={iris} strokeWidth="0.8" strokeLinecap="round">
-        <line
-          x1="6.2"
-          y1="13.2"
-          x2="11.4"
-          y2="13.6"
-          transform="rotate(-18 9 13.4)"
-        />
-        <line
-          x1="12.6"
-          y1="13.6"
-          x2="17.8"
-          y2="13.2"
-          transform="rotate(18 15 13.4)"
-        />
-      </g>
+      {eyes.map(([x, deg]) => (
+        <g key={x} transform={'rotate(' + deg + ' ' + x + ' 11)'}>
+          <ellipse cx={x} cy="11" rx="3.7" ry="4.9" fill="#fff" />
+          <line
+            x1={x - 3.7}
+            y1="11"
+            x2={x + 3.7}
+            y2="11"
+            stroke={iris}
+            strokeWidth="0.9"
+          />
+          <ellipse cx={x} cy="11" rx="1.9" ry="3" fill={iris} />
+        </g>
+      ))}
       <path
-        d={excited ? 'M10 18 Q12 21.2 14 18 Z' : 'M10.2 18.3 Q12 20 13.8 18.3'}
+        d={
+          excited ? 'M9.4 17 Q12 21 14.6 17 Z' : 'M9.6 17.4 Q12 19.6 14.4 17.4'
+        }
         fill={excited ? '#4a0d0d' : 'none'}
         stroke="#4a0d0d"
-        strokeWidth="1"
+        strokeWidth="1.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
