@@ -1,0 +1,153 @@
+import { LANGUAGES } from '../i18n/translations'
+import styles from './PokedexShell.module.css'
+
+/**
+ * Hardware shell styled after a classic red Pokédex.
+ * Shows a compact closed state with the search bar, then smoothly unfolds
+ * the display bay when a Pokémon is loaded.
+ */
+export function PokedexShell({
+  lang,
+  onLangChange,
+  t,
+  isLoading,
+  isOpen,
+  onClose,
+  searchSlot,
+  screenSlot,
+}) {
+  return (
+    <main className={styles.shell}>
+      <div className={styles.topBar}>
+        <div className={styles.hardwareCluster}>
+          {/* Blue camera lens — pulses gently while scanning */}
+          <div className={styles.lensWrap} aria-hidden="true">
+            <svg
+              viewBox="0 0 64 64"
+              className={`${styles.lensSvg} ${isLoading ? styles.lensLoading : ''}`}
+            >
+              <defs>
+                <radialGradient id="dex-lens-glow" cx="38%" cy="32%" r="65%">
+                  <stop offset="0%" stopColor="#bae6fd" />
+                  <stop offset="45%" stopColor="#0ea5e9" />
+                  <stop offset="100%" stopColor="#0369a1" />
+                </radialGradient>
+              </defs>
+              <circle
+                cx="32"
+                cy="32"
+                r="30"
+                fill="#f1f5f9"
+                stroke="#1e293b"
+                strokeWidth="3"
+              />
+              <circle
+                cx="32"
+                cy="32"
+                r="24"
+                fill="url(#dex-lens-glow)"
+                stroke="#0c4a6e"
+                strokeWidth="2"
+              />
+              <ellipse
+                cx="24"
+                cy="22"
+                rx="7"
+                ry="4.5"
+                fill="rgba(255,255,255,0.72)"
+                transform="rotate(-24 24 22)"
+              />
+            </svg>
+          </div>
+
+          <div className={styles.leds} aria-hidden="true">
+            <span className={`${styles.led} ${styles.ledRed}`} />
+            <span className={`${styles.led} ${styles.ledYellow}`} />
+            <span className={`${styles.led} ${styles.ledGreen}`} />
+          </div>
+        </div>
+
+        {/* Language switch: EN / DE / JA, the active one is marked as pressed */}
+        <div
+          className={styles.langGroup}
+          role="group"
+          aria-label={t.langSwitcherLabel}
+        >
+          {LANGUAGES.map((item) => {
+            const active = item.code === lang
+            return (
+              <button
+                key={item.code}
+                type="button"
+                className={`${styles.langBtn} ${active ? styles.langBtnActive : ''}`}
+                aria-pressed={active}
+                title={item.name}
+                onClick={() => onLangChange(item.code)}
+              >
+                {item.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className={styles.body}>
+        <header className={styles.header}>
+          <h1 className={styles.title}>{t.title}</h1>
+          {!isOpen && <p className={styles.subtitle}>{t.subtitle}</p>}
+        </header>
+
+        {searchSlot}
+      </div>
+
+      {/* Hinge seam: the display bay below unfolds from here */}
+      <div className={styles.hinge} aria-hidden="true">
+        <span className={styles.hingeNotch} />
+        <span className={styles.hingeNotch} />
+      </div>
+
+      {/* Display bay: closed (0 height) until a Pokémon is found.
+          inert + aria-hidden keep the hidden card out of tab order and screen readers. */}
+      <section
+        className={`${styles.bay} ${isOpen ? styles.bayOpen : ''}`}
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+      >
+        <div className={styles.bayInner}>
+          <div className={styles.flap}>
+            {screenSlot && (
+              <div className={styles.bezel}>
+                <div className={styles.bezelTop}>
+                  <div className={styles.bezelDots} aria-hidden="true">
+                    <span className={styles.bezelDot} />
+                    <span className={styles.bezelDot} />
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.closeBtn}
+                    onClick={onClose}
+                    aria-label={t.closeScreenAria}
+                  >
+                    <span aria-hidden="true">×</span>
+                    <span>{t.closeScreen}</span>
+                  </button>
+                </div>
+
+                <div className={styles.screen}>{screenSlot}</div>
+
+                <div className={styles.bezelBottom} aria-hidden="true">
+                  <span className={styles.powerDot} />
+                  <div className={styles.speaker}>
+                    <span className={styles.speakerSlit} />
+                    <span className={styles.speakerSlit} />
+                    <span className={styles.speakerSlit} />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    </main>
+  )
+}
