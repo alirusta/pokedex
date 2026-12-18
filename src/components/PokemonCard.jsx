@@ -26,6 +26,7 @@ const TYPE_COLORS = {
 
 const MAX_BASE_STAT = 255
 
+// Stat bar color by strength: low red, medium orange, good green, great blue
 function getStatBarColor(value) {
   if (value < 50) return '#ef4444'
   if (value < 90) return '#f59e0b'
@@ -68,7 +69,9 @@ export function PokemonCard({ pokemon, lang, t }) {
   const [isHovered, setIsHovered] = useState(false)
   const [pixelFailed, setPixelFailed] = useState(false)
 
+  // Localized name for the active language; updates instantly when switching language
   const displayName = pokemon.names[lang] || formatSlug(pokemon.slug)
+  // National Pokédex number, padded to three digits (#025)
   const dexNumber = `#${String(pokemon.id).padStart(3, '0')}`
 
   const { src, isPixel } = pickSprite(pokemon.sprites, {
@@ -106,6 +109,7 @@ export function PokemonCard({ pokemon, lang, t }) {
       </header>
 
       <div className={styles.stageWrap}>
+        {/* Sprite stage: hover shows the back sprite, click toggles the shiny form */}
         <button
           type="button"
           className={`${styles.stage} ${isShiny ? styles.stageShiny : ''}`}
@@ -138,6 +142,7 @@ export function PokemonCard({ pokemon, lang, t }) {
         </button>
       </div>
 
+      {/* Base stats with a bar for each value (scaled to the maximum base stat of 255) */}
       <section aria-labelledby="pokedex-stats-heading">
         <h3 id="pokedex-stats-heading" className={styles.sectionTitle}>
           {t.statsHeading}
@@ -168,6 +173,7 @@ export function PokemonCard({ pokemon, lang, t }) {
         </ul>
       </section>
 
+      {/* Abilities, with a tag on the hidden ability */}
       <section aria-labelledby="pokedex-abilities-heading">
         <h3 id="pokedex-abilities-heading" className={styles.sectionTitle}>
           {t.abilitiesHeading}

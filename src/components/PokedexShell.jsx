@@ -67,6 +67,7 @@ export function PokedexShell({
           </div>
         </div>
 
+        {/* Language switch: EN / DE / JA, the active one is marked as pressed */}
         <div
           className={styles.langGroup}
           role="group"
@@ -99,11 +100,14 @@ export function PokedexShell({
         {searchSlot}
       </div>
 
+      {/* Hinge seam: the display bay below unfolds from here */}
       <div className={styles.hinge} aria-hidden="true">
         <span className={styles.hingeNotch} />
         <span className={styles.hingeNotch} />
       </div>
 
+      {/* Display bay: closed (0 height) until a Pokémon is found.
+          inert + aria-hidden keep the hidden card out of tab order and screen readers. */}
       <section
         className={`${styles.bay} ${isOpen ? styles.bayOpen : ''}`}
         aria-hidden={!isOpen}

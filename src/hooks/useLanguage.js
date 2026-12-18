@@ -5,6 +5,7 @@ import {
   TRANSLATIONS,
 } from '../i18n/translations'
 
+// Start with the saved language, then the browser language, then English
 function detectInitialLanguage() {
   try {
     const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY)
