@@ -107,9 +107,11 @@
   transition: transform 180ms ease;
 }
 
-.spriteTrigger:hover:not(:disabled) .spritePixel,
-.spriteTrigger:hover:not(:disabled) .spriteArtwork {
-  transform: scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .spriteTrigger:hover:not(:disabled) .spritePixel,
+  .spriteTrigger:hover:not(:disabled) .spriteArtwork {
+    transform: scale(1.06);
+  }
 }
 
 .noSprite {
@@ -154,9 +156,11 @@
     color 140ms ease;
 }
 
-.ctrlBtn:hover:not(:disabled) {
-  background: #ffffff;
-  border-color: #64748b;
+@media (hover: hover) and (pointer: fine) {
+  .ctrlBtn:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: #64748b;
+  }
 }
 
 .ctrlBtnActive {
@@ -165,9 +169,11 @@
   color: #f8fafc;
 }
 
-.ctrlBtnActive:hover:not(:disabled) {
-  background: #1e293b;
-  border-color: #1e293b;
+@media (hover: hover) and (pointer: fine) {
+  .ctrlBtnActive:hover:not(:disabled) {
+    background: #1e293b;
+    border-color: #1e293b;
+  }
 }
 
 .ctrlBtnShiny {
@@ -176,9 +182,11 @@
   color: #713f12;
 }
 
-.ctrlBtnShiny:hover:not(:disabled) {
-  background: #fde047;
-  border-color: #a16207;
+@media (hover: hover) and (pointer: fine) {
+  .ctrlBtnShiny:hover:not(:disabled) {
+    background: #fde047;
+    border-color: #a16207;
+  }
 }
 
 .ctrlBtn:disabled {
@@ -326,5 +334,18 @@
   .spriteTrigger:hover:not(:disabled) .spritePixel,
   .spriteTrigger:hover:not(:disabled) .spriteArtwork {
     transform: none;
+  }
+}
+
+/* Thumb-friendly tap targets on touch screens */
+@media (pointer: coarse) {
+  .ctrlBtn,
+  .versionSelect {
+    min-height: 40px;
+  }
+
+  /* 16px+ stops iOS Safari zooming when the select is tapped */
+  .versionSelect {
+    font-size: 1rem;
   }
 }

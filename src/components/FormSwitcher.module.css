@@ -33,16 +33,25 @@
     border-color 0.15s ease;
 }
 
-.pill:hover:not(:disabled) {
-  background: #f1f5f9;
-  border-color: #94a3b8;
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
 }
 
-.pillActive,
-.pillActive:hover:not(:disabled) {
+.pillActive {
   background: #0f172a;
   border-color: #0f172a;
   color: #f8fafc;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pillActive:hover:not(:disabled) {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #f8fafc;
+  }
 }
 
 .pill:disabled {
@@ -86,13 +95,33 @@
   cursor: pointer;
 }
 
-.menuItem:hover:not(:disabled),
 .menuItem:focus-visible {
   background: #f1f5f9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menuItem:hover:not(:disabled) {
+    background: #f1f5f9;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pill {
     transition: none;
+  }
+}
+
+.menu {
+  overscroll-behavior: contain;
+}
+
+/* .measure reuses .pill, so the single-line fit stays exact at this size */
+@media (pointer: coarse) {
+  .pill {
+    min-height: 40px;
+  }
+
+  .menuItem {
+    min-height: 44px;
   }
 }

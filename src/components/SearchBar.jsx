@@ -2,6 +2,65 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { searchPokemonIndex } from '../services/pokemonSearch'
 import styles from './SearchBar.module.css'
 
+// Zoomed-in Rotom face filling the circle; excited swaps to Shiny Rotom
+function RotomIcon({ excited }) {
+  const aura = excited ? '#fed7aa' : '#7dd3fc'
+  const body = excited ? '#ec4899' : '#f97316'
+  const light = excited ? '#f9a8d4' : '#fdba74'
+  const iris = excited ? '#22d3ee' : '#2563eb'
+  const gradId = excited ? 'rotom-shiny' : 'rotom-normal'
+  const eyes = [
+    [7.3, -16],
+    [16.7, 16],
+  ]
+  return (
+    <svg
+      className={excited ? styles.icon + ' ' + styles.iconExcited : styles.icon}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id={gradId} cx="0.38" cy="0.3" r="0.75">
+          <stop offset="0" stopColor={light} />
+          <stop offset="0.6" stopColor={body} />
+        </radialGradient>
+      </defs>
+      <circle
+        cx="12"
+        cy="12"
+        r="11"
+        fill={'url(#' + gradId + ')'}
+        stroke={aura}
+        strokeWidth="2"
+      />
+      {eyes.map(([x, deg]) => (
+        <g key={x} transform={'rotate(' + deg + ' ' + x + ' 11)'}>
+          <ellipse cx={x} cy="11" rx="3.7" ry="4.9" fill="#fff" />
+          <line
+            x1={x - 3.7}
+            y1="11"
+            x2={x + 3.7}
+            y2="11"
+            stroke={iris}
+            strokeWidth="0.9"
+          />
+          <ellipse cx={x} cy="11" rx="1.9" ry="3" fill={iris} />
+        </g>
+      ))}
+      <path
+        d={
+          excited ? 'M9.4 17 Q12 21 14.6 17 Z' : 'M9.6 17.4 Q12 19.6 14.4 17.4'
+        }
+        fill={excited ? '#4a0d0d' : 'none'}
+        stroke="#4a0d0d"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 const LISTBOX_ID = 'pokedex-suggestions'
 
 /**
@@ -13,6 +72,17 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const wrapRef = useRef(null)
+  const [isExcited, setIsExcited] = useState(false)
+  const exciteTimer = useRef(null)
+
+  useEffect(() => () => clearTimeout(exciteTimer.current), [])
+
+  // Brief happy face so even instant cached searches show it
+  function excite() {
+    clearTimeout(exciteTimer.current)
+    setIsExcited(true)
+    exciteTimer.current = setTimeout(() => setIsExcited(false), 1200)
+  }
 
   const suggestions = useMemo(() => {
     if (!query.trim()) return []
@@ -38,6 +108,7 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
     setQuery(label)
     setIsDropdownOpen(false)
     setActiveIndex(-1)
+    excite()
     onSearch(item.slug)
   }
 
@@ -70,6 +141,7 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
     event.preventDefault()
     setIsDropdownOpen(false)
     setActiveIndex(-1)
+    excite()
     onSearch(query)
   }
 
@@ -94,6 +166,10 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
             id="pokedex-search"
             type="search"
             role="combobox"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             aria-expanded={showDropdown}
             aria-controls={LISTBOX_ID}
             aria-autocomplete="list"
@@ -160,20 +236,13 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
           )}
         </div>
 
-        <button type="submit" className={styles.button} disabled={isLoading}>
-          <svg
-            className={styles.icon}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
+        <button
+          type="submit"
+          className={styles.button}
+          disabled={isLoading}
+          onClick={excite}
+        >
+          <RotomIcon excited={isLoading || isExcited} />
           <span>{isLoading ? t.searching : t.searchButton}</span>
         </button>
       </form>
