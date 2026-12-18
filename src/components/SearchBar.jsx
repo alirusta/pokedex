@@ -2,78 +2,85 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { searchPokemonIndex } from '../services/pokemonSearch'
 import styles from './SearchBar.module.css'
 
+// Zoomed-in crop of Rotom's face; excited swaps to Shiny Rotom colors
 function RotomIcon({ excited }) {
+  const aura = excited ? '#fed7aa' : '#7dd3fc'
+  const body = excited ? '#ec4899' : '#f97316'
+  const iris = excited ? '#22d3ee' : '#2563eb'
+  const shape = (
+    <>
+      <path d="M12 -8 L15.6 7 L8.4 7 Z" />
+      <circle cx="12" cy="14" r="8.4" />
+      <circle cx="12" cy="24" r="3.2" />
+    </>
+  )
   return (
     <svg
       className={excited ? styles.icon + ' ' + styles.iconExcited : styles.icon}
       viewBox="0 0 24 24"
       aria-hidden="true"
     >
-      <path
-        d="M12 0.6 L14.6 5.2 L12.4 5.2 L13.4 7 L9.6 3.6 L11.6 3.6 Z"
-        fill="#fde68a"
+      <g fill={aura} stroke={aura} strokeWidth="3" strokeLinejoin="round">
+        {shape}
+      </g>
+      <g fill={body}>{shape}</g>
+      <ellipse
+        cx="8.6"
+        cy="13"
+        rx="2.7"
+        ry="3.7"
+        fill="#fff"
+        transform="rotate(-18 8.6 13)"
       />
       <ellipse
-        cx="12"
-        cy="14"
-        rx="10.2"
-        ry="8.6"
-        fill="#f97316"
-        stroke="#fdba74"
-        strokeWidth="1"
+        cx="15.4"
+        cy="13"
+        rx="2.7"
+        ry="3.7"
+        fill="#fff"
+        transform="rotate(18 15.4 13)"
       />
-      {excited ? (
-        <g
-          fill="none"
-          stroke="#7dd3fc"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M5.6 13 L8 10.6 L10.4 13" />
-          <path d="M13.6 13 L16 10.6 L18.4 13" />
-        </g>
-      ) : (
-        <g>
-          <ellipse
-            cx="8"
-            cy="11.8"
-            rx="2.7"
-            ry="3"
-            fill="#38bdf8"
-            stroke="#e0f2fe"
-            strokeWidth="0.8"
-          />
-          <ellipse
-            cx="16"
-            cy="11.8"
-            rx="2.7"
-            ry="3"
-            fill="#38bdf8"
-            stroke="#e0f2fe"
-            strokeWidth="0.8"
-          />
-          <circle cx="8.6" cy="11.4" r="1" fill="#fff" />
-          <circle cx="16.6" cy="11.4" r="1" fill="#fff" />
-        </g>
-      )}
-      {excited ? (
-        <path
-          d="M7 16 L17 16 L15.6 19.4 L13.8 18 L12 19.8 L10.2 18 L8.4 19.4 Z"
-          fill="#fff"
-          stroke="#7c2d12"
-          strokeWidth="0.6"
-          strokeLinejoin="round"
+      <ellipse
+        cx="9"
+        cy="13.4"
+        rx="1.5"
+        ry="2.3"
+        fill={iris}
+        transform="rotate(-18 9 13.4)"
+      />
+      <ellipse
+        cx="15"
+        cy="13.4"
+        rx="1.5"
+        ry="2.3"
+        fill={iris}
+        transform="rotate(18 15 13.4)"
+      />
+      {/* Rotom's signature line through each iris */}
+      <g stroke={iris} strokeWidth="0.8" strokeLinecap="round">
+        <line
+          x1="6.2"
+          y1="13.2"
+          x2="11.4"
+          y2="13.6"
+          transform="rotate(-18 9 13.4)"
         />
-      ) : (
-        <path
-          d="M7.6 16.6 Q12 19.6 16.4 16.6"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="1.6"
-          strokeLinecap="round"
+        <line
+          x1="12.6"
+          y1="13.6"
+          x2="17.8"
+          y2="13.2"
+          transform="rotate(18 15 13.4)"
         />
-      )}
+      </g>
+      <path
+        d={excited ? 'M10 18 Q12 21.2 14 18 Z' : 'M10.2 18.3 Q12 20 13.8 18.3'}
+        fill={excited ? '#4a0d0d' : 'none'}
+        stroke="#4a0d0d"
+        strokeWidth="1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }
