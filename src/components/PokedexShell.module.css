@@ -47,8 +47,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(24, 6, 6, 0.48);
@@ -72,8 +72,8 @@
 }
 
 .muteIcon {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
 }
 
 .lensWrap {
@@ -137,6 +137,9 @@
 /* Integrated EN / DE / JA hardware toggle */
 .langGroup {
   display: inline-flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: 36px;
   padding: 3px;
   border-radius: 999px;
   background: rgba(24, 6, 6, 0.48);
@@ -151,7 +154,12 @@
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.05em;
-  padding: 0.34rem 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  line-height: 1;
+  padding: 0 0.62rem;
   border-radius: 999px;
   cursor: pointer;
   transition:
@@ -380,8 +388,27 @@
   }
 
   .lensWrap {
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
+  }
+
+  /* Keep lens, LEDs, dice, mute and EN/DE/JA on one line down to 360px */
+  .topBar,
+  .hardwareCluster {
+    gap: 0.5rem;
+  }
+
+  .controlsCluster {
+    gap: 0.3rem;
+  }
+
+  .leds {
+    gap: 0.25rem;
+  }
+
+  .led {
+    width: 9px;
+    height: 9px;
   }
 }
 
@@ -440,8 +467,12 @@
   }
 
   .muteBtn {
-    min-width: 44px;
-    min-height: 44px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .langGroup {
+    height: 46px;
   }
 
   .langBtn,
