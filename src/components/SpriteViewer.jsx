@@ -41,6 +41,7 @@ function SpriteCanvas({
   pan,
   zoomRef,
   panRef,
+  activeCanvasRef,
   onApplyZoom,
   onSetPan,
   onToggleDoubleZoom,
@@ -49,6 +50,16 @@ function SpriteCanvas({
   isFullscreen,
 }) {
   const canvasRef = useRef(null)
+
+  useEffect(() => {
+    const el = canvasRef.current
+    activeCanvasRef.current = el
+    return () => {
+      if (activeCanvasRef.current === el) {
+        activeCanvasRef.current = null
+      }
+    }
+  }, [activeCanvasRef])
   const pointersRef = useRef(new Map())
   const dragRef = useRef(null)
   const pinchRef = useRef(null)
@@ -144,6 +155,7 @@ function SpriteCanvas({
   }
 
   function handlePointerEnd(event) {
+    if (!pointersRef.current.has(event.pointerId)) return
     const wasPinch = Boolean(pinchRef.current)
     const wasMoved = Boolean(dragRef.current?.moved)
     pointersRef.current.delete(event.pointerId)
@@ -214,6 +226,7 @@ function SpriteCanvas({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
+      onLostPointerCapture={handlePointerEnd}
       onDoubleClick={onToggleDoubleZoom}
     >
       {src ? (
@@ -263,6 +276,7 @@ export function SpriteViewer({
   const zoomRef = useRef(MIN_ZOOM)
   const panRef = useRef({ x: 0, y: 0 })
   const dialogRef = useRef(null)
+  const activeCanvasRef = useRef(null)
 
   const setPanBoth = useCallback((nextPan) => {
     panRef.current = nextPan
@@ -276,15 +290,16 @@ export function SpriteViewer({
       zoomRef.current = nextZoom
       setZoom(nextZoom)
 
+      const targetCanvas = canvasEl ?? activeCanvasRef.current
       if (nextZoom <= MIN_ZOOM) {
         setPanBoth({ x: 0, y: 0 })
-      } else if (canvasEl) {
+      } else if (targetCanvas) {
         setPanBoth(
           clampPanForCanvas(
             panRef.current.x,
             panRef.current.y,
             nextZoom,
-            canvasEl,
+            targetCanvas,
           ),
         )
       }
@@ -308,13 +323,23 @@ export function SpriteViewer({
     }
   }, [resetZoom, setPanBoth])
 
-  // Open the native fullscreen <dialog> lightbox when toggled on
+  // Open the native fullscreen <dialog> lightbox when toggled on and re-clamp pan to the active canvas
   useEffect(() => {
     const dialog = dialogRef.current
     if (isFullscreen && dialog && !dialog.open) {
       dialog.showModal()
     }
-  }, [isFullscreen])
+    if (zoomRef.current > MIN_ZOOM && activeCanvasRef.current) {
+      setPanBoth(
+        clampPanForCanvas(
+          panRef.current.x,
+          panRef.current.y,
+          zoomRef.current,
+          activeCanvasRef.current,
+        ),
+      )
+    }
+  }, [isFullscreen, setPanBoth])
 
   // Escape exits the LCD viewer only when the fullscreen <dialog> is not open
   useEffect(() => {
@@ -469,6 +494,7 @@ export function SpriteViewer({
           pan={pan}
           zoomRef={zoomRef}
           panRef={panRef}
+          activeCanvasRef={activeCanvasRef}
           onApplyZoom={applyZoom}
           onSetPan={setPanBoth}
           onToggleDoubleZoom={toggleDoubleZoom}
