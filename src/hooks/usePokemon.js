@@ -11,6 +11,7 @@ export function usePokemon() {
   const [isLoading, setIsLoading] = useState(false)
   const [isFormLoading, setIsFormLoading] = useState(false)
   const [errorCode, setErrorCode] = useState(null)
+  const [searchNonce, setSearchNonce] = useState(0)
   const abortRef = useRef(null)
 
   useEffect(() => {
@@ -30,6 +31,7 @@ export function usePokemon() {
     try {
       const result = await fetchPokemon(rawQuery, { signal: controller.signal })
       setPokemon(result)
+      setSearchNonce((n) => n + 1)
       setIsOpen(true)
     } catch (err) {
       if (err.name === 'AbortError') return
@@ -80,6 +82,7 @@ export function usePokemon() {
     isLoading,
     isFormLoading,
     errorCode,
+    searchNonce,
     search,
     selectForm,
     close,

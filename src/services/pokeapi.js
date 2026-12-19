@@ -144,10 +144,43 @@ function extractLocalizedNames(speciesData, fallbackSlug) {
  * Extracts available game-version sprite sets from sprites.versions (zero extra API calls).
  * Skips menu icon buckets and any version without at least a front sprite.
  */
-function extractSpriteVersions(rawVersions) {
-  if (!rawVersions || typeof rawVersions !== 'object') return []
-
+function extractSpriteVersions(rawVersions, rawOther) {
   const list = []
+
+  // High-resolution renders already included in /pokemon/{id} (zero extra API calls)
+  const officialArt = rawOther?.['official-artwork']
+  if (officialArt?.front_default) {
+    list.push({
+      id: 'other/official-artwork',
+      labelKey: 'versionOfficialArtwork',
+      label: 'Official Artwork',
+      isHighRes: true,
+      sprites: {
+        front: officialArt.front_default ?? null,
+        back: null,
+        frontShiny: officialArt.front_shiny ?? null,
+        backShiny: null,
+      },
+    })
+  }
+
+  const homeSprites = rawOther?.home
+  if (homeSprites?.front_default) {
+    list.push({
+      id: 'other/home',
+      labelKey: 'versionPokemonHome',
+      label: 'Pokémon HOME',
+      isHighRes: true,
+      sprites: {
+        front: homeSprites.front_default ?? null,
+        back: null,
+        frontShiny: homeSprites.front_shiny ?? null,
+        backShiny: null,
+      },
+    })
+  }
+
+  if (!rawVersions || typeof rawVersions !== 'object') return list
   for (const [genKey, genLabel] of GENERATION_ORDER) {
     const games = rawVersions[genKey]
     if (!games || typeof games !== 'object') continue
@@ -499,7 +532,10 @@ function buildPokemonModel(data, speciesData, abilityInfos = []) {
       artwork: artwork?.front_default ?? null,
       artworkShiny: artwork?.front_shiny ?? null,
     },
-    versions: extractSpriteVersions(data.sprites?.versions),
+    versions: extractSpriteVersions(
+      data.sprites?.versions,
+      data.sprites?.other,
+    ),
     varieties: extractVarieties(speciesData, data.name),
     stats: data.stats.map((entry) => ({
       key: entry.stat.name,

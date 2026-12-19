@@ -62,6 +62,7 @@
 
 /* Interactive sprite stage */
 .stage {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -83,6 +84,45 @@
     #e2e8f0 100%
   );
   border-color: #eab308;
+}
+
+.expandBtn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.65);
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.expandBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.expandIcon {
+  width: 15px;
+  height: 15px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .expandBtn:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: #64748b;
+    color: #0f172a;
+  }
 }
 
 .spriteTrigger {
@@ -263,6 +303,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stage,
+  .expandBtn,
   .ctrlBtn,
   .spritePixel,
   .spriteArtwork {
@@ -277,9 +318,14 @@
 
 /* Thumb-friendly tap targets on touch screens */
 @media (pointer: coarse) {
+  .expandBtn,
   .ctrlBtn,
   .versionSelect {
     min-height: 40px;
+  }
+
+  .expandBtn {
+    min-width: 40px;
   }
 
   /* 16px+ stops iOS Safari zooming when the select is tapped */
