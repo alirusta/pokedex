@@ -3,6 +3,7 @@ import {
   playAudioSources,
   ROTOM_CRY_URL,
   checkScanSound,
+  resetScanGuard,
 } from '../services/sound'
 
 const MUTE_STORAGE_KEY = 'grand-pokedex-muted'
@@ -36,7 +37,7 @@ export function useSound() {
 
   const playRotomSearch = useCallback(() => {
     // Count every trigger (even muted) so quickfire detection stays consistent.
-    // Returns true when Rotom hits the 10 s cap and should show its overheat modal.
+    // Returns true when Rotom hits the 5 s cap and should show its overheat modal.
     const { play, overheated } = checkScanSound()
     if (play && !isMuted) playAudioSources([ROTOM_CRY_URL], { volume: 0.28 })
     return overheated
@@ -55,5 +56,6 @@ export function useSound() {
     toggleMute,
     playRotomSearch,
     playCry,
+    resetRotomCooldown: resetScanGuard,
   }
 }

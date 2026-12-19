@@ -3,7 +3,7 @@ import { RotomIcon } from './SearchBar'
 import footer from './LegalFooter.module.css'
 import styles from './RotomOverheatModal.module.css'
 
-// Easter egg shown when Rotom's scan cooldown hits its 10 s cap
+// Easter egg shown when Rotom's scan cooldown hits its 5 s cap; only its button dismisses it
 export function RotomOverheatModal({ t, open, onClose }) {
   const dialogRef = useRef(null)
   const copy = t.rotomOverheat
@@ -19,8 +19,8 @@ export function RotomOverheatModal({ t, open, onClose }) {
       className={footer.dialog}
       aria-labelledby="rotom-overheat-title"
       onClose={onClose}
-      // Clicks on the backdrop land on the dialog element itself
-      onClick={(e) => e.target === e.currentTarget && dialogRef.current.close()}
+      // Unskippable: Escape does nothing, and there is no backdrop close
+      onCancel={(event) => event.preventDefault()}
     >
       <div className={[footer.content, styles.content].join(' ')}>
         <span className={styles.icon} aria-hidden="true">
