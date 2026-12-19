@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { LANGUAGES } from '../i18n/translations'
 import styles from './PokedexShell.module.css'
 
@@ -24,8 +25,27 @@ export function PokedexShell({
   searchSlot,
   screenSlot,
 }) {
+  // On open, center the expanded shell once the 420 ms unfold settles;
+  // taller than the viewport, align its top instead so the top bar stays visible
+  const shellRef = useRef(null)
+  useEffect(() => {
+    if (!isOpen) return
+    const timer = setTimeout(() => {
+      const shell = shellRef.current
+      if (!shell) return
+      const reduce = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+      shell.scrollIntoView({
+        block: shell.offsetHeight <= window.innerHeight ? 'center' : 'start',
+        behavior: reduce ? 'auto' : 'smooth',
+      })
+    }, 450)
+    return () => clearTimeout(timer)
+  }, [isOpen])
+
   return (
-    <main className={styles.shell}>
+    <main ref={shellRef} className={styles.shell}>
       <div className={styles.topBar}>
         <div className={styles.hardwareCluster}>
           {/* Blue camera lens — pulses gently while scanning */}
