@@ -1,4 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  isSpriteLoaded,
+  markSpriteLoaded,
+  preloadSprites,
+} from '../services/spriteCache'
 import { formatSlug } from '../services/pokeapi'
 import FormSwitcher from './FormSwitcher'
 import { PokemonInspector } from './PokemonInspector'
@@ -66,7 +71,9 @@ export function PokemonCard({
   const [isShiny, setIsShiny] = useState(false)
   const [failedSrc, setFailedSrc] = useState(null)
   const [isViewerOpen, setIsViewerOpen] = useState(false)
+  const [loadedSrc, setLoadedSrc] = useState(null)
   const expandBtnRef = useRef(null)
+  const stageImgRef = useRef(null)
 
   // Localized name for the active language; updates instantly when switching language
   const displayName = pokemon.names[lang] || formatSlug(pokemon.slug)
@@ -143,7 +150,52 @@ export function PokemonCard({
     setIsShiny((prev) => !prev)
   }
 
+  // Quietly preload the 3 immediate sibling sprites for the active version (Front/Back/Shiny)
+  useEffect(() => {
+    preloadSprites(
+      [
+        activeSprites.front,
+        activeSprites.back,
+        activeSprites.frontShiny,
+        activeSprites.backShiny,
+      ],
+      src,
+    )
+  }, [
+    activeSprites.front,
+    activeSprites.back,
+    activeSprites.frontShiny,
+    activeSprites.backShiny,
+    src,
+  ])
+
+  const isStageSpriteLoading =
+    Boolean(src) && loadedSrc !== src && !isSpriteLoaded(src)
+
+  // Catch already-cached sprites whose load completed before onLoad attached
+  useEffect(() => {
+    if (!src || isViewerOpen || isSpriteLoaded(src)) return
+    const img = stageImgRef.current
+    if (!img || !img.complete || img.naturalWidth === 0) return
+    let cancelled = false
+    queueMicrotask(() => {
+      if (cancelled) return
+      markSpriteLoaded(src)
+      setLoadedSrc(src)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [src, isViewerOpen])
+
+  function handleStageSpriteLoad() {
+    if (!src) return
+    markSpriteLoaded(src)
+    setLoadedSrc(src)
+  }
+
   function handleSpriteError() {
+    if (src) setLoadedSrc(src)
     if (isPixel && !isCustomVersion && src) {
       setFailedSrc(src)
     }
@@ -287,6 +339,12 @@ export function PokemonCard({
       <div
         className={`${styles.stage} ${isShiny && hasShiny ? styles.stageShiny : ''}`}
       >
+        {isStageSpriteLoading && (
+          <span className={styles.loadingPill} role="status" aria-live="polite">
+            {t.spriteLoading}
+          </span>
+        )}
+
         <button
           ref={expandBtnRef}
           type="button"
@@ -323,9 +381,11 @@ export function PokemonCard({
         >
           {src ? (
             <img
+              ref={stageImgRef}
               src={src}
               alt={spriteAlt}
-              className={isHighRes ? styles.spriteArtwork : styles.spritePixel}
+              className={`${isHighRes ? styles.spriteArtwork : styles.spritePixel} ${isStageSpriteLoading ? styles.spriteLoading : ''}`}
+              onLoad={handleStageSpriteLoad}
               onError={handleSpriteError}
             />
           ) : (
