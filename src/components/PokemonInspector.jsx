@@ -46,6 +46,7 @@ export function PokemonInspector({ pokemon, lang, t }) {
 
   // Local mirrors of cached move & type details for instant re-renders
   const [moveDetails, setMoveDetails] = useState({})
+  const [failedMoves, setFailedMoves] = useState({})
   const [typeMatchups, setTypeMatchups] = useState({})
 
   const touchStartRef = useRef(null)
@@ -97,37 +98,56 @@ export function PokemonInspector({ pokemon, lang, t }) {
   useEffect(() => {
     if (activeTab !== 'moves' || visibleMoves.length === 0) return
 
-    const missing = visibleMoves.filter((move) => !moveDetails[move.slug])
+    const missing = visibleMoves.filter(
+      (move) => !moveDetails[move.slug] && !failedMoves[move.slug],
+    )
     if (missing.length === 0) return
 
     let ignore = false
     Promise.all(
       missing.map((move) =>
         fetchMoveDetail(move.slug, move.url)
-          .then((detail) => [move.slug, detail])
-          .catch(() => null),
+          .then((detail) => ({ slug: move.slug, detail }))
+          .catch(() => ({ slug: move.slug, failed: true })),
       ),
     ).then((results) => {
       if (ignore) return
-      const entries = results.filter(Boolean)
-      if (entries.length === 0) return
-      setMoveDetails((prev) => {
-        const next = { ...prev }
-        for (const [slug, detail] of entries) {
-          next[slug] = detail
-        }
-        return next
-      })
+      const loaded = results.filter((r) => r.detail)
+      const failed = results.filter((r) => r.failed)
+      if (loaded.length > 0) {
+        setMoveDetails((prev) => {
+          const next = { ...prev }
+          for (const { slug, detail } of loaded) {
+            next[slug] = detail
+          }
+          return next
+        })
+      }
+      if (failed.length > 0) {
+        setFailedMoves((prev) => {
+          const next = { ...prev }
+          for (const { slug } of failed) {
+            next[slug] = true
+          }
+          return next
+        })
+      }
     })
 
     return () => {
       ignore = true
     }
-  }, [activeTab, visibleMoves, moveDetails])
+  }, [activeTab, visibleMoves, moveDetails, failedMoves])
 
   // Fetch the active move if the user stepped to an uncached move via Prev/Next
   useEffect(() => {
-    if (!selectedMove || moveDetails[selectedMove.slug]) return
+    if (
+      !selectedMove ||
+      moveDetails[selectedMove.slug] ||
+      failedMoves[selectedMove.slug]
+    ) {
+      return
+    }
 
     let ignore = false
     fetchMoveDetail(selectedMove.slug, selectedMove.url)
@@ -135,12 +155,15 @@ export function PokemonInspector({ pokemon, lang, t }) {
         if (ignore) return
         setMoveDetails((prev) => ({ ...prev, [selectedMove.slug]: detail }))
       })
-      .catch(() => {})
+      .catch(() => {
+        if (ignore) return
+        setFailedMoves((prev) => ({ ...prev, [selectedMove.slug]: true }))
+      })
 
     return () => {
       ignore = true
     }
-  }, [selectedMove, moveDetails])
+  }, [selectedMove, moveDetails, failedMoves])
 
   // Fetch offensive type effectiveness for attacking moves (skip status moves)
   const attackType =
@@ -217,9 +240,20 @@ export function PokemonInspector({ pokemon, lang, t }) {
     }
   }
 
+  function handleRetryMove(slug) {
+    setFailedMoves((prev) => {
+      if (!prev[slug]) return prev
+      const next = { ...prev }
+      delete next[slug]
+      return next
+    })
+  }
+
   function formatLearnBadge(move) {
     if (move.levelUpLevel !== null) {
-      return `${t.levelPrefix}\u00a0${move.levelUpLevel}`
+      return move.levelUpLevel === 0
+        ? t.evoBadge
+        : `${t.levelPrefix}\u00a0${move.levelUpLevel}`
     }
     return t.learnMethods[move.learnMethod] ?? t.learnMethods.other
   }
@@ -454,6 +488,7 @@ export function PokemonInspector({ pokemon, lang, t }) {
                 <ul className={styles.movesGrid}>
                   {visibleMoves.map((move, i) => {
                     const detail = moveDetails[move.slug]
+                    const isFailed = Boolean(failedMoves[move.slug])
                     const palette = detail
                       ? getTypeColor(detail.type)
                       : FALLBACK_TYPE_COLOR
@@ -464,7 +499,7 @@ export function PokemonInspector({ pokemon, lang, t }) {
                       <li key={move.slug} className={styles.moveItem}>
                         <button
                           type="button"
-                          className={`${styles.movePill} ${!detail ? styles.movePillLoading : ''}`}
+                          className={`${styles.movePill} ${!detail && !isFailed ? styles.movePillLoading : ''}`}
                           style={
                             detail
                               ? {
@@ -489,6 +524,8 @@ export function PokemonInspector({ pokemon, lang, t }) {
                           >
                             {detail ? (
                               <TypeIcon type={detail.type} />
+                            ) : isFailed ? (
+                              <TypeIcon type="normal" />
                             ) : (
                               <span className={styles.loadingDot} />
                             )}
@@ -696,6 +733,17 @@ export function PokemonInspector({ pokemon, lang, t }) {
                     </section>
                   )}
               </>
+            ) : failedMoves[selectedMove.slug] ? (
+              <div className={styles.errorBox} role="status">
+                <p className={styles.emptyState}>{t.moveLoadError}</p>
+                <button
+                  type="button"
+                  className={styles.backBtn}
+                  onClick={() => handleRetryMove(selectedMove.slug)}
+                >
+                  {t.retryLabel}
+                </button>
+              </div>
             ) : (
               <p className={styles.emptyState}>{t.loadingMove}</p>
             )}
