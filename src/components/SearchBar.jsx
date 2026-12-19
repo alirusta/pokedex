@@ -67,22 +67,18 @@ const LISTBOX_ID = 'pokedex-suggestions'
  * Search form with instant EN / DE / JA autocomplete dropdown.
  * Supports keyboard navigation (ArrowUp, ArrowDown, Enter, Escape) and click-outside.
  */
-export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
+export function SearchBar({
+  lang,
+  t,
+  isLoading,
+  isScanning,
+  errorCode,
+  onSearch,
+}) {
   const [query, setQuery] = useState('')
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const wrapRef = useRef(null)
-  const [isExcited, setIsExcited] = useState(false)
-  const exciteTimer = useRef(null)
-
-  useEffect(() => () => clearTimeout(exciteTimer.current), [])
-
-  // Brief happy face so even instant cached searches show it
-  function excite() {
-    clearTimeout(exciteTimer.current)
-    setIsExcited(true)
-    exciteTimer.current = setTimeout(() => setIsExcited(false), 1200)
-  }
 
   const suggestions = useMemo(() => {
     if (!query.trim()) return []
@@ -108,7 +104,6 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
     setQuery(label)
     setIsDropdownOpen(false)
     setActiveIndex(-1)
-    excite()
     onSearch(item.slug)
   }
 
@@ -141,7 +136,6 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
     event.preventDefault()
     setIsDropdownOpen(false)
     setActiveIndex(-1)
-    excite()
     onSearch(query)
   }
 
@@ -236,13 +230,8 @@ export function SearchBar({ lang, t, isLoading, errorCode, onSearch }) {
           )}
         </div>
 
-        <button
-          type="submit"
-          className={styles.button}
-          disabled={isLoading}
-          onClick={excite}
-        >
-          <RotomIcon excited={isLoading || isExcited} />
+        <button type="submit" className={styles.button} disabled={isLoading}>
+          <RotomIcon excited={isScanning} />
           <span>{isLoading ? t.searching : t.searchButton}</span>
         </button>
       </form>
