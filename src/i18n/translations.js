@@ -15,7 +15,7 @@ export const TRANSLATIONS = {
   en: {
     rotomOverheat: {
       title: 'Bzzt—take it slow, pal!',
-      body: "Whoa there, Trainer! My plasma circuits are overheating—are you okay? Those Pokémon aren't going anywhere. Give me 10 seconds to cool down!",
+      body: "Whoa there, Trainer! My plasma circuits are overheating—are you okay? Those Pokémon aren't going anywhere. Give me 5 seconds to cool down!",
       button: "Okay, I'll chill",
     },
     legal: {
@@ -124,7 +124,7 @@ export const TRANSLATIONS = {
   de: {
     rotomOverheat: {
       title: 'Bzzt—immer langsam, Kumpel!',
-      body: 'Whoa, Trainer! Meine Plasma-Schaltkreise laufen heiß—alles okay bei dir? Die Pokémon laufen dir schon nicht weg. Gib mir 10 Sekunden zum Abkühlen!',
+      body: 'Whoa, Trainer! Meine Plasma-Schaltkreise laufen heiß—alles okay bei dir? Die Pokémon laufen dir schon nicht weg. Gib mir 5 Sekunden zum Abkühlen!',
       button: 'Okay, ich mach langsam',
     },
     legal: {
@@ -232,7 +232,7 @@ export const TRANSLATIONS = {
   ja: {
     rotomOverheat: {
       title: 'ビビッ—ちょっと落ち着いて、相棒！',
-      body: 'わわっ、トレーナー！プラズマ回路がオーバーヒート寸前だよ—大丈夫？ポケモンたちは逃げないって！10秒だけクールダウンさせてね。',
+      body: 'わわっ、トレーナー！プラズマ回路がオーバーヒート寸前だよ—大丈夫？ポケモンたちは逃げないって！5秒だけクールダウンさせてね。',
       button: 'わかった、落ち着くよ',
     },
     legal: {

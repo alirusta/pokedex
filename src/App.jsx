@@ -12,7 +12,8 @@ import { PokemonCard } from './components/PokemonCard'
 // Pokédex shell, the autocomplete search bar, and the Pokémon card.
 export function App() {
   const { lang, setLang, t } = useLanguage()
-  const { isMuted, toggleMute, playRotomSearch, playCry } = useSound()
+  const { isMuted, toggleMute, playRotomSearch, playCry, resetRotomCooldown } =
+    useSound()
   const {
     pokemon,
     isOpen,
@@ -154,7 +155,10 @@ export function App() {
       <RotomOverheatModal
         t={t}
         open={isOverheated}
-        onClose={() => setIsOverheated(false)}
+        onClose={() => {
+          resetRotomCooldown()
+          setIsOverheated(false)
+        }}
       />
     </>
   )
