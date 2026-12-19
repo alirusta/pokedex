@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { formatSlug } from '../services/pokeapi'
 import FormSwitcher from './FormSwitcher'
 import { PokemonInspector } from './PokemonInspector'
+import { SpriteViewer } from './SpriteViewer'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import styles from './PokemonCard.module.css'
 
@@ -48,6 +49,7 @@ function pickSprite(
 /**
  * Displays a single Pokémon's Pokédex entry: persistent upper stage (number, name,
  * genus, types, form switcher, sprite & controls) plus the lower tabbed inspector.
+ * Clicking the sprite or expand button expands the in-LCD interactive sprite viewer.
  */
 export function PokemonCard({
   pokemon,
@@ -62,7 +64,9 @@ export function PokemonCard({
   const [selectedVersion, setSelectedVersion] = useState('default')
   const [isBack, setIsBack] = useState(false)
   const [isShiny, setIsShiny] = useState(false)
-  const [pixelFailed, setPixelFailed] = useState(false)
+  const [failedSrc, setFailedSrc] = useState(null)
+  const [isViewerOpen, setIsViewerOpen] = useState(false)
+  const expandBtnRef = useRef(null)
 
   // Localized name for the active language; updates instantly when switching language
   const displayName = pokemon.names[lang] || formatSlug(pokemon.slug)
@@ -75,6 +79,7 @@ export function PokemonCard({
       ? null
       : (pokemon.versions.find((v) => v.id === selectedVersion) ?? null)
 
+  const activeVersionId = versionEntry ? selectedVersion : 'default'
   const activeSprites = versionEntry ? versionEntry.sprites : pokemon.sprites
   const isCustomVersion = Boolean(versionEntry)
 
@@ -86,17 +91,32 @@ export function PokemonCard({
   )
   const hasCry = Boolean(pokemon.cries?.latest || pokemon.cries?.legacy)
 
-  const { src, isPixel } = pickSprite(activeSprites, pokemon.sprites, {
+  const rawPick = pickSprite(activeSprites, pokemon.sprites, {
     isShiny: isShiny && hasShiny,
     isBack: isBack && hasBack,
     isCustomVersion,
-    forceArtwork: pixelFailed,
+    forceArtwork: false,
   })
+  const { src, isPixel } =
+    failedSrc && failedSrc === rawPick.src
+      ? pickSprite(activeSprites, pokemon.sprites, {
+          isShiny: isShiny && hasShiny,
+          isBack: isBack && hasBack,
+          isCustomVersion,
+          forceArtwork: true,
+        })
+      : rawPick
+
+  // Pixel game sprites stay razor-sharp; Official Artwork and Pokémon HOME use smooth scaling
+  const isHighRes =
+    !isPixel ||
+    Boolean(versionEntry?.isHighRes) ||
+    (Boolean(src) && /\/(official-artwork|home)\//.test(src))
 
   function handleVersionChange(event) {
     const nextId = event.target.value
     setSelectedVersion(nextId)
-    setPixelFailed(false)
+    setFailedSrc(null)
 
     const nextEntry =
       nextId === 'default'
@@ -123,10 +143,116 @@ export function PokemonCard({
     setIsShiny((prev) => !prev)
   }
 
+  function handleSpriteError() {
+    if (isPixel && !isCustomVersion && src) {
+      setFailedSrc(src)
+    }
+  }
+
+  function handleCloseViewer() {
+    setIsViewerOpen(false)
+    // Restore focus to the expand button after the stage re-renders
+    requestAnimationFrame(() => expandBtnRef.current?.focus())
+  }
+
   const spriteAltParts = [displayName]
   if (isBack && hasBack) spriteAltParts.push(t.spriteBack)
   if (isShiny && hasShiny) spriteAltParts.push(t.shinyActive)
   const spriteAlt = spriteAltParts.join(' — ')
+
+  const formSwitcherElement =
+    pokemon.varieties.length > 1 ? (
+      <FormSwitcher
+        forms={pokemon.varieties.map((v) => ({
+          slug: v.slug,
+          label: v.isDefault ? t.baseForm : v.label,
+        }))}
+        activeSlug={pokemon.slug}
+        disabled={isFormLoading}
+        label={t.formsLabel}
+        moreLabel={(count) => t.moreForms.replace('{count}', count)}
+        onSelect={onSelectForm}
+      />
+    ) : null
+
+  const stageControlsElement = (
+    <div className={styles.stageControls}>
+      <div className={styles.stageButtons}>
+        {hasBack && (
+          <button
+            type="button"
+            className={`${styles.ctrlBtn} ${isBack ? styles.ctrlBtnActive : ''}`}
+            onClick={() => setIsBack((prev) => !prev)}
+            aria-pressed={isBack}
+            aria-label={t.spriteViewAria}
+          >
+            {isBack ? t.spriteBack : t.spriteFront}
+          </button>
+        )}
+
+        <button
+          type="button"
+          className={`${styles.ctrlBtn} ${isShiny && hasShiny ? styles.ctrlBtnShiny : ''}`}
+          onClick={handleToggleShiny}
+          disabled={!hasShiny}
+          aria-pressed={isShiny && hasShiny}
+          aria-label={t.shinyToggleAria}
+        >
+          <span aria-hidden="true">✨</span>
+          <span>{t.shinyLabel}</span>
+        </button>
+
+        <button
+          type="button"
+          className={styles.ctrlBtn}
+          onClick={() => onPlayCry(pokemon.cries)}
+          disabled={!hasCry}
+          aria-label={t.cryAria}
+        >
+          <span aria-hidden="true">🔊</span>
+          <span>{t.cryLabel}</span>
+        </button>
+      </div>
+
+      {pokemon.versions.length > 0 && (
+        <label className={styles.versionWrap}>
+          <span className={styles.versionLabel}>{t.versionLabel}</span>
+          <select
+            className={styles.versionSelect}
+            value={activeVersionId}
+            onChange={handleVersionChange}
+          >
+            <option value="default">{t.versionDefault}</option>
+            {pokemon.versions.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.labelKey ? (t[v.labelKey] ?? v.label) : v.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </div>
+  )
+
+  if (isViewerOpen) {
+    return (
+      <article className={styles.card} aria-label={displayName}>
+        <SpriteViewer
+          src={src}
+          alt={spriteAlt}
+          isHighRes={isHighRes}
+          isShiny={isShiny && hasShiny}
+          dexNumber={dexNumber}
+          displayName={displayName}
+          formSwitcherSlot={formSwitcherElement}
+          controlsSlot={stageControlsElement}
+          onSpriteError={handleSpriteError}
+          t={t}
+          onClose={handleCloseViewer}
+        />
+      </article>
+    )
+  }
 
   return (
     <article className={styles.card} aria-label={displayName}>
@@ -155,106 +281,68 @@ export function PokemonCard({
       </header>
 
       {/* Special-form switcher (Mega, Gigantamax, regional forms, etc.) */}
-      {pokemon.varieties.length > 1 && (
-        <FormSwitcher
-          forms={pokemon.varieties.map((v) => ({
-            slug: v.slug,
-            label: v.isDefault ? t.baseForm : v.label,
-          }))}
-          activeSlug={pokemon.slug}
-          disabled={isFormLoading}
-          label={t.formsLabel}
-          moreLabel={(count) => t.moreForms.replace('{count}', count)}
-          onSelect={onSelectForm}
-        />
-      )}
+      {formSwitcherElement}
 
       {/* Interactive sprite stage + compact controls */}
       <div
         className={`${styles.stage} ${isShiny && hasShiny ? styles.stageShiny : ''}`}
       >
         <button
+          ref={expandBtnRef}
+          type="button"
+          className={styles.expandBtn}
+          onClick={() => src && setIsViewerOpen(true)}
+          disabled={!src}
+          aria-label={t.viewerOpenAria}
+          title={t.viewerOpenLabel}
+        >
+          <svg
+            className={styles.expandIcon}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+        </button>
+
+        <button
           type="button"
           className={styles.spriteTrigger}
-          onClick={handleToggleShiny}
-          disabled={!hasShiny}
-          aria-label={t.shinyToggleAria}
-          aria-pressed={isShiny && hasShiny}
+          onClick={() => src && setIsViewerOpen(true)}
+          disabled={!src}
+          aria-label={t.viewerOpenAria}
+          title={t.viewerOpenLabel}
         >
           {src ? (
             <img
               src={src}
               alt={spriteAlt}
-              className={isPixel ? styles.spritePixel : styles.spriteArtwork}
-              onError={() => {
-                if (isPixel && !isCustomVersion) setPixelFailed(true)
-              }}
+              className={isHighRes ? styles.spriteArtwork : styles.spritePixel}
+              onError={handleSpriteError}
             />
           ) : (
             <span className={styles.noSprite}>{t.noSprite}</span>
           )}
         </button>
 
-        <div className={styles.stageControls}>
-          <div className={styles.stageButtons}>
-            {hasBack && (
-              <button
-                type="button"
-                className={`${styles.ctrlBtn} ${isBack ? styles.ctrlBtnActive : ''}`}
-                onClick={() => setIsBack((prev) => !prev)}
-                aria-pressed={isBack}
-                aria-label={t.spriteViewAria}
-              >
-                {isBack ? t.spriteBack : t.spriteFront}
-              </button>
-            )}
-
-            <button
-              type="button"
-              className={`${styles.ctrlBtn} ${isShiny && hasShiny ? styles.ctrlBtnShiny : ''}`}
-              onClick={handleToggleShiny}
-              disabled={!hasShiny}
-              aria-pressed={isShiny && hasShiny}
-              aria-label={t.shinyToggleAria}
-            >
-              <span aria-hidden="true">✨</span>
-              <span>{t.shinyLabel}</span>
-            </button>
-
-            <button
-              type="button"
-              className={styles.ctrlBtn}
-              onClick={() => onPlayCry(pokemon.cries)}
-              disabled={!hasCry}
-              aria-label={t.cryAria}
-            >
-              <span aria-hidden="true">🔊</span>
-              <span>{t.cryLabel}</span>
-            </button>
-          </div>
-
-          {pokemon.versions.length > 0 && (
-            <label className={styles.versionWrap}>
-              <span className={styles.versionLabel}>{t.versionLabel}</span>
-              <select
-                className={styles.versionSelect}
-                value={selectedVersion}
-                onChange={handleVersionChange}
-              >
-                <option value="default">{t.versionDefault}</option>
-                {pokemon.versions.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-        </div>
+        {stageControlsElement}
       </div>
 
-      {/* Lower LCD tabbed inspector: Overview (stats + abilities) | Moves */}
-      <PokemonInspector pokemon={pokemon} lang={lang} t={t} />
+      {/* Lower LCD tabbed inspector: keyed by slug so form changes refresh moves/abilities */}
+      <PokemonInspector
+        key={pokemon.slug}
+        pokemon={pokemon}
+        lang={lang}
+        t={t}
+      />
     </article>
   )
 }
