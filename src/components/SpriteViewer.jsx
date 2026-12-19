@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { isSpriteLoaded, markSpriteLoaded } from '../services/spriteCache'
 import styles from './SpriteViewer.module.css'
 
 const MIN_ZOOM = 1
@@ -11,11 +12,12 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value))
 }
 
-function clampPanForCanvas(x, y, zoom, canvasEl) {
-  if (zoom <= MIN_ZOOM || !canvasEl) return { x: 0, y: 0 }
-  const rect = canvasEl.getBoundingClientRect()
-  const maxX = Math.max(0, (rect.width * (zoom - 1)) / 2)
-  const maxY = Math.max(0, (rect.height * (zoom - 1)) / 2)
+function clampPan(x, y, zoom, size) {
+  if (zoom <= MIN_ZOOM || !size || size.width <= 0 || size.height <= 0) {
+    return { x: 0, y: 0 }
+  }
+  const maxX = Math.max(0, (size.width * (zoom - 1)) / 2)
+  const maxY = Math.max(0, (size.height * (zoom - 1)) / 2)
   return {
     x: clamp(x, -maxX, maxX),
     y: clamp(y, -maxY, maxY),
@@ -28,8 +30,8 @@ function pointerDistance(a, b) {
 
 /**
  * Interactive zoom & pan canvas shared between the in-LCD viewer and fullscreen dialog.
- * Supports non-passive mouse wheel zoom, pointer drag pan, two-finger pinch zoom,
- * and double-click / double-tap (1× ↔ 2.5×).
+ * Applies drag/wheel/pinch transforms directly to the <img> DOM node inside rAF so
+ * zooming and panning trigger zero React re-renders per frame.
  */
 function SpriteCanvas({
   src,
@@ -37,34 +39,92 @@ function SpriteCanvas({
   isHighRes,
   isShiny,
   backdrop,
-  zoom,
-  pan,
+  isZoomed,
   zoomRef,
   panRef,
-  activeCanvasRef,
+  spriteElRef,
+  canvasSizeRef,
   onApplyZoom,
-  onSetPan,
+  onApplyPan,
+  onCanvasResize,
   onToggleDoubleZoom,
   onSpriteError,
   t,
   isFullscreen,
 }) {
   const canvasRef = useRef(null)
-
-  useEffect(() => {
-    const el = canvasRef.current
-    activeCanvasRef.current = el
-    return () => {
-      if (activeCanvasRef.current === el) {
-        activeCanvasRef.current = null
-      }
-    }
-  }, [activeCanvasRef])
+  const imgRef = useRef(null)
   const pointersRef = useRef(new Map())
   const dragRef = useRef(null)
   const pinchRef = useRef(null)
   const lastTapRef = useRef({ time: 0, x: 0, y: 0 })
-  const [isDragging, setIsDragging] = useState(false)
+  const [loadedSrc, setLoadedSrc] = useState(() =>
+    isSpriteLoaded(src) ? src : null,
+  )
+
+  const isLoading = Boolean(src) && loadedSrc !== src && !isSpriteLoaded(src)
+
+  // Attach transform directly to the <img> on mount so React never clobbers live pan/zoom
+  const attachSpriteEl = useCallback(
+    (node) => {
+      imgRef.current = node
+      spriteElRef.current = node
+      if (node) {
+        const { x, y } = panRef.current
+        const z = zoomRef.current
+        node.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${z})`
+      }
+    },
+    [panRef, spriteElRef, zoomRef],
+  )
+
+  // Catch already-cached images whose load completed before React attached onLoad
+  useEffect(() => {
+    if (!src || isSpriteLoaded(src)) return
+    const img = imgRef.current
+    if (!img || !img.complete || img.naturalWidth === 0) return
+    let cancelled = false
+    queueMicrotask(() => {
+      if (cancelled) return
+      markSpriteLoaded(src)
+      setLoadedSrc(src)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [src])
+
+  // Cache canvas dimensions with ResizeObserver so pointermove never forces layout
+  useEffect(() => {
+    const el = canvasRef.current
+    if (!el) return
+
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect()
+      canvasSizeRef.current = { width: rect.width, height: rect.height }
+      onCanvasResize()
+    }
+
+    updateSize()
+
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(updateSize)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [canvasSizeRef, onCanvasResize])
+
+  const ensureCanvasSize = useCallback(
+    (el) => {
+      if (
+        canvasSizeRef.current.width <= 0 ||
+        canvasSizeRef.current.height <= 0
+      ) {
+        const rect = el.getBoundingClientRect()
+        canvasSizeRef.current = { width: rect.width, height: rect.height }
+      }
+    },
+    [canvasSizeRef],
+  )
 
   // Non-passive wheel listener so zooming over the canvas never scrolls the page
   useEffect(() => {
@@ -73,19 +133,21 @@ function SpriteCanvas({
 
     function handleWheel(event) {
       event.preventDefault()
+      ensureCanvasSize(el)
       const delta = event.deltaY < 0 ? WHEEL_STEP : -WHEEL_STEP
-      onApplyZoom(zoomRef.current + delta, el)
+      onApplyZoom(zoomRef.current + delta, { smooth: false })
     }
 
     el.addEventListener('wheel', handleWheel, { passive: false })
     return () => el.removeEventListener('wheel', handleWheel)
-  }, [onApplyZoom, zoomRef])
+  }, [ensureCanvasSize, onApplyZoom, zoomRef])
 
   function handlePointerDown(event) {
     if (event.button !== 0 && event.pointerType === 'mouse') return
     const el = canvasRef.current
     if (!el) return
 
+    ensureCanvasSize(el)
     el.setPointerCapture(event.pointerId)
     pointersRef.current.set(event.pointerId, {
       x: event.clientX,
@@ -102,7 +164,7 @@ function SpriteCanvas({
         moved: false,
       }
       if (zoomRef.current > MIN_ZOOM) {
-        setIsDragging(true)
+        el.classList.add(styles.canvasDragging)
       }
     } else if (pointersRef.current.size === 2) {
       const [p1, p2] = Array.from(pointersRef.current.values())
@@ -111,14 +173,12 @@ function SpriteCanvas({
         startDist: Math.max(1, pointerDistance(p1, p2)),
         startZoom: zoomRef.current,
       }
-      setIsDragging(true)
+      el.classList.add(styles.canvasDragging)
     }
   }
 
   function handlePointerMove(event) {
     if (!pointersRef.current.has(event.pointerId)) return
-    const el = canvasRef.current
-    if (!el) return
 
     pointersRef.current.set(event.pointerId, {
       x: event.clientX,
@@ -130,7 +190,7 @@ function SpriteCanvas({
       const dist = pointerDistance(p1, p2)
       const nextZoom =
         pinchRef.current.startZoom * (dist / pinchRef.current.startDist)
-      onApplyZoom(nextZoom, el)
+      onApplyZoom(nextZoom, { smooth: false })
       return
     }
 
@@ -144,13 +204,13 @@ function SpriteCanvas({
       if (Math.hypot(dx, dy) > 4) {
         dragRef.current.moved = true
       }
-      const nextPan = clampPanForCanvas(
+      const nextPan = clampPan(
         dragRef.current.originX + dx,
         dragRef.current.originY + dy,
         zoomRef.current,
-        el,
+        canvasSizeRef.current,
       )
-      onSetPan(nextPan)
+      onApplyPan(nextPan)
     }
   }
 
@@ -177,7 +237,7 @@ function SpriteCanvas({
     if (pointersRef.current.size === 0) {
       dragRef.current = null
       pinchRef.current = null
-      setIsDragging(false)
+      canvasRef.current?.classList.remove(styles.canvasDragging)
 
       // Touch double-tap fallback (touch-action: none can suppress synthetic dblclick)
       if (
@@ -205,13 +265,31 @@ function SpriteCanvas({
     }
   }
 
+  function handleImageLoad() {
+    if (!src) return
+    markSpriteLoaded(src)
+    setLoadedSrc(src)
+  }
+
+  function handleImageError() {
+    if (src) setLoadedSrc(src)
+    onSpriteError()
+  }
+
   const stageClass = [
     styles.canvas,
     isFullscreen ? styles.canvasFullscreen : '',
     backdrop === 'dark' ? styles.canvasDark : styles.canvasLight,
     isShiny && backdrop === 'light' ? styles.canvasShinyLight : '',
-    zoom > MIN_ZOOM ? styles.canvasZoomed : '',
-    isDragging ? styles.canvasDragging : '',
+    isZoomed ? styles.canvasZoomed : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  const spriteClass = [
+    styles.sprite,
+    isHighRes ? styles.spriteAuto : styles.spritePixel,
+    isLoading ? styles.spriteLoading : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -229,21 +307,26 @@ function SpriteCanvas({
       onLostPointerCapture={handlePointerEnd}
       onDoubleClick={onToggleDoubleZoom}
     >
-      {src ? (
-        <div
-          className={`${styles.spriteTransform} ${isDragging ? styles.spriteTransformInstant : ''}`}
-          style={{
-            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
-          }}
+      {isLoading && (
+        <span
+          className={`${styles.loadingPill} ${backdrop === 'dark' ? styles.loadingPillDark : ''}`}
+          role="status"
+          aria-live="polite"
         >
-          <img
-            src={src}
-            alt={alt}
-            draggable={false}
-            className={isHighRes ? styles.spriteAuto : styles.spritePixel}
-            onError={onSpriteError}
-          />
-        </div>
+          {t.spriteLoading}
+        </span>
+      )}
+
+      {src ? (
+        <img
+          ref={attachSpriteEl}
+          src={src}
+          alt={alt}
+          draggable={false}
+          className={spriteClass}
+          onLoad={handleImageLoad}
+          onError={handleImageError}
+        />
       ) : (
         <span className={styles.noSprite}>{t.noSprite}</span>
       )}
@@ -268,78 +351,117 @@ export function SpriteViewer({
   t,
   onClose,
 }) {
-  const [zoom, setZoom] = useState(MIN_ZOOM)
-  const [pan, setPan] = useState({ x: 0, y: 0 })
+  const [zoomDisplay, setZoomDisplay] = useState(MIN_ZOOM)
   const [backdrop, setBackdrop] = useState('light')
   const [isFullscreen, setIsFullscreen] = useState(false)
 
   const zoomRef = useRef(MIN_ZOOM)
   const panRef = useRef({ x: 0, y: 0 })
+  const spriteElRef = useRef(null)
+  const canvasSizeRef = useRef({ width: 0, height: 0 })
+  const rafIdRef = useRef(null)
   const dialogRef = useRef(null)
-  const activeCanvasRef = useRef(null)
 
-  const setPanBoth = useCallback((nextPan) => {
-    panRef.current = nextPan
-    setPan(nextPan)
+  const applyDomTransform = useCallback(() => {
+    rafIdRef.current = null
+    const img = spriteElRef.current
+    if (!img) return
+    const { x, y } = panRef.current
+    const z = zoomRef.current
+    img.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${z})`
   }, [])
 
+  const scheduleTransform = useCallback(
+    (smooth = false) => {
+      const img = spriteElRef.current
+      if (img) {
+        img.classList.toggle(styles.spriteSmooth, smooth)
+      }
+      if (rafIdRef.current === null) {
+        rafIdRef.current = requestAnimationFrame(applyDomTransform)
+      }
+    },
+    [applyDomTransform],
+  )
+
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current)
+      }
+    }
+  }, [])
+
+  const applyPan = useCallback(
+    (nextPan) => {
+      panRef.current = nextPan
+      scheduleTransform(false)
+    },
+    [scheduleTransform],
+  )
+
   const applyZoom = useCallback(
-    (rawZoom, canvasEl = null) => {
+    (rawZoom, { smooth = false } = {}) => {
       const nextZoom =
         Math.round(clamp(rawZoom, MIN_ZOOM, MAX_ZOOM) * 100) / 100
       zoomRef.current = nextZoom
-      setZoom(nextZoom)
 
-      const targetCanvas = canvasEl ?? activeCanvasRef.current
       if (nextZoom <= MIN_ZOOM) {
-        setPanBoth({ x: 0, y: 0 })
-      } else if (targetCanvas) {
-        setPanBoth(
-          clampPanForCanvas(
-            panRef.current.x,
-            panRef.current.y,
-            nextZoom,
-            targetCanvas,
-          ),
+        panRef.current = { x: 0, y: 0 }
+      } else {
+        panRef.current = clampPan(
+          panRef.current.x,
+          panRef.current.y,
+          nextZoom,
+          canvasSizeRef.current,
         )
       }
+
+      scheduleTransform(smooth)
+      setZoomDisplay((prev) => (prev === nextZoom ? prev : nextZoom))
     },
-    [setPanBoth],
+    [scheduleTransform],
   )
 
+  const handleCanvasResize = useCallback(() => {
+    if (zoomRef.current > MIN_ZOOM) {
+      panRef.current = clampPan(
+        panRef.current.x,
+        panRef.current.y,
+        zoomRef.current,
+        canvasSizeRef.current,
+      )
+    } else {
+      panRef.current = { x: 0, y: 0 }
+    }
+    const img = spriteElRef.current
+    if (img) {
+      img.classList.remove(styles.spriteSmooth)
+      const { x, y } = panRef.current
+      img.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${zoomRef.current})`
+    }
+  }, [])
+
   const resetZoom = useCallback(() => {
-    zoomRef.current = MIN_ZOOM
-    setZoom(MIN_ZOOM)
-    setPanBoth({ x: 0, y: 0 })
-  }, [setPanBoth])
+    applyZoom(MIN_ZOOM, { smooth: true })
+  }, [applyZoom])
 
   const toggleDoubleZoom = useCallback(() => {
     if (zoomRef.current > MIN_ZOOM + 0.05) {
-      resetZoom()
+      applyZoom(MIN_ZOOM, { smooth: true })
     } else {
-      zoomRef.current = DOUBLE_ZOOM
-      setZoom(DOUBLE_ZOOM)
-      setPanBoth({ x: 0, y: 0 })
+      panRef.current = { x: 0, y: 0 }
+      applyZoom(DOUBLE_ZOOM, { smooth: true })
     }
-  }, [resetZoom, setPanBoth])
+  }, [applyZoom])
 
-  // Open the native fullscreen <dialog> lightbox when toggled on and re-clamp pan to the active canvas
+  // Open the native fullscreen <dialog> lightbox when toggled on
   useEffect(() => {
     const dialog = dialogRef.current
     if (isFullscreen && dialog && !dialog.open) {
       dialog.showModal()
     }
-    if (zoomRef.current > MIN_ZOOM && activeCanvasRef.current) {
-      setPanBoth(
-        clampPanForCanvas(
-          panRef.current.x,
-          panRef.current.y,
-          zoomRef.current,
-          activeCanvasRef.current,
-        ),
-      )
-    }
-  }, [isFullscreen, setPanBoth])
+  }, [isFullscreen])
 
   // Escape exits the LCD viewer only when the fullscreen <dialog> is not open
   useEffect(() => {
@@ -360,7 +482,7 @@ export function SpriteViewer({
 
   function renderViewerBody(fullscreenMode) {
     const isDark = backdrop === 'dark'
-    const zoomPercent = Math.round(zoom * 100)
+    const zoomPercent = Math.round(zoomDisplay * 100)
 
     return (
       <div
@@ -490,13 +612,14 @@ export function SpriteViewer({
           isHighRes={isHighRes}
           isShiny={isShiny}
           backdrop={backdrop}
-          zoom={zoom}
-          pan={pan}
+          isZoomed={zoomDisplay > MIN_ZOOM}
           zoomRef={zoomRef}
           panRef={panRef}
-          activeCanvasRef={activeCanvasRef}
+          spriteElRef={spriteElRef}
+          canvasSizeRef={canvasSizeRef}
           onApplyZoom={applyZoom}
-          onSetPan={setPanBoth}
+          onApplyPan={applyPan}
+          onCanvasResize={handleCanvasResize}
           onToggleDoubleZoom={toggleDoubleZoom}
           onSpriteError={onSpriteError}
           t={t}
@@ -508,8 +631,10 @@ export function SpriteViewer({
           <button
             type="button"
             className={styles.zoomBtn}
-            onClick={() => applyZoom(zoomRef.current - BUTTON_STEP)}
-            disabled={zoom <= MIN_ZOOM}
+            onClick={() =>
+              applyZoom(zoomRef.current - BUTTON_STEP, { smooth: true })
+            }
+            disabled={zoomDisplay <= MIN_ZOOM}
             aria-label={t.viewerZoomOutAria}
           >
             −
@@ -525,8 +650,10 @@ export function SpriteViewer({
           <button
             type="button"
             className={styles.zoomBtn}
-            onClick={() => applyZoom(zoomRef.current + BUTTON_STEP)}
-            disabled={zoom >= MAX_ZOOM}
+            onClick={() =>
+              applyZoom(zoomRef.current + BUTTON_STEP, { smooth: true })
+            }
+            disabled={zoomDisplay >= MAX_ZOOM}
             aria-label={t.viewerZoomInAria}
           >
             +
