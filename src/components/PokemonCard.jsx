@@ -345,7 +345,7 @@ export function PokemonCard({
         <ul className={styles.abilitiesList}>
           {pokemon.abilities.map((ability) => (
             <li key={ability.slug} className={styles.abilityPill}>
-              <span>{ability.label}</span>
+              <span>{ability.names?.[lang] || ability.label}</span>
               {ability.isHidden && (
                 <span className={styles.hiddenTag}>{t.hiddenAbility}</span>
               )}

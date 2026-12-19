@@ -286,7 +286,28 @@ function extractLocalized(entries, field) {
   return result
 }
 
-function buildPokemonModel(data, speciesData) {
+// Ability slug -> Promise of { en, de, ja }; shared across lookups, so no signal
+const abilityCache = new Map()
+
+function fetchAbilityNames(slug, url) {
+  if (!abilityCache.has(slug)) {
+    const promise = fetch(url || API_BASE + '/ability/' + slug)
+      .then((res) => {
+        if (!res.ok) throw new Error('Ability ' + res.status)
+        return res.json()
+      })
+      .then((data) => extractLocalizedNames(data, slug))
+      .catch(() => {
+        // Drop failures so a later lookup can retry; the card still loads
+        abilityCache.delete(slug)
+        return extractLocalizedNames(null, slug)
+      })
+    abilityCache.set(slug, promise)
+  }
+  return abilityCache.get(slug)
+}
+
+function buildPokemonModel(data, speciesData, abilityNames = []) {
   const artwork = data.sprites?.other?.['official-artwork']
   return {
     id: speciesData?.id ?? data.id,
@@ -319,9 +340,10 @@ function buildPokemonModel(data, speciesData) {
       key: entry.stat.name,
       value: entry.base_stat,
     })),
-    abilities: data.abilities.map((entry) => ({
+    abilities: data.abilities.map((entry, i) => ({
       slug: entry.ability.name,
       label: formatSlug(entry.ability.name),
+      names: abilityNames[i],
       isHidden: entry.is_hidden,
     })),
   }
@@ -341,7 +363,14 @@ export async function fetchPokemon(rawQuery, { signal } = {}) {
   const data = await fetchPokemonRaw(query, { signal })
   const speciesUrl =
     data.species?.url || `${API_BASE}/pokemon-species/${data.id}`
-  const speciesData = await fetchSpeciesRaw(speciesUrl, { signal })
+  const [speciesData, abilityNames] = await Promise.all([
+    fetchSpeciesRaw(speciesUrl, { signal }),
+    Promise.all(
+      data.abilities.map((entry) =>
+        fetchAbilityNames(entry.ability.name, entry.ability.url),
+      ),
+    ),
+  ])
 
-  return buildPokemonModel(data, speciesData)
+  return buildPokemonModel(data, speciesData, abilityNames)
 }
