@@ -1,5 +1,6 @@
 .shell {
   width: 100%;
+  min-width: 0;
   max-width: 560px;
   border-radius: 22px;
   border: 3px solid var(--dex-border);
@@ -345,11 +346,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   margin-top: 0.55rem;
   padding: 0 0.4rem;
 }
 
 .powerDot {
+  flex-shrink: 0;
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -359,6 +362,7 @@
 
 .speaker {
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
   gap: 3px;
   width: 34px;
@@ -409,6 +413,55 @@
   .led {
     width: 9px;
     height: 9px;
+  }
+}
+
+/* 320px phones: everything on one top-bar row with zero clipping */
+@media (max-width: 380px) {
+  .topBar {
+    padding: 0.65rem 0.55rem 0.55rem;
+  }
+
+  .topBar,
+  .hardwareCluster {
+    gap: 0.35rem;
+  }
+
+  .controlsCluster {
+    gap: 0.2rem;
+  }
+
+  .body {
+    padding: 0.75rem 0.6rem 0.9rem;
+  }
+
+  .flap {
+    padding: 0 0.6rem 0.8rem;
+  }
+
+  .bayOpen .flap {
+    padding-top: 0.75rem;
+  }
+
+  .lensWrap {
+    width: 32px;
+    height: 32px;
+  }
+
+  .led {
+    width: 7px;
+    height: 7px;
+  }
+
+  .leds {
+    gap: 0.2rem;
+  }
+}
+
+/* Desktop to ultrawide: grow with the viewport, capped so it never gets huge */
+@media (min-width: 1024px) {
+  .shell {
+    max-width: clamp(560px, 44vw, 720px);
   }
 }
 
@@ -479,5 +532,18 @@
   .closeBtn {
     min-height: 40px;
     min-width: 40px;
+  }
+}
+
+/* Narrow phones: drop the decorative dot and speaker so the nav has room */
+@media (max-width: 440px) {
+  .bezelBottom {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .powerDot,
+  .speaker {
+    display: none;
   }
 }

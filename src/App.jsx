@@ -4,6 +4,7 @@ import { usePokemon } from './hooks/usePokemon'
 import { useSound } from './hooks/useSound'
 import { PokedexShell } from './components/PokedexShell'
 import { LegalFooter } from './components/LegalFooter'
+import { RotomOverheatModal } from './components/RotomOverheatModal'
 import { SearchBar } from './components/SearchBar'
 import { PokemonCard } from './components/PokemonCard'
 
@@ -26,13 +27,14 @@ export function App() {
   // Rotom flash + cry only on Search and Random, never Prev/Next
   // Shiny face lasts ~1.2 s so even instant cached results show it
   const [isScanning, setIsScanning] = useState(false)
+  const [isOverheated, setIsOverheated] = useState(false)
   const scanTimer = useRef(null)
   useEffect(() => () => clearTimeout(scanTimer.current), [])
   function scan() {
     clearTimeout(scanTimer.current)
     setIsScanning(true)
     scanTimer.current = setTimeout(() => setIsScanning(false), 1200)
-    playRotomSearch()
+    if (playRotomSearch()) setIsOverheated(true)
   }
 
   // Keep the tab title and meta description in the active language and Pokémon
@@ -149,6 +151,11 @@ export function App() {
         }
       />
       <LegalFooter t={t} />
+      <RotomOverheatModal
+        t={t}
+        open={isOverheated}
+        onClose={() => setIsOverheated(false)}
+      />
     </>
   )
 }

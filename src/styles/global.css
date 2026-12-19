@@ -77,6 +77,8 @@ body {
   place-items: center;
   /* Pokédex stays centered; the small legal footer sits at the bottom */
   grid-template-rows: 1fr auto;
+  /* minmax(0, 1fr) stops wide children from forcing horizontal overflow */
+  grid-template-columns: minmax(0, 1fr);
   row-gap: 1rem;
   padding: clamp(1rem, 3vw, 2.25rem) clamp(0.75rem, 3vw, 1.5rem);
   /* Keep content clear of notches and home indicators (viewport-fit=cover) */
@@ -84,6 +86,20 @@ body {
   padding-right: max(clamp(0.75rem, 3vw, 1.5rem), env(safe-area-inset-right));
   padding-bottom: max(clamp(1rem, 3vw, 2.25rem), env(safe-area-inset-bottom));
   padding-left: max(clamp(0.75rem, 3vw, 1.5rem), env(safe-area-inset-left));
+}
+
+/* Wide screens: scale every rem-based size up a little, capped at 19px */
+@media (min-width: 1024px) {
+  html {
+    font-size: clamp(16px, 0.85rem + 0.25vw, 19px);
+  }
+}
+
+@media (max-width: 380px) {
+  #root {
+    padding-right: max(0.5rem, env(safe-area-inset-right));
+    padding-left: max(0.5rem, env(safe-area-inset-left));
+  }
 }
 
 button,

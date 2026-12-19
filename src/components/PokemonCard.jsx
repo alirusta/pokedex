@@ -100,7 +100,7 @@ export function PokemonCard({
   const genus = pokemon.genus[lang]
   const flavorText = pokemon.flavorText[lang]
   const measure = (value, unit) =>
-    `${value.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${unit}`
+    `${value.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0${unit}`
   // National Pokédex number, padded to three digits (#025)
   const dexNumber = `#${String(pokemon.id).padStart(3, '0')}`
 
