@@ -688,7 +688,7 @@
   }
 }
 
-/* Thumb-friendly >= 40px tap targets on touch screens */
+/* Thumb-friendly >= 40px tap targets with clean spacing on touch screens */
 @media (pointer: coarse) {
   .tabBtn,
   .abilityBtn,
@@ -697,5 +697,13 @@
   .pagerBtn,
   .backBtn {
     min-height: 40px;
+  }
+
+  .pagerBtn {
+    min-width: 40px;
+  }
+
+  .stepControls {
+    gap: 0.45rem;
   }
 }
