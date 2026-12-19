@@ -264,9 +264,20 @@ const LANG_CANDIDATES = {
   ja: ['ja', 'ja-Hrkt', 'en'],
 }
 
+function normalizeText(raw, effectChance) {
+  let text = raw
+    .replace(/[\f\n\r\t]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+  if (effectChance != null) {
+    text = text.replace(/\$effect_chance/g, String(effectChance))
+  }
+  return text
+}
+
 /**
- * Picks the last (newest game) entry per UI language from a species list
- * like genera or flavor_text_entries, falling back to English.
+ * Picks the last (newest game) entry per UI language from a list like
+ * genera or flavor_text_entries, falling back to English.
  */
 function extractLocalized(entries, field) {
   const result = {}
@@ -275,10 +286,7 @@ function extractLocalized(entries, field) {
     for (const candidate of candidates) {
       const match = entries.findLast((e) => e?.language?.name === candidate)
       if (match?.[field]) {
-        result[code] = match[field]
-          .replace(/[\f\n\r\t]+/g, ' ')
-          .replace(/\s{2,}/g, ' ')
-          .trim()
+        result[code] = normalizeText(match[field])
         break
       }
     }
@@ -286,28 +294,185 @@ function extractLocalized(entries, field) {
   return result
 }
 
-// Ability slug -> Promise of { en, de, ja }; shared across lookups, so no signal
+/**
+ * Picks the latest localized description per UI language, preferring primaryEntries
+ * (flavor_text_entries) and falling back to fallbackEntries (effect_entries short_effect)
+ * for each language candidate before falling back to English.
+ */
+function extractLocalizedWithFallback(
+  primaryEntries,
+  primaryField,
+  fallbackEntries,
+  fallbackField,
+  effectChance = null,
+) {
+  const result = {}
+  const primary = Array.isArray(primaryEntries) ? primaryEntries : []
+  const fallback = Array.isArray(fallbackEntries) ? fallbackEntries : []
+
+  for (const [code, candidates] of Object.entries(LANG_CANDIDATES)) {
+    for (const candidate of candidates) {
+      const primaryMatch = primary.findLast(
+        (e) => e?.language?.name === candidate && e?.[primaryField],
+      )
+      if (primaryMatch) {
+        result[code] = normalizeText(primaryMatch[primaryField], effectChance)
+        break
+      }
+      const fallbackMatch = fallback.findLast(
+        (e) => e?.language?.name === candidate && e?.[fallbackField],
+      )
+      if (fallbackMatch) {
+        result[code] = normalizeText(fallbackMatch[fallbackField], effectChance)
+        break
+      }
+    }
+  }
+  return result
+}
+
+/**
+ * Parses learnable moves from /pokemon/{id} (data.moves).
+ * Keeps level-up moves sorted ascending by level first, then other methods alphabetically.
+ */
+function extractMoves(rawMoves) {
+  if (!Array.isArray(rawMoves)) return []
+
+  return rawMoves
+    .filter((entry) => entry?.move?.name)
+    .map((entry) => {
+      const details = Array.isArray(entry.version_group_details)
+        ? entry.version_group_details
+        : []
+      const levelUp = details.findLast(
+        (d) => d?.move_learn_method?.name === 'level-up',
+      )
+      const latest = details[details.length - 1]
+      const slug = entry.move.name
+      return {
+        slug,
+        url: entry.move.url || `${API_BASE}/move/${encodeURIComponent(slug)}`,
+        label: formatSlug(slug),
+        levelUpLevel: levelUp ? (levelUp.level_learned_at ?? 0) : null,
+        learnMethod: levelUp
+          ? 'level-up'
+          : latest?.move_learn_method?.name || 'other',
+      }
+    })
+    .sort((a, b) => {
+      const aHasLv = a.levelUpLevel !== null
+      const bHasLv = b.levelUpLevel !== null
+      if (aHasLv && bHasLv) {
+        return a.levelUpLevel - b.levelUpLevel || a.slug.localeCompare(b.slug)
+      }
+      if (aHasLv !== bHasLv) return aHasLv ? -1 : 1
+      return a.slug.localeCompare(b.slug)
+    })
+}
+
+// Ability slug -> Promise of { names, descriptions }; shared across lookups, so no signal
 const abilityCache = new Map()
 
-function fetchAbilityNames(slug, url) {
+function fetchAbilityInfo(slug, url) {
   if (!abilityCache.has(slug)) {
-    const promise = fetch(url || API_BASE + '/ability/' + slug)
+    const promise = fetch(
+      url || `${API_BASE}/ability/${encodeURIComponent(slug)}`,
+    )
       .then((res) => {
         if (!res.ok) throw new Error('Ability ' + res.status)
         return res.json()
       })
-      .then((data) => extractLocalizedNames(data, slug))
+      .then((data) => ({
+        names: extractLocalizedNames(data, slug),
+        descriptions: extractLocalizedWithFallback(
+          data.flavor_text_entries,
+          'flavor_text',
+          data.effect_entries,
+          'short_effect',
+        ),
+      }))
       .catch(() => {
         // Drop failures so a later lookup can retry; the card still loads
         abilityCache.delete(slug)
-        return extractLocalizedNames(null, slug)
+        return {
+          names: extractLocalizedNames(null, slug),
+          descriptions: {},
+        }
       })
     abilityCache.set(slug, promise)
   }
   return abilityCache.get(slug)
 }
 
-function buildPokemonModel(data, speciesData, abilityNames = []) {
+// Move slug -> Promise of localized move details; evicts rejected promises so retries work
+const moveCache = new Map()
+
+export function fetchMoveDetail(slug, url) {
+  if (!moveCache.has(slug)) {
+    const promise = fetch(url || `${API_BASE}/move/${encodeURIComponent(slug)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Move ' + res.status)
+        return res.json()
+      })
+      .then((data) => ({
+        slug,
+        names: extractLocalizedNames(data, slug),
+        descriptions: extractLocalizedWithFallback(
+          data.flavor_text_entries,
+          'flavor_text',
+          data.effect_entries,
+          'short_effect',
+          data.effect_chance,
+        ),
+        type: data.type?.name ?? 'normal',
+        damageClass: data.damage_class?.name ?? 'status',
+        power: data.power ?? null,
+        accuracy: data.accuracy ?? null,
+        pp: data.pp ?? null,
+        priority: data.priority ?? 0,
+        effectChance: data.effect_chance ?? null,
+      }))
+      .catch((err) => {
+        moveCache.delete(slug)
+        throw err
+      })
+    moveCache.set(slug, promise)
+  }
+  return moveCache.get(slug)
+}
+
+// Type slug -> Promise of offensive damage relations (2x / 0.5x / 0x); evicts rejections
+const typeCache = new Map()
+
+export function fetchTypeEffectiveness(typeSlug) {
+  if (!typeCache.has(typeSlug)) {
+    const promise = fetch(`${API_BASE}/type/${encodeURIComponent(typeSlug)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Type ' + res.status)
+        return res.json()
+      })
+      .then((data) => ({
+        type: typeSlug,
+        doubleTo: (data.damage_relations?.double_damage_to ?? []).map(
+          (entry) => entry.name,
+        ),
+        halfTo: (data.damage_relations?.half_damage_to ?? []).map(
+          (entry) => entry.name,
+        ),
+        noTo: (data.damage_relations?.no_damage_to ?? []).map(
+          (entry) => entry.name,
+        ),
+      }))
+      .catch((err) => {
+        typeCache.delete(typeSlug)
+        throw err
+      })
+    typeCache.set(typeSlug, promise)
+  }
+  return typeCache.get(typeSlug)
+}
+
+function buildPokemonModel(data, speciesData, abilityInfos = []) {
   const artwork = data.sprites?.other?.['official-artwork']
   return {
     id: speciesData?.id ?? data.id,
@@ -343,9 +508,11 @@ function buildPokemonModel(data, speciesData, abilityNames = []) {
     abilities: data.abilities.map((entry, i) => ({
       slug: entry.ability.name,
       label: formatSlug(entry.ability.name),
-      names: abilityNames[i],
+      names: abilityInfos[i]?.names,
+      descriptions: abilityInfos[i]?.descriptions ?? {},
       isHidden: entry.is_hidden,
     })),
+    moves: extractMoves(data.moves),
   }
 }
 
@@ -363,14 +530,14 @@ export async function fetchPokemon(rawQuery, { signal } = {}) {
   const data = await fetchPokemonRaw(query, { signal })
   const speciesUrl =
     data.species?.url || `${API_BASE}/pokemon-species/${data.id}`
-  const [speciesData, abilityNames] = await Promise.all([
+  const [speciesData, abilityInfos] = await Promise.all([
     fetchSpeciesRaw(speciesUrl, { signal }),
     Promise.all(
       data.abilities.map((entry) =>
-        fetchAbilityNames(entry.ability.name, entry.ability.url),
+        fetchAbilityInfo(entry.ability.name, entry.ability.url),
       ),
     ),
   ])
 
-  return buildPokemonModel(data, speciesData, abilityNames)
+  return buildPokemonModel(data, speciesData, abilityInfos)
 }

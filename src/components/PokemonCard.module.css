@@ -36,6 +36,15 @@
   overflow-wrap: anywhere;
 }
 
+.genus {
+  flex-basis: 100%;
+  order: 1;
+  margin-top: -0.2rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--dex-screen-muted);
+}
+
 .types {
   display: flex;
   flex-wrap: wrap;
@@ -51,7 +60,6 @@
   border-radius: 999px;
 }
 
-/* Special-form switcher pills */
 /* Interactive sprite stage */
 .stage {
   display: flex;
@@ -225,91 +233,6 @@
   cursor: pointer;
 }
 
-/* Base stats */
-.sectionTitle {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dex-screen-muted);
-  margin-bottom: 0.5rem;
-}
-
-.statsList {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.42rem;
-}
-
-.statRow {
-  display: grid;
-  grid-template-columns: 78px 34px 1fr;
-  align-items: center;
-  gap: 0.55rem;
-  font-size: 0.82rem;
-}
-
-.statLabel {
-  font-weight: 700;
-  color: #334155;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.statValue {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  color: var(--dex-screen-ink);
-}
-
-.barTrack {
-  height: 9px;
-  border-radius: 999px;
-  background: #e2e8f0;
-  overflow: hidden;
-}
-
-.barFill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Abilities */
-.abilitiesList {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.abilityPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.32rem 0.7rem;
-  border-radius: 999px;
-  background: #e2e8f0;
-  color: #1e293b;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.hiddenTag {
-  font-size: 0.66rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0.1rem 0.4rem;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #475569;
-  border: 1px solid #cbd5e1;
-}
-
 @media (min-width: 1024px) {
   .spriteTrigger {
     min-height: 152px;
@@ -342,8 +265,7 @@
   .stage,
   .ctrlBtn,
   .spritePixel,
-  .spriteArtwork,
-  .barFill {
+  .spriteArtwork {
     transition: none;
   }
 
@@ -364,55 +286,4 @@
   .versionSelect {
     font-size: 1rem;
   }
-}
-
-.genus {
-  flex-basis: 100%;
-  order: 1;
-  margin-top: -0.2rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--dex-screen-muted);
-}
-
-.entry {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  min-width: 0;
-  padding: 0.75rem;
-  overflow-wrap: break-word;
-  border: 1px solid rgba(51, 65, 85, 0.2);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.45);
-}
-
-.flavor {
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: var(--dex-screen-ink);
-}
-
-.measures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-}
-
-.measure {
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-}
-
-.measure dt {
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--dex-screen-muted);
-}
-
-.measure dd {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
