@@ -9,11 +9,17 @@
   gap: 0.35rem;
 }
 
-/* Hidden copy used only to measure natural pill widths */
+/* Clips the hidden measurement row so overflow: hidden ancestors never scroll horizontally */
+.measureClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+
 .measure {
   position: absolute;
-  visibility: hidden;
-  pointer-events: none;
   width: max-content;
 }
 
