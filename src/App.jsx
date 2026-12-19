@@ -20,6 +20,7 @@ export function App() {
     isLoading,
     isFormLoading,
     errorCode,
+    searchNonce,
     search,
     selectForm,
     close,
@@ -138,9 +139,10 @@ export function App() {
         }
         screenSlot={
           pokemon ? (
-            // Keyed by slug so sprite/version state resets cleanly on each Pokémon or form
+            // Keyed by species id + searchNonce so switching Pokémon resets the viewer,
+            // while switching forms keeps zoom/pan and viewer state intact
             <PokemonCard
-              key={pokemon.slug}
+              key={`${pokemon.id}-${searchNonce}`}
               pokemon={pokemon}
               lang={lang}
               t={t}
