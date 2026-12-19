@@ -658,6 +658,14 @@
   padding: 0.6rem 0.2rem;
 }
 
+.errorBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 @media (max-width: 460px) {
   .movesGrid {
     grid-template-columns: minmax(0, 1fr);

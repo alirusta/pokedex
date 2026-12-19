@@ -254,7 +254,8 @@
 
 .bayInner {
   min-width: 0;
-  overflow: clip;
+  min-height: 0;
+  overflow: hidden;
   border-radius: 0 0 19px 19px;
 }
 
