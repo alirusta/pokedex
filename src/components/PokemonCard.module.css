@@ -310,6 +310,22 @@
   border: 1px solid #cbd5e1;
 }
 
+@media (min-width: 1024px) {
+  .spriteTrigger {
+    min-height: 176px;
+  }
+
+  .spritePixel {
+    width: 156px;
+    height: 156px;
+  }
+
+  .spriteArtwork {
+    width: 172px;
+    height: 172px;
+  }
+}
+
 @media (max-width: 460px) {
   .versionWrap {
     margin-left: 0;

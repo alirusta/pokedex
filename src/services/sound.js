@@ -4,20 +4,39 @@ export const ROTOM_CRY_URL =
 
 let activeAudio = null
 
-// Rotom anti-spam: a trigger within 2.5 s of the last one mutes the scan cry
-// until 5 s pass with no Search/Random at all.
-const SPAM_GAP_MS = 2500
-const QUIET_MS = 5000
-let lastScanAt = -Infinity
-let scanSuppressed = false
+// Rotom quickfire guard: a scan within 2.5 s of the previous one is quickfire.
+// The 5th quickfire scan starts a cooldown (1 s, then +1 s per burst, max 10 s);
+// scans during it stay silent and restart the window. A clean cooldown resets the streak.
+const QUICKFIRE_GAP_MS = 2500
+const QUICKFIRE_STREAK = 5
+export const MAX_COOLDOWN_LEVEL = 10
 
-export function shouldPlayScanSound(now = Date.now()) {
-  const gap = now - lastScanAt
-  lastScanAt = now
-  if (scanSuppressed && gap >= QUIET_MS) scanSuppressed = false
-  else if (gap < SPAM_GAP_MS) scanSuppressed = true
-  return !scanSuppressed
+export function createScanGuard() {
+  let lastScanAt = -Infinity
+  let streak = 0
+  let level = 0
+  let cooldownUntil = 0
+
+  return function check(now = Date.now()) {
+    const gap = now - lastScanAt
+    lastScanAt = now
+    if (now < cooldownUntil) {
+      cooldownUntil = now + level * 1000
+      return { play: false, overheated: false }
+    }
+    if (cooldownUntil) {
+      cooldownUntil = 0
+      streak = 0
+    }
+    streak = gap < QUICKFIRE_GAP_MS ? streak + 1 : 1
+    if (streak < QUICKFIRE_STREAK) return { play: true, overheated: false }
+    level = Math.min(level + 1, MAX_COOLDOWN_LEVEL)
+    cooldownUntil = now + level * 1000
+    return { play: false, overheated: level === MAX_COOLDOWN_LEVEL }
+  }
 }
+
+export const checkScanSound = createScanGuard()
 
 /**
  * Plays the first supported audio URL from the list.
