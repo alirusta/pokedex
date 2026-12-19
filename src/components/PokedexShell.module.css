@@ -253,7 +253,8 @@
 }
 
 .bayInner {
-  overflow: hidden;
+  min-width: 0;
+  overflow: clip;
   border-radius: 0 0 19px 19px;
 }
 

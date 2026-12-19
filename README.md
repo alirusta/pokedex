@@ -9,7 +9,8 @@ A personal Pokédex built with React and the [PokéAPI](https://pokeapi.co/), de
 - **Interactive sprite stage & game versions:** Toggle Front / Back, Shiny (front and back), and official Pokémon cries right on the sprite stage, or switch between historical game-version sprites (`Gen I · Red / Blue` through `Gen IX`) with zero extra API calls.
 - **Unified special-form switcher:** Switch between Mega, Gigantamax, and regional forms directly on the card with in-memory caching, or jump straight into a form from autocomplete.
 - **Audio & cries:** Plays official PokéAPI cries with legacy fallback and a subtle Rotom cry on search, controlled by a persisted header mute toggle.
-- **Multilingual (EN / DE / JA):** Instant language switching for UI copy, stats, types, and official localized Pokémon names.
+- **In-screen Ability & Moves Inspector:** Switch the lower LCD between **Overview** (entry text, height/weight, base stats, clickable abilities with localized descriptions) and **Moves** (Level-Up / All filter, paginated with swipe support, lazy-loaded elemental move pills with inline SVG type symbols, and Move Detail with Power/Accuracy/PP and type effectiveness matchups).
+- **Multilingual (EN / DE / JA):** Instant language switching for UI copy, stats, types, official Pokémon names, abilities, and moves.
 
 ## Tech Stack
 
