@@ -102,18 +102,16 @@ export default function FormSwitcher({
 
   return (
     <div className={styles.wrap}>
-      {/* Invisible single-line copy used only for measuring pill widths */}
-      <div
-        ref={measureRef}
-        className={`${styles.row} ${styles.measure}`}
-        aria-hidden="true"
-      >
-        {forms.map((f) => (
-          <span key={f.slug} className={styles.pill}>
-            {f.label}
-          </span>
-        ))}
-        <span className={styles.pill}>{moreLabel(forms.length)} ▾</span>
+      {/* Invisible single-line copy clipped inside wrap so bayInner never gains horizontal scrollWidth */}
+      <div className={styles.measureClip} aria-hidden="true">
+        <div ref={measureRef} className={`${styles.row} ${styles.measure}`}>
+          {forms.map((f) => (
+            <span key={f.slug} className={styles.pill}>
+              {f.label}
+            </span>
+          ))}
+          <span className={styles.pill}>{moreLabel(forms.length)} ▾</span>
+        </div>
       </div>
 
       <div ref={rowRef} className={styles.row} role="group" aria-label={label}>
