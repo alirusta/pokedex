@@ -16,7 +16,7 @@ export const TYPE_COLORS = {
     tint: '#fefce8',
     border: '#fde047',
   },
-  grass: { bg: '#16a34a', text: '#ffffff', tint: '#f0fdf4', border: '#86efac' },
+  grass: { bg: '#15803d', text: '#ffffff', tint: '#f0fdf4', border: '#86efac' },
   ice: { bg: '#67e8f9', text: '#083344', tint: '#ecfeff', border: '#67e8f9' },
   fighting: {
     bg: '#b91c1c',
@@ -37,7 +37,7 @@ export const TYPE_COLORS = {
     border: '#fcd34d',
   },
   flying: {
-    bg: '#6366f1',
+    bg: '#5850ec',
     text: '#ffffff',
     tint: '#eef2ff',
     border: '#a5b4fc',
