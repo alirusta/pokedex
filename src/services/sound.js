@@ -4,6 +4,21 @@ export const ROTOM_CRY_URL =
 
 let activeAudio = null
 
+// Rotom anti-spam: a trigger within 2.5 s of the last one mutes the scan cry
+// until 5 s pass with no Search/Random at all.
+const SPAM_GAP_MS = 2500
+const QUIET_MS = 5000
+let lastScanAt = -Infinity
+let scanSuppressed = false
+
+export function shouldPlayScanSound(now = Date.now()) {
+  const gap = now - lastScanAt
+  lastScanAt = now
+  if (scanSuppressed && gap >= QUIET_MS) scanSuppressed = false
+  else if (gap < SPAM_GAP_MS) scanSuppressed = true
+  return !scanSuppressed
+}
+
 /**
  * Plays the first supported audio URL from the list.
  * Stops any previous sound and silently ignores autoplay or codec errors
