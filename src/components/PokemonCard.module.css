@@ -312,17 +312,17 @@
 
 @media (min-width: 1024px) {
   .spriteTrigger {
-    min-height: 176px;
+    min-height: 152px;
   }
 
   .spritePixel {
-    width: 156px;
-    height: 156px;
+    width: 142px;
+    height: 142px;
   }
 
   .spriteArtwork {
-    width: 172px;
-    height: 172px;
+    width: 154px;
+    height: 154px;
   }
 }
 
@@ -379,7 +379,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.6rem 0.75rem;
+  min-width: 0;
+  padding: 0.75rem;
+  overflow-wrap: break-word;
   border: 1px solid rgba(51, 65, 85, 0.2);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.45);
@@ -393,7 +395,8 @@
 
 .measures {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
 }
 
 .measure {

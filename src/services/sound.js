@@ -5,11 +5,11 @@ export const ROTOM_CRY_URL =
 let activeAudio = null
 
 // Rotom quickfire guard: a scan within 2.5 s of the previous one is quickfire.
-// The 5th quickfire scan starts a cooldown (1 s, then +1 s per burst, max 10 s);
+// The 5th quickfire scan starts a cooldown (1 s, then +1 s per burst, max 5 s);
 // scans during it stay silent and restart the window. A clean cooldown resets the streak.
 const QUICKFIRE_GAP_MS = 2500
 const QUICKFIRE_STREAK = 5
-export const MAX_COOLDOWN_LEVEL = 10
+export const MAX_COOLDOWN_LEVEL = 5
 
 export function createScanGuard() {
   let lastScanAt = -Infinity
@@ -17,7 +17,7 @@ export function createScanGuard() {
   let level = 0
   let cooldownUntil = 0
 
-  return function check(now = Date.now()) {
+  function check(now = Date.now()) {
     const gap = now - lastScanAt
     lastScanAt = now
     if (now < cooldownUntil) {
@@ -34,9 +34,19 @@ export function createScanGuard() {
     cooldownUntil = now + level * 1000
     return { play: false, overheated: level === MAX_COOLDOWN_LEVEL }
   }
+
+  // "Okay, I'll chill": clear the cooldown, level and streak so Rotom starts fresh
+  function reset() {
+    streak = 0
+    level = 0
+    cooldownUntil = 0
+  }
+
+  return { check, reset }
 }
 
-export const checkScanSound = createScanGuard()
+export const { check: checkScanSound, reset: resetScanGuard } =
+  createScanGuard()
 
 /**
  * Plays the first supported audio URL from the list.
