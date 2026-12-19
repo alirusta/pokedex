@@ -3,7 +3,7 @@ import { searchPokemonIndex } from '../services/pokemonSearch'
 import styles from './SearchBar.module.css'
 
 // Zoomed-in Rotom face filling the circle; excited swaps to Shiny Rotom
-function RotomIcon({ excited }) {
+export function RotomIcon({ excited }) {
   const aura = excited ? '#fed7aa' : '#7dd3fc'
   const body = excited ? '#ec4899' : '#f97316'
   const light = excited ? '#f9a8d4' : '#fdba74'
