@@ -686,6 +686,18 @@
   }
 }
 
+/* Keep 3-tab bar (incl. longer German labels) from overlapping at 320px */
+@media (max-width: 380px) {
+  .tabBtn {
+    padding: 0.4rem 0.22rem;
+    font-size: 0.68rem;
+  }
+
+  .tabCount {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .panel {
     animation: none;
