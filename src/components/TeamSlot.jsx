@@ -29,6 +29,7 @@ export function TeamSlot({
   onSwap,
   onRemove,
   onOpenMovePicker,
+  onOpenTraining,
 }) {
   const itemListId = useId()
   const slug = member.formSlug || member.slug
@@ -89,6 +90,11 @@ export function TeamSlot({
     const next = member.moves.filter((_, i) => i !== moveIdx)
     onUpdate(member.uid, { moves: next })
   }
+
+  const plan = member.trainingPlan ?? []
+  const planDone = plan.filter((s) => s.done).length
+  const planComplete = plan.length > 0 && planDone === plan.length
+  const hasNotes = Boolean(member.notes?.trim())
 
   const moveSlots = Array.from(
     { length: MAX_MOVES },
@@ -330,6 +336,34 @@ export function TeamSlot({
           })}
         </div>
       </div>
+
+      <button
+        type="button"
+        className={
+          planComplete
+            ? `${styles.trainingBtn} ${styles.trainingBtnDone}`
+            : styles.trainingBtn
+        }
+        onClick={() => onOpenTraining(member.uid)}
+        aria-label={`${t.training.title}: ${name}${plan.length ? ` (${planDone}/${plan.length})` : ''}${hasNotes ? `, ${t.training.hasNotes}` : ''}`}
+      >
+        <span>{t.training.title}</span>
+        {plan.length ? (
+          <span>
+            · {planComplete ? '✓ ' : ''}
+            {planDone}/{plan.length}
+          </span>
+        ) : null}
+        {hasNotes ? (
+          <span
+            className={styles.noteDot}
+            title={t.training.hasNotes}
+            aria-hidden="true"
+          >
+            ✎
+          </span>
+        ) : null}
+      </button>
     </li>
   )
 }

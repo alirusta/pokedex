@@ -11,6 +11,8 @@ import {
   loadTeamsState,
   saveFavorites,
   saveTeamsState,
+  normalizeNotes,
+  normalizeTrainingPlan,
 } from '../services/teams'
 
 function resolveActiveId(state) {
@@ -133,6 +135,10 @@ export function useTeams(defaultTeamName, initialSharedTeam = null) {
             })
             .slice(0, MAX_MOVES)
         }
+        if ('trainingPlan' in patch) {
+          next.trainingPlan = normalizeTrainingPlan(patch.trainingPlan)
+        }
+        if ('notes' in patch) next.notes = normalizeNotes(patch.notes)
         if ('gmax' in patch) {
           const effectiveSlug = m.formSlug || m.slug
           next.gmax = isGmaxEligible(effectiveSlug) && Boolean(patch.gmax)

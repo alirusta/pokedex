@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMoveDetails, useTeamPokemonData } from '../hooks/useTeamPokemonData'
-import { TEAM_SIZE, makeId } from '../services/teams'
+import { TEAM_SIZE, makeId, spriteUrl } from '../services/teams'
+import { getEntryBySlug } from '../services/pokemonSearch'
 import { buildTeamShareUrl, copyTextToClipboard } from '../services/teamShare'
 import { MovePickerDialog } from './MovePickerDialog'
 import { PokemonPickerDialog } from './PokemonPickerDialog'
 import { TeamShareDialog } from './TeamShareDialog'
 import { TeamSlot } from './TeamSlot'
 import { TeamTypeMatrix } from './TeamTypeMatrix'
+import { TrainingPlanDialog } from './TrainingPlanDialog'
 import styles from './TeamLab.module.css'
 
 /**
@@ -26,6 +28,7 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
   const [pickerMode, setPickerMode] = useState(null)
   // movePicker: null | { uid: string, slug: string, moveIdx: number, pokemonName: string }
   const [movePicker, setMovePicker] = useState(null)
+  const [trainingUid, setTrainingUid] = useState(null)
 
   // Collect all unique equipped moves across the active team for live offensive coverage
   const allEquippedMoveRefs = useMemo(() => {
@@ -135,6 +138,17 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
     { length: TEAM_SIZE },
     (_, i) => activeTeam.members[i] ?? null,
   )
+
+  const trainingMember = trainingUid
+    ? activeTeam.members.find((m) => m.uid === trainingUid)
+    : null
+  const trainingEntry =
+    trainingMember &&
+    getEntryBySlug(trainingMember.formSlug || trainingMember.slug)
+  const trainingName =
+    trainingEntry?.names[lang] ||
+    trainingEntry?.names.en ||
+    trainingMember?.slug
 
   return (
     <main className={styles.lab} aria-label={t.lab.teamLab}>
@@ -302,6 +316,7 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
               onSwap={(uid) => setPickerMode({ type: 'swap', uid })}
               onRemove={store.removeMember}
               onOpenMovePicker={handleOpenMovePicker}
+              onOpenTraining={setTrainingUid}
             />
           )
         })}
@@ -336,6 +351,19 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
           t={t}
           onSelect={handlePickMove}
           onClose={() => setMovePicker(null)}
+        />
+      ) : null}
+
+      {trainingMember ? (
+        <TrainingPlanDialog
+          member={trainingMember}
+          name={trainingName}
+          spriteSrc={spriteUrl(
+            trainingMember.spriteId ?? trainingMember.speciesId,
+          )}
+          t={t}
+          onUpdate={store.updateMember}
+          onClose={() => setTrainingUid(null)}
         />
       ) : null}
 

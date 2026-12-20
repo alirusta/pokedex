@@ -947,3 +947,201 @@
     height: 40px;
   }
 }
+
+/* Training Plan entry button + dialog */
+.trainingBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px dashed #94a3b8;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trainingBtnDone {
+  border-style: solid;
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.1);
+  color: #15803d;
+}
+
+.noteDot {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.trainingHead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.trainingHeadText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.trainingSprite {
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.trainingProgress {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.trainingProgress > span {
+  display: block;
+  height: 100%;
+  background: #16a34a;
+  transition: width 0.2s ease;
+}
+
+.trainingScroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.trainingComposer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.trainingComposer select,
+.trainingLevel,
+.trainingInput {
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: inherit;
+  font-size: 0.85rem;
+}
+
+.trainingLevel {
+  width: 4.5rem;
+}
+
+.trainingInput {
+  flex: 1 1 12rem;
+}
+
+.trainingList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trainingStep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  min-width: 0;
+}
+
+.trainingCheck {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+
+.trainingBadge {
+  flex-shrink: 0;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: var(--dex-border);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.trainingLabel {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.trainingDone {
+  opacity: 0.6;
+}
+
+.trainingDone .trainingLabel {
+  text-decoration: line-through;
+}
+
+.trainingClear {
+  align-self: flex-end;
+  border: none;
+  background: none;
+  color: var(--dex-screen-muted);
+  font-size: 0.78rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.trainingNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.trainingCounter {
+  align-self: flex-end;
+  font-size: 0.7rem;
+  color: var(--dex-screen-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trainingBtn:hover {
+    border-style: solid;
+  }
+}
+
+@media (pointer: coarse) {
+  .trainingBtn,
+  .trainingClear,
+  .trainingComposer select,
+  .trainingLevel,
+  .trainingInput,
+  .trainingComposer button {
+    min-height: 40px;
+  }
+
+  .trainingCheck input {
+    width: 22px;
+    height: 22px;
+  }
+}
