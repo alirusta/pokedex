@@ -122,63 +122,60 @@ export function App() {
     <>
       <div className={modeStyles.main}>
         <ModeSwitch mode={mode} onChange={setMode} t={t} />
-        {mode === 'teamLab' ? (
-          <TeamLab t={t} lang={lang} store={store} />
-        ) : (
-          <>
-            <FavoritesShelf
-              favorites={store.favorites}
-              lang={lang}
-              t={t}
-              onSelect={(slug) => search(slug)}
-            />
-            <PokedexShell
-              lang={lang}
-              onLangChange={setLang}
-              isMuted={isMuted}
-              onToggleMute={toggleMute}
-              t={t}
-              isLoading={isLoading || isFormLoading}
-              isOpen={isOpen}
-              onClose={handleClose}
-              prevId={prevId}
-              nextId={nextId}
-              onNavigate={(id) => search(String(id))}
-              onRandom={handleRandom}
-              searchSlot={
-                <SearchBar
+        {mode === 'teamLab' && <TeamLab t={t} lang={lang} store={store} />}
+        <div className={modeStyles.panel} hidden={mode !== 'pokedex'}>
+          <FavoritesShelf
+            favorites={store.favorites}
+            lang={lang}
+            t={t}
+            onSelect={(slug) => search(slug)}
+          />
+          <PokedexShell
+            lang={lang}
+            onLangChange={setLang}
+            isMuted={isMuted}
+            onToggleMute={toggleMute}
+            t={t}
+            isLoading={isLoading || isFormLoading}
+            isOpen={isOpen}
+            onClose={handleClose}
+            prevId={prevId}
+            nextId={nextId}
+            onNavigate={(id) => search(String(id))}
+            onRandom={handleRandom}
+            searchSlot={
+              <SearchBar
+                lang={lang}
+                t={t}
+                isLoading={isLoading}
+                isScanning={isScanning}
+                errorCode={errorCode}
+                onSearch={handleSearch}
+              />
+            }
+            screenSlot={
+              pokemon ? (
+                // Keyed by species id + searchNonce so switching Pokémon resets the viewer,
+                // while switching forms keeps zoom/pan and viewer state intact
+                <PokemonCard
+                  key={`${pokemon.id}-${searchNonce}`}
+                  pokemon={pokemon}
                   lang={lang}
                   t={t}
-                  isLoading={isLoading}
-                  isScanning={isScanning}
-                  errorCode={errorCode}
-                  onSearch={handleSearch}
+                  isFormLoading={isFormLoading}
+                  onSelectForm={selectForm}
+                  onSelectPokemon={(query) => search(String(query))}
+                  onPlayCry={playCry}
+                  isFavorite={store.favorites.some(
+                    (f) => f.slug === pokemon.slug,
+                  )}
+                  onToggleFavorite={store.toggleFavorite}
+                  onAddToTeam={store.addToTeam}
                 />
-              }
-              screenSlot={
-                pokemon ? (
-                  // Keyed by species id + searchNonce so switching Pokémon resets the viewer,
-                  // while switching forms keeps zoom/pan and viewer state intact
-                  <PokemonCard
-                    key={`${pokemon.id}-${searchNonce}`}
-                    pokemon={pokemon}
-                    lang={lang}
-                    t={t}
-                    isFormLoading={isFormLoading}
-                    onSelectForm={selectForm}
-                    onSelectPokemon={(query) => search(String(query))}
-                    onPlayCry={playCry}
-                    isFavorite={store.favorites.some(
-                      (f) => f.slug === pokemon.slug,
-                    )}
-                    onToggleFavorite={store.toggleFavorite}
-                    onAddToTeam={store.addToTeam}
-                  />
-                ) : null
-              }
-            />
-          </>
-        )}
+              ) : null
+            }
+          />
+        </div>
       </div>
       <LegalFooter t={t} />
       <RotomOverheatModal

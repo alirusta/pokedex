@@ -9,6 +9,12 @@ import {
   saveTeamsState,
 } from '../services/teams'
 
+function resolveActiveId(state) {
+  return state.teams.some((team) => team.id === state.activeId)
+    ? state.activeId
+    : state.teams[0]?.id
+}
+
 /**
  * Favorites + Team Lab teams, persisted to localStorage.
  * Teams always keep at least one entry so "+ Team" has a target.
@@ -27,17 +33,27 @@ export function useTeams(defaultTeamName) {
     setFavorites((list) =>
       list.some((f) => f.slug === pokemon.slug)
         ? list.filter((f) => f.slug !== pokemon.slug)
-        : [...list, { slug: pokemon.slug, id: pokemon.id }],
+        : [
+            ...list,
+            {
+              slug: pokemon.slug,
+              id: pokemon.id,
+              spriteId: pokemon.pokemonId ?? pokemon.id,
+            },
+          ],
     )
   }
 
   function updateActive(update) {
-    setState((s) => ({
-      ...s,
-      teams: s.teams.map((team) =>
-        team.id === activeTeam.id ? update(team) : team,
-      ),
-    }))
+    setState((s) => {
+      const targetId = resolveActiveId(s)
+      return {
+        ...s,
+        teams: s.teams.map((team) =>
+          team.id === targetId ? update(team) : team,
+        ),
+      }
+    })
   }
 
   // Returns false when the active team is already full
@@ -45,9 +61,14 @@ export function useTeams(defaultTeamName) {
     if (activeTeam.members.length >= TEAM_SIZE) return false
     const member = createMember(pokemon.slug, {
       abilitySlug: pokemon.abilities?.[0]?.slug ?? null,
+      spriteId: pokemon.pokemonId ?? pokemon.id,
     })
     if (!member) return false
-    updateActive((team) => ({ ...team, members: [...team.members, member] }))
+    updateActive((team) =>
+      team.members.length >= TEAM_SIZE
+        ? team
+        : { ...team, members: [...team.members, member] },
+    )
     return true
   }
 
@@ -64,12 +85,17 @@ export function useTeams(defaultTeamName) {
   }
 
   function renameTeam(name) {
-    updateActive((team) => ({ ...team, name }))
+    const clean = String(name ?? '')
+      .trim()
+      .slice(0, 40)
+    if (!clean) return
+    updateActive((team) => ({ ...team, name: clean }))
   }
 
   function deleteTeam() {
     setState((s) => {
-      const rest = s.teams.filter((team) => team.id !== activeTeam.id)
+      const targetId = resolveActiveId(s)
+      const rest = s.teams.filter((team) => team.id !== targetId)
       const teams = rest.length ? rest : [createTeam(defaultTeamName)]
       return { teams, activeId: teams[0].id }
     })

@@ -14,6 +14,7 @@ export function FavoritesShelf({ favorites, lang, t, onSelect }) {
           {favorites.map((fav) => {
             const entry = getEntryBySlug(fav.slug)
             const name = entry?.names[lang] || entry?.names.en || fav.slug
+            const fallbackSrc = spriteUrl(fav.id)
             return (
               <li key={fav.slug}>
                 <button
@@ -22,11 +23,15 @@ export function FavoritesShelf({ favorites, lang, t, onSelect }) {
                   onClick={() => onSelect(fav.slug)}
                 >
                   <img
-                    src={spriteUrl(fav.id)}
+                    src={spriteUrl(fav.spriteId ?? fav.id)}
                     alt=""
                     width="32"
                     height="32"
                     loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null
+                      e.currentTarget.src = fallbackSrc
+                    }}
                   />
                   {name}
                 </button>

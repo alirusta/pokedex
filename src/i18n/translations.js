@@ -211,6 +211,9 @@ export const TRANSLATIONS = {
       emptySlotHint: 'Add Pokémon with + Team in the Pokédex.',
       remove: 'Remove',
       loading: 'Loading…',
+      save: 'Save',
+      cancel: 'Cancel',
+      retryTypes: 'Retry types',
     },
     types: {
       normal: 'Normal',
@@ -432,6 +435,9 @@ export const TRANSLATIONS = {
       emptySlotHint: 'Füge Pokémon im Pokédex mit + Team hinzu.',
       remove: 'Entfernen',
       loading: 'Lädt…',
+      save: 'Speichern',
+      cancel: 'Abbrechen',
+      retryTypes: 'Typen neu laden',
     },
     types: {
       normal: 'Normal',
@@ -652,6 +658,9 @@ export const TRANSLATIONS = {
       emptySlotHint: 'ずかんの「+ チーム」でポケモンを追加。',
       remove: '外す',
       loading: '読み込み中…',
+      save: '保存',
+      cancel: 'キャンセル',
+      retryTypes: 'タイプを再読み込み',
     },
     types: {
       normal: 'ノーマル',

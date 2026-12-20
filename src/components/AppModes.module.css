@@ -1,10 +1,15 @@
 /* Main column: mode switch + favorites + the active surface */
-.main {
+.main,
+.panel {
   width: 100%;
   min-width: 0;
   display: grid;
   justify-items: center;
   gap: 0.75rem;
+}
+
+.panel[hidden] {
+  display: none;
 }
 
 .modeSwitch {

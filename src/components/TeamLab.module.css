@@ -51,6 +51,9 @@
 }
 
 .teamActions button,
+.inlineForm button,
+.inlineConfirm button,
+.retryBtn,
 .remove {
   border: 1px solid #cbd5e1;
   border-radius: 999px;
@@ -142,6 +145,9 @@
 
 @media (hover: hover) and (pointer: fine) {
   .teamActions button:hover,
+  .inlineForm button:hover,
+  .inlineConfirm button:hover,
+  .retryBtn:hover,
   .remove:hover {
     border-color: var(--dex-screen-ink);
   }
@@ -149,8 +155,50 @@
 
 @media (pointer: coarse) {
   .teamActions button,
+  .inlineForm button,
+  .inlineConfirm button,
+  .renameInput,
+  .retryBtn,
   .remove,
   .teamSelect select {
     min-height: 40px;
   }
+}
+
+.inlineForm,
+.inlineConfirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.renameInput {
+  min-width: 0;
+  flex: 1 1 10rem;
+  max-width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: inherit;
+  font-size: 0.85rem;
+}
+
+.confirmText {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.dangerBtn {
+  border-color: #dc2626 !important;
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+}
+
+.retryBtn {
+  font-size: 0.75rem !important;
+  padding: 0.2rem 0.6rem !important;
 }

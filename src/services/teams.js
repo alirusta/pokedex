@@ -2,7 +2,7 @@ import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
 
 /*
  * Team schema v1 (shaped so it maps cleanly onto @pkmn/sim sets later):
- * { id, name, members: [{ uid, slug, speciesId, formSlug, abilitySlug, level, item, moves }] }
+ * { id, name, members: [{ uid, slug, speciesId, spriteId, formSlug, abilitySlug, level, item, moves }] }
  * slug = base species slug, formSlug = variety slug or null, moves = up to 4 move slugs.
  */
 export const TEAM_SIZE = 6
@@ -23,10 +23,21 @@ export function clampLevel(value) {
   return Number.isFinite(level) ? Math.min(100, Math.max(1, level)) : 50
 }
 
+function toPositiveInt(value) {
+  const num = Number(value)
+  return Number.isInteger(num) && num > 0 ? num : null
+}
+
 // Builds a member from a species/form slug; returns null for unknown Pokémon
 export function createMember(
   anySlug,
-  { abilitySlug = null, level = 50, item = '', moves = [] } = {},
+  {
+    abilitySlug = null,
+    level = 50,
+    item = '',
+    moves = [],
+    spriteId = null,
+  } = {},
 ) {
   const entry = getEntryBySlug(anySlug)
   if (!entry) return null
@@ -35,6 +46,7 @@ export function createMember(
     uid: makeId(),
     slug: species.slug,
     speciesId: entry.id,
+    spriteId: toPositiveInt(spriteId) ?? entry.id,
     formSlug: entry.isForm ? entry.slug : null,
     abilitySlug,
     level: clampLevel(level),
@@ -50,9 +62,12 @@ function sanitizeTeam(raw) {
     .slice(0, TEAM_SIZE)
     .map((m) => m && createMember(m.formSlug || m.slug, m))
     .filter(Boolean)
+  const cleanName = String(raw.name ?? '')
+    .trim()
+    .slice(0, 40)
   return {
-    id: typeof raw.id === 'string' ? raw.id : makeId(),
-    name: String(raw.name || 'Team').slice(0, 40),
+    id: typeof raw.id === 'string' && raw.id ? raw.id : makeId(),
+    name: cleanName || 'Team',
     members,
   }
 }
@@ -87,17 +102,28 @@ export function loadTeamsState(defaultName) {
 
 export const saveTeamsState = (state) => writeJson(TEAMS_KEY, state)
 
-// Favorites: [{ slug, id }] where slug may be a form slug
+// Favorites: [{ slug, id, spriteId }] where slug may be a form slug
 export function loadFavorites() {
   const saved = readJson(FAVORITES_KEY)
-  return Array.isArray(saved)
-    ? saved.filter((f) => f && getEntryBySlug(f.slug))
-    : []
+  if (!Array.isArray(saved)) return []
+  const seen = new Set()
+  const list = []
+  for (const fav of saved) {
+    const entry = fav && getEntryBySlug(fav.slug)
+    if (!entry || seen.has(entry.slug)) continue
+    seen.add(entry.slug)
+    list.push({
+      slug: entry.slug,
+      id: entry.id,
+      spriteId: toPositiveInt(fav.spriteId) ?? entry.id,
+    })
+  }
+  return list
 }
 
 export const saveFavorites = (list) => writeJson(FAVORITES_KEY, list)
 
-// PokéAPI pixel sprite by National Dex id (same source as the evolution chain)
+// PokéAPI pixel sprite by Pokémon id (species or form)
 export function spriteUrl(id) {
   return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
 }

@@ -73,7 +73,7 @@ export function PokemonCard({
   const teamNoteTimer = useRef(null)
   useEffect(() => () => clearTimeout(teamNoteTimer.current), [])
   function handleAddToTeam() {
-    setTeamNote(onAddToTeam(pokemon) ? t.lab.added : t.lab.teamFull)
+    setTeamNote(onAddToTeam(pokemon) ? 'added' : 'teamFull')
     clearTimeout(teamNoteTimer.current)
     teamNoteTimer.current = setTimeout(() => setTeamNote(null), 1800)
   }
@@ -364,7 +364,7 @@ export function PokemonCard({
           + {t.lab.team}
         </button>
         <span className={styles.quickNote} role="status" aria-live="polite">
-          {teamNote}
+          {teamNote ? t.lab[teamNote] : null}
         </span>
       </div>
 
