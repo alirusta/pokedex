@@ -1,9 +1,10 @@
+import { isGmaxEligible, resolveBattleForm } from './battleForms'
 import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
 
 /*
  * Team schema v1 (shaped so it maps cleanly onto @pkmn/sim sets later):
- * { id, name, members: [{ uid, slug, speciesId, spriteId, formSlug, abilitySlug, level, item, moves }] }
- * slug = base species slug, formSlug = variety slug or null, moves = up to 4 move slugs.
+ * { id, name, members: [{ uid, slug, speciesId, spriteId, formSlug, abilitySlug, level, item, moves, gmax }] }
+ * slug = base species slug, formSlug = variety slug or null, moves = up to 4 unique move slugs.
  */
 export const TEAM_SIZE = 6
 export const MAX_MOVES = 4
@@ -28,34 +29,76 @@ function toPositiveInt(value) {
   return Number.isInteger(num) && num > 0 ? num : null
 }
 
-// Builds a member from a species/form slug; returns null for unknown Pokémon
+function normalizeMoves(rawMoves) {
+  if (!Array.isArray(rawMoves)) return []
+  const seen = new Set()
+  const list = []
+  for (const m of rawMoves) {
+    if (typeof m !== 'string' || !m || seen.has(m)) continue
+    seen.add(m)
+    list.push(m)
+    if (list.length >= MAX_MOVES) break
+  }
+  return list
+}
+
+// Builds a member from a species/form slug; converts battle-only forms (Mega/Primal/Ultra/G-Max)
+// to their base species with the matching stone/move/gmax flag. Returns null for unknown Pokémon.
 export function createMember(
   anySlug,
   {
+    uid = null,
     abilitySlug = null,
     level = 50,
     item = '',
     moves = [],
     spriteId = null,
+    gmax = false,
   } = {},
 ) {
-  const entry = getEntryBySlug(anySlug)
+  const battleForm = resolveBattleForm(anySlug)
+  const targetSlug = battleForm ? battleForm.baseSlug : anySlug
+  const entry = getEntryBySlug(targetSlug)
   if (!entry) return null
   const species = getSpeciesById(entry.id)
+
+  let nextItem = String(item ?? '')
+    .trim()
+    .slice(0, 40)
+  let nextMoves = normalizeMoves(moves)
+  // Drop a transformed form's ability/spriteId when converting Mega/Primal/Ultra/G-Max to base
+  const nextAbility = battleForm ? null : abilitySlug || null
+  const nextSpriteId = battleForm
+    ? entry.id
+    : (toPositiveInt(spriteId) ?? entry.id)
+
+  if (battleForm?.item && !nextItem) {
+    nextItem = battleForm.item
+  }
+  if (battleForm?.move && !nextMoves.includes(battleForm.move)) {
+    nextMoves = [battleForm.move, ...nextMoves].slice(0, MAX_MOVES)
+  }
+
+  const effectiveSlug = entry.isForm ? entry.slug : species.slug
+  const nextGmax =
+    isGmaxEligible(effectiveSlug) && Boolean(battleForm?.gmax || gmax)
+
   return {
-    uid: makeId(),
+    uid: typeof uid === 'string' && uid ? uid : makeId(),
     slug: species.slug,
     speciesId: entry.id,
-    spriteId: toPositiveInt(spriteId) ?? entry.id,
+    spriteId: nextSpriteId,
     formSlug: entry.isForm ? entry.slug : null,
-    abilitySlug,
+    abilitySlug: nextAbility,
     level: clampLevel(level),
-    item: String(item).slice(0, 40),
-    moves: moves.filter((m) => typeof m === 'string').slice(0, MAX_MOVES),
+    item: nextItem,
+    moves: nextMoves,
+    gmax: nextGmax,
   }
 }
 
-// Re-validates untrusted members (storage, share links) through createMember
+// Re-validates untrusted members (storage, share links) through createMember,
+// automatically migrating any legacy Mega/Primal/Ultra/G-Max slots to base species
 function sanitizeTeam(raw) {
   if (!raw || !Array.isArray(raw.members)) return null
   const members = raw.members
@@ -123,7 +166,6 @@ export function loadFavorites() {
 
 export const saveFavorites = (list) => writeJson(FAVORITES_KEY, list)
 
-// PokéAPI pixel sprite by Pokémon id (species or form)
 export function spriteUrl(id) {
   return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
 }

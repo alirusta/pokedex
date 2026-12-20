@@ -1,21 +1,25 @@
 import { useState } from 'react'
-import { getEntryBySlug } from '../services/pokemonSearch'
-import { TEAM_SIZE, makeId, spriteUrl } from '../services/teams'
-import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
-import { TypeIcon } from './TypeIcon'
-import { usePokemonTypes } from '../hooks/usePokemonTypes'
+import { useTeamPokemonData } from '../hooks/useTeamPokemonData'
+import { TEAM_SIZE, makeId } from '../services/teams'
+import { MovePickerDialog } from './MovePickerDialog'
+import { PokemonPickerDialog } from './PokemonPickerDialog'
+import { TeamSlot } from './TeamSlot'
 import styles from './TeamLab.module.css'
 
 /**
- * Team Lab workspace (Slice 1): team bar + 6 read-only slots.
- * The full slot editor (level, ability, moves, item) lands in a follow-up.
+ * Team Lab workspace: multi-team bar + 3×2 editable 6-slot grid + Pokémon/Move pickers.
  */
 export function TeamLab({ t, lang, store }) {
   const { teams, activeTeam } = store
-  const { bySlug, retry } = usePokemonTypes(activeTeam.members)
+  const { bySlug, retry } = useTeamPokemonData(activeTeam.members)
   const [renaming, setRenaming] = useState(false)
   const [draftName, setDraftName] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+
+  // pickerMode: null | { type: 'add' } | { type: 'swap', uid: string }
+  const [pickerMode, setPickerMode] = useState(null)
+  // movePicker: null | { uid: string, slug: string, moveIdx: number, pokemonName: string }
+  const [movePicker, setMovePicker] = useState(null)
 
   function clearInlineState() {
     setRenaming(false)
@@ -49,6 +53,47 @@ export function TeamLab({ t, lang, store }) {
     store.deleteTeam()
     setConfirmDelete(false)
   }
+
+  function handlePickPokemon(slug) {
+    if (!pickerMode) return
+    if (pickerMode.type === 'swap') {
+      store.replaceMember(pickerMode.uid, slug)
+    } else {
+      store.addMemberBySlug(slug)
+    }
+    setPickerMode(null)
+  }
+
+  function handleOpenMovePicker(member, moveIdx, pokemonName) {
+    setMovePicker({
+      uid: member.uid,
+      slug: member.formSlug || member.slug,
+      moveIdx,
+      pokemonName,
+    })
+  }
+
+  function handlePickMove(moveSlug) {
+    if (!movePicker) return
+    const target = activeTeam.members.find((m) => m.uid === movePicker.uid)
+    if (target) {
+      const next = [...target.moves]
+      if (movePicker.moveIdx < next.length) {
+        next[movePicker.moveIdx] = moveSlug
+      } else {
+        next.push(moveSlug)
+      }
+      store.updateMember(target.uid, { moves: next })
+    }
+    setMovePicker(null)
+  }
+
+  const movePickerMember = movePicker
+    ? activeTeam.members.find((m) => m.uid === movePicker.uid)
+    : null
+  const movePickerLearnset = movePicker
+    ? (bySlug[movePicker.slug]?.moves ?? [])
+    : []
 
   const slots = Array.from(
     { length: TEAM_SIZE },
@@ -144,78 +189,67 @@ export function TeamLab({ t, lang, store }) {
         {slots.map((member, i) => {
           if (!member) {
             return (
-              <li key={`empty-${i}`} className={styles.emptySlot}>
-                <span className={styles.slotNumber}>{i + 1}</span>
-                <span>{t.lab.emptySlot}</span>
-                <span className={styles.hint}>{t.lab.emptySlotHint}</span>
+              <li key={`empty-${i}`} className={styles.emptySlotItem}>
+                <button
+                  type="button"
+                  className={styles.emptySlotBtn}
+                  onClick={() => setPickerMode({ type: 'add' })}
+                >
+                  <span className={styles.slotNumber}>#{i + 1}</span>
+                  <span className={styles.emptyPlus} aria-hidden="true">
+                    +
+                  </span>
+                  <span>{t.lab.addPokemon}</span>
+                  <span className={styles.hint}>{t.lab.emptySlotHint}</span>
+                </button>
               </li>
             )
           }
           const slug = member.formSlug || member.slug
-          const entry = getEntryBySlug(slug)
-          const name = entry?.names[lang] || entry?.names.en || member.slug
-          const info = bySlug[slug]
-          const fallbackSrc = spriteUrl(member.speciesId)
-          const spriteSrc =
-            info?.sprite || spriteUrl(member.spriteId ?? member.speciesId)
           return (
-            <li key={member.uid} className={styles.slot}>
-              <span className={styles.slotNumber}>{i + 1}</span>
-              <img
-                className={styles.sprite}
-                src={spriteSrc}
-                alt=""
-                width="96"
-                height="96"
-                loading="lazy"
-                onError={(e) => {
-                  e.currentTarget.onerror = null
-                  e.currentTarget.src = fallbackSrc
-                }}
-              />
-              <span className={styles.name}>{name}</span>
-              <span className={styles.types}>
-                {info?.status === 'ok' ? (
-                  info.types.map((type) => {
-                    const palette = TYPE_COLORS[type] ?? FALLBACK_TYPE_COLOR
-                    return (
-                      <span
-                        key={type}
-                        className={styles.typeBadge}
-                        style={{
-                          backgroundColor: palette.bg,
-                          color: palette.text,
-                        }}
-                      >
-                        <TypeIcon type={type} />
-                        {t.types[type] ?? type}
-                      </span>
-                    )
-                  })
-                ) : info?.status === 'error' ? (
-                  <button
-                    type="button"
-                    className={styles.retryBtn}
-                    onClick={() => retry(slug)}
-                  >
-                    {t.lab.retryTypes}
-                  </button>
-                ) : (
-                  <span className={styles.hint}>{t.lab.loading}</span>
-                )}
-              </span>
-              <button
-                type="button"
-                className={styles.remove}
-                onClick={() => store.removeMember(member.uid)}
-                aria-label={`${t.lab.remove}: ${name}`}
-              >
-                {t.lab.remove}
-              </button>
-            </li>
+            <TeamSlot
+              key={member.uid}
+              member={member}
+              index={i}
+              totalMembers={activeTeam.members.length}
+              info={bySlug[slug]}
+              lang={lang}
+              t={t}
+              onRetry={retry}
+              onUpdate={store.updateMember}
+              onMove={store.moveMember}
+              onSwap={(uid) => setPickerMode({ type: 'swap', uid })}
+              onRemove={store.removeMember}
+              onOpenMovePicker={handleOpenMovePicker}
+            />
           )
         })}
       </ol>
+
+      {pickerMode ? (
+        <PokemonPickerDialog
+          title={
+            pickerMode.type === 'swap' ? t.lab.changePokemon : t.lab.pickPokemon
+          }
+          lang={lang}
+          t={t}
+          onSelect={handlePickPokemon}
+          onClose={() => setPickerMode(null)}
+        />
+      ) : null}
+
+      {movePicker && movePickerMember ? (
+        <MovePickerDialog
+          pokemonName={movePicker.pokemonName}
+          learnset={movePickerLearnset}
+          equippedMoves={movePickerMember.moves}
+          currentMove={movePickerMember.moves[movePicker.moveIdx] ?? null}
+          lang={lang}
+          t={t}
+          onSelect={handlePickMove}
+          onClose={() => setMovePicker(null)}
+        />
+      ) : null}
     </main>
   )
 }

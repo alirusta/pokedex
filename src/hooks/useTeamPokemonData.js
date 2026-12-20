@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchPokemon } from '../services/pokeapi'
+import { fetchMoveDetail, fetchPokemon } from '../services/pokeapi'
 
 /**
- * Lazily loads types + form sprite for team members via the cached fetchPokemon.
- * Returns { bySlug: { [slug]: { status: 'ok', types, sprite } | { status: 'error' } }, retry }.
+ * Lazily loads and caches full PokéAPI data (types, sprite, abilities, learnset)
+ * for each unique member slug in the active team.
  */
-export function usePokemonTypes(members) {
+export function useTeamPokemonData(members) {
   const [bySlug, setBySlug] = useState({})
   const mountedRef = useRef(true)
   const inFlightRef = useRef(new Set())
@@ -29,6 +29,8 @@ export function usePokemonTypes(members) {
             status: 'ok',
             types: p.types,
             sprite: p.sprites?.front || p.sprites?.artwork || null,
+            abilities: p.abilities ?? [],
+            moves: p.moves ?? [],
           },
         }))
       })
@@ -67,4 +69,44 @@ export function usePokemonTypes(members) {
   )
 
   return { bySlug, retry }
+}
+
+/**
+ * Lazily fetches localized move details for a small list of move entries
+ * (equipped moves or the visible page of the Move Picker), backed by pokeapi's moveCache.
+ */
+export function useMoveDetails(moveRefs) {
+  const [details, setDetails] = useState({})
+  const key = moveRefs.map((m) => m.slug).join(',')
+
+  useEffect(() => {
+    if (!key) return
+    let cancelled = false
+    const pending = moveRefs.filter((m) => m.slug && !details[m.slug])
+    if (!pending.length) return
+
+    Promise.all(
+      pending.map((m) =>
+        fetchMoveDetail(m.slug, m.url)
+          .then((detail) => [m.slug, detail])
+          .catch(() => null),
+      ),
+    ).then((results) => {
+      if (cancelled) return
+      const updates = {}
+      for (const item of results) {
+        if (item) updates[item[0]] = item[1]
+      }
+      if (Object.keys(updates).length) {
+        setDetails((prev) => ({ ...prev, ...updates }))
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+
+  return details
 }

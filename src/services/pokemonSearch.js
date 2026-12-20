@@ -219,3 +219,18 @@ export function getEntryBySlug(slug) {
       }
     : null
 }
+
+/**
+ * Returns top popular base-species Pokémon for the empty state of the Team Lab picker.
+ */
+export function getPopularPokemon(limit = 18) {
+  return SEARCH_ENTRIES.filter((entry) => !entry.isForm)
+    .sort((a, b) => a.popularRank - b.popularRank || a.id - b.id)
+    .slice(0, limit)
+    .map((entry) => ({
+      id: entry.id,
+      slug: entry.slug,
+      isForm: entry.isForm,
+      names: entry.names,
+    }))
+}

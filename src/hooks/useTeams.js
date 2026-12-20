@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
+import { isGmaxEligible } from '../services/battleForms'
 import {
+  MAX_MOVES,
   TEAM_SIZE,
+  clampLevel,
   createMember,
   createTeam,
   loadFavorites,
@@ -72,6 +75,74 @@ export function useTeams(defaultTeamName) {
     return true
   }
 
+  function addMemberBySlug(slug) {
+    if (activeTeam.members.length >= TEAM_SIZE) return false
+    const member = createMember(slug)
+    if (!member) return false
+    updateActive((team) =>
+      team.members.length >= TEAM_SIZE
+        ? team
+        : { ...team, members: [...team.members, member] },
+    )
+    return true
+  }
+
+  function replaceMember(uid, newSlug) {
+    updateActive((team) => ({
+      ...team,
+      members: team.members.map((m) => {
+        if (m.uid !== uid) return m
+        return createMember(newSlug, { uid: m.uid, level: m.level }) ?? m
+      }),
+    }))
+  }
+
+  function updateMember(uid, patch) {
+    updateActive((team) => ({
+      ...team,
+      members: team.members.map((m) => {
+        if (m.uid !== uid) return m
+        const next = { ...m }
+        if ('level' in patch) next.level = clampLevel(patch.level)
+        if ('abilitySlug' in patch) {
+          next.abilitySlug = patch.abilitySlug || null
+        }
+        if ('item' in patch) {
+          next.item = String(patch.item ?? '').slice(0, 40)
+        }
+        if ('moves' in patch && Array.isArray(patch.moves)) {
+          const seen = new Set()
+          next.moves = patch.moves
+            .filter((slug) => {
+              if (typeof slug !== 'string' || !slug || seen.has(slug)) {
+                return false
+              }
+              seen.add(slug)
+              return true
+            })
+            .slice(0, MAX_MOVES)
+        }
+        if ('gmax' in patch) {
+          const effectiveSlug = m.formSlug || m.slug
+          next.gmax = isGmaxEligible(effectiveSlug) && Boolean(patch.gmax)
+        }
+        return next
+      }),
+    }))
+  }
+
+  function moveMember(uid, delta) {
+    updateActive((team) => {
+      const idx = team.members.findIndex((m) => m.uid === uid)
+      const target = idx + delta
+      if (idx === -1 || target < 0 || target >= team.members.length) return team
+      const members = [...team.members]
+      const [picked] = members.splice(idx, 1)
+      members.splice(target, 0, picked)
+      return { ...team, members }
+    })
+  }
+
   function removeMember(uid) {
     updateActive((team) => ({
       ...team,
@@ -108,6 +179,10 @@ export function useTeams(defaultTeamName) {
     activeTeam,
     setActiveId: (activeId) => setState((s) => ({ ...s, activeId })),
     addToTeam,
+    addMemberBySlug,
+    replaceMember,
+    updateMember,
+    moveMember,
     removeMember,
     addTeam,
     renameTeam,
