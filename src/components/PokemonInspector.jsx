@@ -5,6 +5,7 @@ import {
   formatSlug,
 } from '../services/pokeapi'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
+import { EvolutionChain } from './EvolutionChain'
 import { TypeIcon } from './TypeIcon'
 import styles from './PokemonInspector.module.css'
 
@@ -27,9 +28,10 @@ function getTypeColor(typeKey) {
  * Lower LCD panel of the Pokédex card:
  * - Overview tab (entry text, height/weight, base stats, clickable abilities -> Ability Detail)
  * - Moves tab (Level-Up / All filter, paginated 6-per-page lazy-loaded list -> Move Detail)
+ * - Evolutions tab (lazy-loaded interactive evolution chain)
  * Mounted inside PokemonCard (keyed by pokemon.slug), so switching Pokémon resets cleanly.
  */
-export function PokemonInspector({ pokemon, lang, t }) {
+export function PokemonInspector({ pokemon, lang, t, onSelectPokemon }) {
   const levelUpMoves = useMemo(
     () => pokemon.moves.filter((move) => move.levelUpLevel !== null),
     [pokemon.moves],
@@ -52,6 +54,7 @@ export function PokemonInspector({ pokemon, lang, t }) {
   const touchStartRef = useRef(null)
   const tabOverviewRef = useRef(null)
   const tabMovesRef = useRef(null)
+  const tabEvolutionsRef = useRef(null)
 
   const filteredMoves = moveFilter === 'level-up' ? levelUpMoves : pokemon.moves
   const totalPages = Math.max(
@@ -196,10 +199,17 @@ export function PokemonInspector({ pokemon, lang, t }) {
   function handleTabKeyDown(event) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
     event.preventDefault()
-    const nextTab = activeTab === 'overview' ? 'moves' : 'overview'
+    const order = ['overview', 'moves', 'evolutions']
+    const refs = {
+      overview: tabOverviewRef,
+      moves: tabMovesRef,
+      evolutions: tabEvolutionsRef,
+    }
+    const idx = order.indexOf(activeTab)
+    const delta = event.key === 'ArrowRight' ? 1 : -1
+    const nextTab = order[(idx + delta + order.length) % order.length]
     handleSelectTab(nextTab)
-    const nextRef = nextTab === 'overview' ? tabOverviewRef : tabMovesRef
-    nextRef.current?.focus()
+    refs[nextTab].current?.focus()
   }
 
   function handleFilterChange(nextFilter) {
@@ -317,17 +327,26 @@ export function PokemonInspector({ pokemon, lang, t }) {
           {t.tabMoves}
           <span className={styles.tabCount}>{pokemon.moves.length}</span>
         </button>
+        <button
+          ref={tabEvolutionsRef}
+          id="pokedex-tab-evolutions"
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'evolutions'}
+          aria-controls="pokedex-lower-panel"
+          tabIndex={activeTab === 'evolutions' ? 0 : -1}
+          className={`${styles.tabBtn} ${activeTab === 'evolutions' ? styles.tabBtnActive : ''}`}
+          onClick={() => handleSelectTab('evolutions')}
+        >
+          {t.tabEvolutions}
+        </button>
       </div>
 
-      {/* Lower LCD panel: Overview, Ability Detail, Moves list, or Move Detail */}
+      {/* Lower LCD panel: Overview, Ability Detail, Moves list, Move Detail, or Evolutions */}
       <div
         id="pokedex-lower-panel"
         role="tabpanel"
-        aria-labelledby={
-          activeTab === 'overview'
-            ? 'pokedex-tab-overview'
-            : 'pokedex-tab-moves'
-        }
+        aria-labelledby={`pokedex-tab-${activeTab}`}
         key={panelKey}
         className={styles.panel}
       >
@@ -748,6 +767,15 @@ export function PokemonInspector({ pokemon, lang, t }) {
               <p className={styles.emptyState}>{t.loadingMove}</p>
             )}
           </div>
+        )}
+        {activeTab === 'evolutions' && (
+          <EvolutionChain
+            evolutionChainUrl={pokemon.evolutionChainUrl}
+            currentSpeciesId={pokemon.id}
+            onSelectPokemon={onSelectPokemon}
+            lang={lang}
+            t={t}
+          />
         )}
       </div>
     </div>
