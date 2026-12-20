@@ -100,7 +100,7 @@ export function createMember(
 
 // Re-validates untrusted members (storage, share links) through createMember,
 // automatically migrating any legacy Mega/Primal/Ultra/G-Max slots to base species
-function sanitizeTeam(raw) {
+export function sanitizeTeam(raw) {
   if (!raw || !Array.isArray(raw.members)) return null
   const members = raw.members
     .slice(0, TEAM_SIZE)

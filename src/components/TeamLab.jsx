@@ -1,25 +1,54 @@
-import { useState } from 'react'
-import { useTeamPokemonData } from '../hooks/useTeamPokemonData'
+import { useEffect, useMemo, useState } from 'react'
+import { useMoveDetails, useTeamPokemonData } from '../hooks/useTeamPokemonData'
 import { TEAM_SIZE, makeId } from '../services/teams'
+import { buildTeamShareUrl, copyTextToClipboard } from '../services/teamShare'
 import { MovePickerDialog } from './MovePickerDialog'
 import { PokemonPickerDialog } from './PokemonPickerDialog'
+import { TeamShareDialog } from './TeamShareDialog'
 import { TeamSlot } from './TeamSlot'
+import { TeamTypeMatrix } from './TeamTypeMatrix'
 import styles from './TeamLab.module.css'
 
 /**
- * Team Lab workspace: multi-team bar + 3×2 editable 6-slot grid + Pokémon/Move pickers.
+ * Team Lab workspace: multi-team bar + 3×2 editable 6-slot grid +
+ * live 18-type matrix + Showdown export/import & shareable URLs.
  */
-export function TeamLab({ t, lang, store }) {
+export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
   const { teams, activeTeam } = store
   const { bySlug, retry } = useTeamPokemonData(activeTeam.members)
   const [renaming, setRenaming] = useState(false)
   const [draftName, setDraftName] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [shareFeedback, setShareFeedback] = useState(null)
 
   // pickerMode: null | { type: 'add' } | { type: 'swap', uid: string }
   const [pickerMode, setPickerMode] = useState(null)
   // movePicker: null | { uid: string, slug: string, moveIdx: number, pokemonName: string }
   const [movePicker, setMovePicker] = useState(null)
+
+  // Collect all unique equipped moves across the active team for live offensive coverage
+  const allEquippedMoveRefs = useMemo(() => {
+    const map = new Map()
+    for (const member of activeTeam.members) {
+      const slug = member.formSlug || member.slug
+      const learnset = bySlug[slug]?.moves
+      for (const moveSlug of member.moves) {
+        if (!map.has(moveSlug)) {
+          const match = learnset?.find((m) => m.slug === moveSlug)
+          map.set(moveSlug, { slug: moveSlug, url: match?.url })
+        }
+      }
+    }
+    return [...map.values()]
+  }, [activeTeam.members, bySlug])
+  const allMoveDetails = useMoveDetails(allEquippedMoveRefs)
+
+  useEffect(() => {
+    if (!shareFeedback) return undefined
+    const timer = setTimeout(() => setShareFeedback(null), 2200)
+    return () => clearTimeout(timer)
+  }, [shareFeedback])
 
   function clearInlineState() {
     setRenaming(false)
@@ -41,10 +70,10 @@ export function TeamLab({ t, lang, store }) {
 
   function handleDuplicate() {
     clearInlineState()
-    const suffix = ` (${t.lab.copySuffix})`
+    const suffix = ' (' + t.lab.copySuffix + ')'
     const baseName = activeTeam.name.slice(0, Math.max(1, 40 - suffix.length))
     store.addTeam(
-      `${baseName}${suffix}`,
+      baseName + suffix,
       activeTeam.members.map((m) => ({ ...m, uid: makeId() })),
     )
   }
@@ -52,6 +81,13 @@ export function TeamLab({ t, lang, store }) {
   function handleConfirmDelete() {
     store.deleteTeam()
     setConfirmDelete(false)
+  }
+
+  async function handleShareLink() {
+    clearInlineState()
+    const url = buildTeamShareUrl(activeTeam)
+    const ok = await copyTextToClipboard(url)
+    setShareFeedback(ok ? 'copied' : 'failed')
   }
 
   function handlePickPokemon(slug) {
@@ -102,6 +138,31 @@ export function TeamLab({ t, lang, store }) {
 
   return (
     <main className={styles.lab} aria-label={t.lab.teamLab}>
+      {notice ? (
+        <div
+          className={
+            notice.kind === 'error'
+              ? styles.noticeBar + ' ' + styles.noticeError
+              : styles.noticeBar
+          }
+          role="status"
+        >
+          <span>
+            {notice.kind === 'error'
+              ? t.lab.sharedTeamInvalid
+              : t.lab.sharedTeamImported}
+          </span>
+          <button
+            type="button"
+            className={styles.noticeClose}
+            onClick={onDismissNotice}
+            aria-label={t.lab.close}
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
+
       <div className={styles.teamBar}>
         <label className={styles.teamSelect}>
           <span className={styles.label}>{t.lab.activeTeam}</span>
@@ -175,6 +236,26 @@ export function TeamLab({ t, lang, store }) {
             <button
               type="button"
               onClick={() => {
+                clearInlineState()
+                setShareOpen(true)
+              }}
+            >
+              {t.lab.exportImport}
+            </button>
+            <button
+              type="button"
+              onClick={handleShareLink}
+              disabled={!activeTeam.members.length}
+            >
+              {shareFeedback === 'copied'
+                ? t.lab.linkCopied
+                : shareFeedback === 'failed'
+                  ? t.lab.copyFailed
+                  : t.lab.shareLink}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
                 setRenaming(false)
                 setConfirmDelete(true)
               }}
@@ -189,7 +270,7 @@ export function TeamLab({ t, lang, store }) {
         {slots.map((member, i) => {
           if (!member) {
             return (
-              <li key={`empty-${i}`} className={styles.emptySlotItem}>
+              <li key={'empty-' + i} className={styles.emptySlotItem}>
                 <button
                   type="button"
                   className={styles.emptySlotBtn}
@@ -226,6 +307,13 @@ export function TeamLab({ t, lang, store }) {
         })}
       </ol>
 
+      <TeamTypeMatrix
+        members={activeTeam.members}
+        bySlug={bySlug}
+        moveDetails={allMoveDetails}
+        t={t}
+      />
+
       {pickerMode ? (
         <PokemonPickerDialog
           title={
@@ -248,6 +336,16 @@ export function TeamLab({ t, lang, store }) {
           t={t}
           onSelect={handlePickMove}
           onClose={() => setMovePicker(null)}
+        />
+      ) : null}
+
+      {shareOpen ? (
+        <TeamShareDialog
+          team={activeTeam}
+          t={t}
+          onImportNew={(name, members) => store.addTeam(name, members)}
+          onReplaceCurrent={(members) => store.replaceActiveMembers(members)}
+          onClose={() => setShareOpen(false)}
         />
       ) : null}
     </main>

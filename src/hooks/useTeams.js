@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { teamsMatch } from '../services/teamShare'
 import { isGmaxEligible } from '../services/battleForms'
 import {
   MAX_MOVES,
@@ -22,9 +23,19 @@ function resolveActiveId(state) {
  * Favorites + Team Lab teams, persisted to localStorage.
  * Teams always keep at least one entry so "+ Team" has a target.
  */
-export function useTeams(defaultTeamName) {
+export function useTeams(defaultTeamName, initialSharedTeam = null) {
   const [favorites, setFavorites] = useState(loadFavorites)
-  const [state, setState] = useState(() => loadTeamsState(defaultTeamName))
+  const [state, setState] = useState(() => {
+    const loaded = loadTeamsState(defaultTeamName)
+    if (!initialSharedTeam) return loaded
+    const existing = loaded.teams.find((t) => teamsMatch(t, initialSharedTeam))
+    if (existing) return { ...loaded, activeId: existing.id }
+    const created = createTeam(
+      initialSharedTeam.name,
+      initialSharedTeam.members,
+    )
+    return { teams: [...loaded.teams, created], activeId: created.id }
+  })
 
   useEffect(() => saveFavorites(favorites), [favorites])
   useEffect(() => saveTeamsState(state), [state])
@@ -155,6 +166,10 @@ export function useTeams(defaultTeamName) {
     setState((s) => ({ teams: [...s.teams, team], activeId: team.id }))
   }
 
+  function replaceActiveMembers(members) {
+    updateActive((team) => ({ ...team, members }))
+  }
+
   function renameTeam(name) {
     const clean = String(name ?? '')
       .trim()
@@ -185,6 +200,7 @@ export function useTeams(defaultTeamName) {
     moveMember,
     removeMember,
     addTeam,
+    replaceActiveMembers,
     renameTeam,
     deleteTeam,
   }

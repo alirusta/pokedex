@@ -10,10 +10,20 @@ import { PokemonCard } from './components/PokemonCard'
 import { TeamLab } from './components/TeamLab'
 import { FavoritesShelf, ModeSwitch } from './components/AppModes'
 import { useTeams } from './hooks/useTeams'
+import { decodeTeamParam } from './services/teamShare'
 import modeStyles from './components/AppModes.module.css'
 
 // Root component: connects language, sound, and Pokémon search state to the
 // Pokédex shell, the autocomplete search bar, and the Pokémon card.
+function readInitialTeamShare() {
+  const teamParam = new URLSearchParams(window.location.search).get('team')
+  if (!teamParam) return null
+  const decoded = decodeTeamParam(teamParam)
+  return decoded && decoded.members.length > 0
+    ? { kind: 'ok', team: decoded }
+    : { kind: 'error', team: null }
+}
+
 export function App() {
   const { lang, setLang, t } = useLanguage()
   const { isMuted, toggleMute, playRotomSearch, playCry, resetRotomCooldown } =
@@ -29,8 +39,14 @@ export function App() {
     selectForm,
     close,
   } = usePokemon()
-  const store = useTeams(t.lab.defaultTeamName)
-  const [mode, setMode] = useState('pokedex')
+  const [initialTeamShare] = useState(readInitialTeamShare)
+  const store = useTeams(t.lab.defaultTeamName, initialTeamShare?.team ?? null)
+  const [mode, setMode] = useState(() =>
+    initialTeamShare ? 'teamLab' : 'pokedex',
+  )
+  const [teamNotice, setTeamNotice] = useState(() =>
+    initialTeamShare ? { kind: initialTeamShare.kind } : null,
+  )
 
   // Rotom flash + cry only on Search and Random, never Prev/Next
   // Shiny face lasts ~1.2 s so even instant cached results show it
@@ -55,6 +71,14 @@ export function App() {
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', t.seoDescription)
   }, [pageTitle, t.seoDescription])
+
+  // Clean ?team= from the address bar after importing (preserving ?pokemon= if present)
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('team')) return
+    url.searchParams.delete('team')
+    window.history.replaceState(null, '', url)
+  }, [])
 
   // Shareable ?pokemon=<slug> URLs: load on start and on Back/Forward.
   // Those loads replace the entry (canonical slug) instead of pushing a new one.
@@ -122,7 +146,15 @@ export function App() {
     <>
       <div className={modeStyles.main}>
         <ModeSwitch mode={mode} onChange={setMode} t={t} />
-        {mode === 'teamLab' && <TeamLab t={t} lang={lang} store={store} />}
+        {mode === 'teamLab' && (
+          <TeamLab
+            t={t}
+            lang={lang}
+            store={store}
+            notice={teamNotice}
+            onDismissNotice={() => setTeamNotice(null)}
+          />
+        )}
         <div className={modeStyles.panel} hidden={mode !== 'pokedex'}>
           <FavoritesShelf
             favorites={store.favorites}
