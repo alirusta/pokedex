@@ -260,6 +260,10 @@
   min-width: 0;
 }
 
+.subEvolution .branchParentWrap {
+  width: 100%;
+}
+
 /* Narrow viewports (including 320px): vertical linear flow + crisp 2-col branch grid */
 @media (max-width: 460px) {
   .linearFlow {
