@@ -1,0 +1,335 @@
+import { useEffect, useId, useMemo, useState } from 'react'
+import { useMoveDetails } from '../hooks/useTeamPokemonData'
+import {
+  getActiveBattleBadge,
+  getItemSuggestions,
+  isGmaxEligible,
+} from '../services/battleForms'
+import { formatSlug } from '../services/pokeapi'
+import { getEntryBySlug } from '../services/pokemonSearch'
+import { MAX_MOVES, clampLevel, spriteUrl } from '../services/teams'
+import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
+import { TypeIcon } from './TypeIcon'
+import styles from './TeamLab.module.css'
+
+/**
+ * Full Team Lab editor card for one filled Pokémon slot:
+ * reorder/swap/remove, battle-form badges, level, ability, held item, and 4 moves.
+ */
+export function TeamSlot({
+  member,
+  index,
+  totalMembers,
+  info,
+  lang,
+  t,
+  onRetry,
+  onUpdate,
+  onMove,
+  onSwap,
+  onRemove,
+  onOpenMovePicker,
+}) {
+  const itemListId = useId()
+  const slug = member.formSlug || member.slug
+  const entry = getEntryBySlug(slug)
+  const name = entry?.names[lang] || entry?.names.en || member.slug
+  const fallbackSrc = spriteUrl(member.speciesId)
+  const spriteSrc =
+    info?.sprite || spriteUrl(member.spriteId ?? member.speciesId)
+
+  const [draftLevel, setDraftLevel] = useState(null)
+
+  // Auto-default ability to the first real PokéAPI ability when none is selected yet
+  const abilities = info?.status === 'ok' ? info.abilities : []
+  const firstAbilitySlug = abilities[0]?.slug ?? null
+  useEffect(() => {
+    if (!member.abilitySlug && firstAbilitySlug) {
+      onUpdate(member.uid, { abilitySlug: firstAbilitySlug })
+    }
+  }, [member.uid, member.abilitySlug, firstAbilitySlug, onUpdate])
+
+  const equippedRefs = useMemo(
+    () =>
+      member.moves.map((moveSlug) => {
+        const match = info?.moves?.find((m) => m.slug === moveSlug)
+        return { slug: moveSlug, url: match?.url }
+      }),
+    [member.moves, info?.moves],
+  )
+  const moveDetails = useMoveDetails(equippedRefs)
+
+  const battleBadgeKey = getActiveBattleBadge(member)
+  const canGmax = isGmaxEligible(slug)
+  const itemSuggestions = useMemo(() => getItemSuggestions(slug), [slug])
+
+  function handleLevelChange(e) {
+    const raw = e.target.value
+    setDraftLevel(raw)
+    if (raw === '') return
+    const num = Number(raw)
+    if (Number.isFinite(num) && num >= 1 && num <= 100) {
+      onUpdate(member.uid, { level: Math.round(num) })
+    }
+  }
+
+  function handleLevelBlur() {
+    if (draftLevel !== null) {
+      if (draftLevel.trim() !== '') {
+        const clamped = clampLevel(draftLevel)
+        if (clamped !== member.level) {
+          onUpdate(member.uid, { level: clamped })
+        }
+      }
+      setDraftLevel(null)
+    }
+  }
+
+  function clearMove(moveIdx) {
+    const next = member.moves.filter((_, i) => i !== moveIdx)
+    onUpdate(member.uid, { moves: next })
+  }
+
+  const moveSlots = Array.from(
+    { length: MAX_MOVES },
+    (_, i) => member.moves[i] ?? null,
+  )
+
+  return (
+    <li className={styles.slot}>
+      <div className={styles.slotTopBar}>
+        <span className={styles.slotNumber}>#{index + 1}</span>
+        <div className={styles.slotActions}>
+          <button
+            type="button"
+            className={styles.miniBtn}
+            disabled={index === 0}
+            onClick={() => onMove(member.uid, -1)}
+            aria-label={`${t.lab.moveLeft}: ${name}`}
+            title={t.lab.moveLeft}
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            className={styles.miniBtn}
+            disabled={index >= totalMembers - 1}
+            onClick={() => onMove(member.uid, 1)}
+            aria-label={`${t.lab.moveRight}: ${name}`}
+            title={t.lab.moveRight}
+          >
+            →
+          </button>
+          <button
+            type="button"
+            className={styles.miniBtn}
+            onClick={() => onSwap(member.uid)}
+            aria-label={`${t.lab.change}: ${name}`}
+          >
+            {t.lab.change}
+          </button>
+          <button
+            type="button"
+            className={`${styles.miniBtn} ${styles.removeMini}`}
+            onClick={() => onRemove(member.uid)}
+            aria-label={`${t.lab.remove}: ${name}`}
+            title={t.lab.remove}
+          >
+            ×
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.slotHeader}>
+        <img
+          className={styles.sprite}
+          src={spriteSrc}
+          alt=""
+          width="72"
+          height="72"
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.onerror = null
+            e.currentTarget.src = fallbackSrc
+          }}
+        />
+        <div className={styles.slotIdentity}>
+          <div className={styles.nameRow}>
+            <span className={styles.name}>{name}</span>
+            {battleBadgeKey ? (
+              <span className={styles.battleBadge}>
+                {t.lab.badges[battleBadgeKey]}
+              </span>
+            ) : null}
+            {canGmax ? (
+              <button
+                type="button"
+                className={
+                  member.gmax
+                    ? `${styles.gmaxToggle} ${styles.gmaxActive}`
+                    : styles.gmaxToggle
+                }
+                aria-pressed={Boolean(member.gmax)}
+                onClick={() => onUpdate(member.uid, { gmax: !member.gmax })}
+                title={t.lab.gmaxToggle}
+              >
+                {t.lab.badges.gmax}
+              </button>
+            ) : null}
+          </div>
+
+          <div className={styles.types}>
+            {info?.status === 'ok' ? (
+              info.types.map((type) => {
+                const palette = TYPE_COLORS[type] ?? FALLBACK_TYPE_COLOR
+                return (
+                  <span
+                    key={type}
+                    className={styles.typeBadge}
+                    style={{
+                      backgroundColor: palette.bg,
+                      color: palette.text,
+                    }}
+                  >
+                    <TypeIcon type={type} />
+                    {t.types[type] ?? type}
+                  </span>
+                )
+              })
+            ) : info?.status === 'error' ? (
+              <button
+                type="button"
+                className={styles.retryBtn}
+                onClick={() => onRetry(slug)}
+              >
+                {t.lab.retryData}
+              </button>
+            ) : (
+              <span className={styles.hint}>{t.lab.loading}</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.fieldRow}>
+        <label className={styles.levelField}>
+          <span className={styles.fieldLabel}>{t.lab.level}</span>
+          <input
+            type="number"
+            min={1}
+            max={100}
+            inputMode="numeric"
+            value={draftLevel ?? String(member.level)}
+            onChange={handleLevelChange}
+            onBlur={handleLevelBlur}
+          />
+        </label>
+
+        <label className={styles.abilityField}>
+          <span className={styles.fieldLabel}>{t.lab.ability}</span>
+          <select
+            value={member.abilitySlug ?? ''}
+            disabled={abilities.length === 0}
+            onChange={(e) =>
+              onUpdate(member.uid, { abilitySlug: e.target.value || null })
+            }
+          >
+            {abilities.length === 0 ? (
+              <option value="">
+                {info?.status === 'error' ? '—' : t.lab.loading}
+              </option>
+            ) : (
+              abilities.map((ab) => {
+                const abName = ab.names?.[lang] || ab.names?.en || ab.label
+                return (
+                  <option key={ab.slug} value={ab.slug}>
+                    {ab.isHidden ? `${abName} (${t.lab.hidden})` : abName}
+                  </option>
+                )
+              })
+            )}
+          </select>
+        </label>
+      </div>
+
+      <div className={styles.itemField}>
+        <label className={styles.fieldLabel} htmlFor={`item-${member.uid}`}>
+          {t.lab.heldItem}
+        </label>
+        <div className={styles.itemInputWrap}>
+          <input
+            id={`item-${member.uid}`}
+            type="text"
+            list={itemListId}
+            maxLength={40}
+            value={member.item}
+            placeholder={t.lab.itemPlaceholder}
+            onChange={(e) => onUpdate(member.uid, { item: e.target.value })}
+          />
+          {member.item ? (
+            <button
+              type="button"
+              className={styles.clearBtn}
+              aria-label={t.lab.clearItem}
+              onClick={() => onUpdate(member.uid, { item: '' })}
+            >
+              ×
+            </button>
+          ) : null}
+        </div>
+        <datalist id={itemListId}>
+          {itemSuggestions.map((itemName) => (
+            <option key={itemName} value={itemName} />
+          ))}
+        </datalist>
+      </div>
+
+      <div className={styles.movesSection}>
+        <span className={styles.fieldLabel}>{t.lab.moves}</span>
+        <div className={styles.movesGrid}>
+          {moveSlots.map((moveSlug, moveIdx) => {
+            const detail = moveSlug ? moveDetails[moveSlug] : null
+            const moveLabel = moveSlug
+              ? detail?.names?.[lang] ||
+                detail?.names?.en ||
+                formatSlug(moveSlug)
+              : `+ ${t.lab.moveSlot} ${moveIdx + 1}`
+            const palette = detail?.type
+              ? (TYPE_COLORS[detail.type] ?? FALLBACK_TYPE_COLOR)
+              : null
+
+            return (
+              <div key={moveIdx} className={styles.moveSlotWrap}>
+                <button
+                  type="button"
+                  className={moveSlug ? styles.moveBtn : styles.moveBtnEmpty}
+                  disabled={info?.status !== 'ok'}
+                  onClick={() => onOpenMovePicker(member, moveIdx, name)}
+                >
+                  {palette ? (
+                    <span
+                      className={styles.moveDot}
+                      style={{ backgroundColor: palette.bg }}
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  <span className={styles.moveBtnText}>{moveLabel}</span>
+                </button>
+                {moveSlug ? (
+                  <button
+                    type="button"
+                    className={styles.clearBtn}
+                    aria-label={`${t.lab.clearMove}: ${moveLabel}`}
+                    onClick={() => clearMove(moveIdx)}
+                  >
+                    ×
+                  </button>
+                ) : null}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </li>
+  )
+}
