@@ -50,6 +50,7 @@ function normalizeSearchText(text) {
 
 // Flatten species + special forms once at module load for instant lookups
 const SEARCH_ENTRIES = []
+const SPECIES_BY_ID = new Map()
 
 for (const species of pokemonIndex) {
   const idStr = String(species.id)
@@ -58,13 +59,20 @@ for (const species of pokemonIndex) {
     normalizeSearchText,
   )
 
+  const baseNames = { en: species.en, de: species.de, ja: species.ja }
+  SPECIES_BY_ID.set(species.id, {
+    id: species.id,
+    slug: species.slug,
+    names: baseNames,
+  })
+
   SEARCH_ENTRIES.push({
     id: species.id,
     idStr,
     paddedId,
     slug: species.slug,
     isForm: false,
-    names: { en: species.en, de: species.de, ja: species.ja },
+    names: baseNames,
     tokens: baseTokens,
     popularRank: POPULAR_RANK.get(species.id) ?? Infinity,
   })
@@ -187,4 +195,12 @@ export function resolveLocalSlug(rawQuery) {
 
   const exact = SEARCH_ENTRIES.find((entry) => entry.tokens.includes(normQuery))
   return exact ? exact.slug : null
+}
+
+/**
+ * Looks up a species' localized EN / DE / JA names from the bundled index by National Dex ID.
+ * Used by evolution chains so we need zero extra /pokemon-species requests.
+ */
+export function getSpeciesById(id) {
+  return SPECIES_BY_ID.get(Number(id)) ?? null
 }

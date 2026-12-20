@@ -1,0 +1,323 @@
+.statusText {
+  font-size: 0.84rem;
+  color: var(--dex-screen-muted);
+  padding: 0.65rem 0.2rem;
+  text-align: center;
+}
+
+.emptyBox {
+  font-size: 0.86rem;
+  color: var(--dex-screen-muted);
+  text-align: center;
+  padding: 1rem 0.75rem;
+  border-radius: 10px;
+  border: 1px dashed #cbd5e1;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.errorBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+}
+
+.retryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .retryBtn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+}
+
+/* Linear evolution flow: horizontal on desktop, vertical on narrow screens */
+.linearFlow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.25rem 0;
+}
+
+.linearItem {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 112px;
+}
+
+.arrow {
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  background: #94a3b8;
+  position: relative;
+}
+
+.arrow::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-top: 2px solid #94a3b8;
+  border-right: 2px solid #94a3b8;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.downArrow {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  background: #94a3b8;
+  position: relative;
+}
+
+.downArrow::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid #94a3b8;
+  border-bottom: 2px solid #94a3b8;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Stage card button */
+.stageCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 88px;
+  max-width: 100%;
+  padding: 0.45rem 0.5rem 0.5rem;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--dex-screen-ink);
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.stageCardCurrent {
+  border-color: #0284c7;
+  background: #e0f2fe;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.16);
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stageCard:not(.stageCardCurrent):hover {
+    border-color: #0284c7;
+    background: #f0f9ff;
+    transform: translateY(-1px);
+  }
+}
+
+.stageSprite {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.stageFallback {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.stageName {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Trigger badges */
+.triggerList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.triggerBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.14rem 0.42rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Branching evolution tree (e.g. Eevee, Tyrogue, Poliwag, Wurmple) */
+.branchRoot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.branchParentWrap {
+  display: flex;
+  justify-content: center;
+}
+
+.branchStem {
+  display: flex;
+  justify-content: center;
+}
+
+.branchGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 0.55rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.branchCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  min-width: 0;
+  padding: 0.45rem 0.35rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.branchCell .stageCard {
+  width: 100%;
+  min-width: 0;
+}
+
+.subEvolution {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Narrow viewports (including 320px): vertical linear flow + crisp 2-col branch grid */
+@media (max-width: 460px) {
+  .linearFlow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .linearItem {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .connector {
+    max-width: 100%;
+  }
+
+  .arrow {
+    width: 2px;
+    height: 14px;
+  }
+
+  .arrow::after {
+    right: auto;
+    top: auto;
+    bottom: 0;
+    left: 50%;
+    border-top: 0;
+    border-right: 2px solid #94a3b8;
+    border-bottom: 2px solid #94a3b8;
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .linearItem .stageCard {
+    width: 100%;
+    max-width: 200px;
+  }
+
+  .branchGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .stageSprite {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stageCard,
+  .retryBtn {
+    transition: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .stageCard,
+  .retryBtn {
+    min-height: 40px;
+  }
+}

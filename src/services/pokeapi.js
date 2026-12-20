@@ -1,4 +1,4 @@
-import { resolveLocalSlug } from './pokemonSearch'
+import { getSpeciesById, resolveLocalSlug } from './pokemonSearch'
 
 const API_BASE = 'https://pokeapi.co/api/v2'
 
@@ -505,6 +505,151 @@ export function fetchTypeEffectiveness(typeSlug) {
   return typeCache.get(typeSlug)
 }
 
+// Item slug -> Promise of { en, de, ja }; evicts failures so retries work without breaking the chain
+const itemCache = new Map()
+
+function fetchItemNames(slug, url) {
+  if (!itemCache.has(slug)) {
+    const promise = fetch(url || `${API_BASE}/item/${encodeURIComponent(slug)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Item ' + res.status)
+        return res.json()
+      })
+      .then((data) => extractLocalizedNames(data, slug))
+      .catch(() => {
+        itemCache.delete(slug)
+        return extractLocalizedNames(null, slug)
+      })
+    itemCache.set(slug, promise)
+  }
+  return itemCache.get(slug)
+}
+
+function parseIdFromUrl(url) {
+  const match = typeof url === 'string' ? url.match(/\/(\d+)\/?$/) : null
+  return match ? Number(match[1]) : null
+}
+
+function resolveSpeciesNamesByUrl(speciesRef) {
+  const slug = speciesRef?.name
+  if (!slug) return null
+  const id = parseIdFromUrl(speciesRef.url)
+  const local = id ? getSpeciesById(id) : null
+  return local?.names ?? extractLocalizedNames(null, slug)
+}
+
+function normalizeEvolutionDetail(detail, itemMap) {
+  const itemSlug = detail?.item?.name ?? null
+  const heldItemSlug = detail?.held_item?.name ?? null
+  return {
+    trigger: detail?.trigger?.name ?? null,
+    minLevel: detail?.min_level ?? null,
+    itemSlug,
+    itemNames: itemSlug
+      ? (itemMap.get(itemSlug) ?? extractLocalizedNames(null, itemSlug))
+      : null,
+    heldItemSlug,
+    heldItemNames: heldItemSlug
+      ? (itemMap.get(heldItemSlug) ?? extractLocalizedNames(null, heldItemSlug))
+      : null,
+    minHappiness: detail?.min_happiness ?? null,
+    minAffection: detail?.min_affection ?? null,
+    minBeauty: detail?.min_beauty ?? null,
+    timeOfDay: detail?.time_of_day || null,
+    needsRain: Boolean(detail?.needs_overworld_rain),
+    turnUpsideDown: Boolean(detail?.turn_upside_down),
+    relativeStats: detail?.relative_physical_stats ?? null,
+    gender: detail?.gender ?? null,
+    knownMove: detail?.known_move?.name ?? null,
+    knownMoveType: detail?.known_move_type?.name ?? null,
+    partySpeciesNames: resolveSpeciesNamesByUrl(detail?.party_species),
+    partyType: detail?.party_type?.name ?? null,
+    tradeSpeciesNames: resolveSpeciesNamesByUrl(detail?.trade_species),
+    hasLocation: Boolean(detail?.location?.name),
+  }
+}
+
+function collectItemRefs(node, refs) {
+  if (!node) return
+  const details = Array.isArray(node.evolution_details)
+    ? node.evolution_details
+    : []
+  for (const detail of details) {
+    if (detail?.item?.name) refs.set(detail.item.name, detail.item.url)
+    if (detail?.held_item?.name) {
+      refs.set(detail.held_item.name, detail.held_item.url)
+    }
+  }
+  const children = Array.isArray(node.evolves_to) ? node.evolves_to : []
+  for (const child of children) {
+    collectItemRefs(child, refs)
+  }
+}
+
+function parseEvolutionNode(node, itemMap) {
+  const slug = node?.species?.name ?? ''
+  const id = parseIdFromUrl(node?.species?.url)
+  const local = id ? getSpeciesById(id) : null
+  const names = local?.names ?? extractLocalizedNames(null, slug)
+  const rawDetails = Array.isArray(node?.evolution_details)
+    ? node.evolution_details
+    : []
+  const rawChildren = Array.isArray(node?.evolves_to) ? node.evolves_to : []
+
+  return {
+    id,
+    slug: local?.slug ?? slug,
+    names,
+    sprite: id
+      ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
+      : null,
+    details: rawDetails.map((detail) =>
+      normalizeEvolutionDetail(detail, itemMap),
+    ),
+    evolvesTo: rawChildren.map((child) => parseEvolutionNode(child, itemMap)),
+  }
+}
+
+// Evolution chain URL -> Promise of parsed tree; evicts rejections so Retry works
+const evolutionChainCache = new Map()
+
+/**
+ * Lazily fetches and parses a PokéAPI /evolution-chain/{id} tree.
+ * Resolves species names from the static index (zero /pokemon-species calls)
+ * and fetches localized EN / DE / JA names only for evolution items present in this chain.
+ */
+export function fetchEvolutionChain(url) {
+  if (!url) return Promise.resolve(null)
+
+  if (!evolutionChainCache.has(url)) {
+    const promise = fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error('Evolution chain ' + res.status)
+        return res.json()
+      })
+      .then(async (data) => {
+        if (!data?.chain) return null
+        const itemRefs = new Map()
+        collectItemRefs(data.chain, itemRefs)
+
+        const itemEntries = await Promise.all(
+          Array.from(itemRefs.entries()).map(async ([slug, itemUrl]) => [
+            slug,
+            await fetchItemNames(slug, itemUrl),
+          ]),
+        )
+        const itemMap = new Map(itemEntries)
+        return parseEvolutionNode(data.chain, itemMap)
+      })
+      .catch((err) => {
+        evolutionChainCache.delete(url)
+        throw err
+      })
+    evolutionChainCache.set(url, promise)
+  }
+  return evolutionChainCache.get(url)
+}
+
 function buildPokemonModel(data, speciesData, abilityInfos = []) {
   const artwork = data.sprites?.other?.['official-artwork']
   return {
@@ -549,6 +694,7 @@ function buildPokemonModel(data, speciesData, abilityInfos = []) {
       isHidden: entry.is_hidden,
     })),
     moves: extractMoves(data.moves),
+    evolutionChainUrl: speciesData?.evolution_chain?.url || null,
   }
 }
 

@@ -148,6 +148,7 @@ export function App() {
               t={t}
               isFormLoading={isFormLoading}
               onSelectForm={selectForm}
+              onSelectPokemon={(query) => search(String(query))}
               onPlayCry={playCry}
             />
           ) : null
