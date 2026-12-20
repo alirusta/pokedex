@@ -294,9 +294,11 @@ export function teamsMatch(a, b) {
   for (let i = 0; i < a.members.length; i += 1) {
     const ma = a.members[i]
     const mb = b.members[i]
+    const abA = ma.abilitySlug || null
+    const abB = mb.abilitySlug || null
     if (
       (ma.formSlug || ma.slug) !== (mb.formSlug || mb.slug) ||
-      (ma.abilitySlug || null) !== (mb.abilitySlug || null) ||
+      (abA !== null && abB !== null && abA !== abB) ||
       ma.level !== mb.level ||
       (ma.item || '') !== (mb.item || '') ||
       Boolean(ma.gmax) !== Boolean(mb.gmax) ||

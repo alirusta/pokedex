@@ -701,6 +701,7 @@
 
 .matrixToggle {
   display: inline-flex;
+  align-self: flex-start;
   padding: 0.15rem;
   border-radius: 999px;
   border: 1px solid #cbd5e1;
