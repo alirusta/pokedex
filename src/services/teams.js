@@ -20,6 +20,7 @@ export function createTeam(name, members = []) {
 }
 
 export function clampLevel(value) {
+  if (value === '' || value === null || value === undefined) return 50
   const level = Math.round(Number(value))
   return Number.isFinite(level) ? Math.min(100, Math.max(1, level)) : 50
 }

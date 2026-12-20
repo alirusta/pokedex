@@ -435,8 +435,8 @@
 }
 
 .dialogInner {
-  display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 0.6rem;
   padding: 0.9rem;
   max-height: min(82vh, 620px);
@@ -500,7 +500,9 @@
   margin: 0;
   padding: 0;
   display: grid;
+  align-content: start;
   gap: 0.3rem;
+  flex: 1;
   overflow-y: auto;
   min-height: 0;
 }

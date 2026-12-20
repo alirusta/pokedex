@@ -75,9 +75,11 @@ export function TeamSlot({
 
   function handleLevelBlur() {
     if (draftLevel !== null) {
-      const clamped = clampLevel(draftLevel)
-      if (clamped !== member.level) {
-        onUpdate(member.uid, { level: clamped })
+      if (draftLevel.trim() !== '') {
+        const clamped = clampLevel(draftLevel)
+        if (clamped !== member.level) {
+          onUpdate(member.uid, { level: clamped })
+        }
       }
       setDraftLevel(null)
     }
@@ -301,7 +303,7 @@ export function TeamSlot({
                 <button
                   type="button"
                   className={moveSlug ? styles.moveBtn : styles.moveBtnEmpty}
-                  disabled={info?.status !== 'ok' && !moveSlug}
+                  disabled={info?.status !== 'ok'}
                   onClick={() => onOpenMovePicker(member, moveIdx, name)}
                 >
                   {palette ? (
