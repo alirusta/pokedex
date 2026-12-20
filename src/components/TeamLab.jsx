@@ -77,7 +77,15 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
     const baseName = activeTeam.name.slice(0, Math.max(1, 40 - suffix.length))
     store.addTeam(
       baseName + suffix,
-      activeTeam.members.map((m) => ({ ...m, uid: makeId() })),
+      activeTeam.members.map((m) => ({
+        ...m,
+        uid: makeId(),
+        moves: [...m.moves],
+        trainingPlan: (m.trainingPlan ?? []).map((s) => ({
+          ...s,
+          id: makeId(),
+        })),
+      })),
     )
   }
 

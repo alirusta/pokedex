@@ -62,7 +62,12 @@ export function normalizeTrainingPlan(rawPlan) {
     let id = typeof s.id === 'string' && s.id ? s.id : makeId()
     while (seen.has(id)) id = makeId()
     seen.add(id)
-    const hasLevel = s.level !== null && s.level !== undefined && s.level !== ''
+    const hasLevel =
+      s.kind === 'levelMove' &&
+      s.level !== null &&
+      s.level !== undefined &&
+      s.level !== '' &&
+      typeof s.level !== 'boolean'
     steps.push({
       id,
       kind: s.kind,

@@ -162,6 +162,7 @@
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  flex-shrink: 0;
 }
 
 .miniBtn {
@@ -1016,6 +1017,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
+  flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1031,6 +1033,7 @@
 .trainingLevel,
 .trainingInput {
   min-width: 0;
+  max-width: 100%;
   padding: 0.4rem 0.5rem;
   border: 1px solid #94a3b8;
   border-radius: 8px;
@@ -1045,6 +1048,21 @@
 
 .trainingInput {
   flex: 1 1 12rem;
+}
+
+.trainingComposer button {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--dex-screen-ink);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.trainingComposer button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .trainingList {
