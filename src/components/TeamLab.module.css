@@ -1,0 +1,204 @@
+/* Team Lab: wider workspace than the 560px Pokédex shell */
+.lab {
+  width: 100%;
+  max-width: 1040px;
+  min-width: 0;
+  margin: 0 auto;
+  display: grid;
+  gap: 1rem;
+  padding: clamp(0.75rem, 2.5vw, 1.25rem);
+  border-radius: 18px;
+  background: var(--dex-screen);
+  color: var(--dex-screen-ink);
+  border: 3px solid var(--dex-border);
+}
+
+.teamBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.teamSelect {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.teamSelect select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: inherit;
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--dex-screen-muted);
+}
+
+.teamActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.teamActions button,
+.inlineForm button,
+.inlineConfirm button,
+.retryBtn,
+.remove {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+}
+
+.slots {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+}
+
+.slot,
+.emptySlot {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.4rem;
+  min-width: 0;
+  min-height: 11rem;
+  padding: 0.75rem;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.slot {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.emptySlot {
+  align-content: center;
+  border: 2px dashed #cbd5e1;
+  color: var(--dex-screen-muted);
+  font-weight: 700;
+}
+
+.slotNumber {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--dex-screen-muted);
+}
+
+.sprite {
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+}
+
+.name {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.typeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.hint {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--dex-screen-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .teamActions button:hover,
+  .inlineForm button:hover,
+  .inlineConfirm button:hover,
+  .retryBtn:hover,
+  .remove:hover {
+    border-color: var(--dex-screen-ink);
+  }
+}
+
+@media (pointer: coarse) {
+  .teamActions button,
+  .inlineForm button,
+  .inlineConfirm button,
+  .renameInput,
+  .retryBtn,
+  .remove,
+  .teamSelect select {
+    min-height: 40px;
+  }
+}
+
+.inlineForm,
+.inlineConfirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.renameInput {
+  min-width: 0;
+  flex: 1 1 10rem;
+  max-width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: inherit;
+  font-size: 0.85rem;
+}
+
+.confirmText {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.dangerBtn {
+  border-color: #dc2626 !important;
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+}
+
+.retryBtn {
+  font-size: 0.75rem !important;
+  padding: 0.2rem 0.6rem !important;
+}

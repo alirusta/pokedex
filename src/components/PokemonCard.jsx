@@ -64,7 +64,20 @@ export function PokemonCard({
   onSelectForm,
   onSelectPokemon,
   onPlayCry,
+  isFavorite,
+  onToggleFavorite,
+  onAddToTeam,
 }) {
+  // Brief "Added!" / "Team full" note next to the + Team button
+  const [teamNote, setTeamNote] = useState(null)
+  const teamNoteTimer = useRef(null)
+  useEffect(() => () => clearTimeout(teamNoteTimer.current), [])
+  function handleAddToTeam() {
+    setTeamNote(onAddToTeam(pokemon) ? 'added' : 'teamFull')
+    clearTimeout(teamNoteTimer.current)
+    teamNoteTimer.current = setTimeout(() => setTeamNote(null), 1800)
+  }
+
   // Kept as a clean top-level state so it can drive future per-version moves,
   // Pokédex flavor text, and backend queries without restructuring the card.
   const [selectedVersion, setSelectedVersion] = useState('default')
@@ -332,6 +345,28 @@ export function PokemonCard({
           })}
         </div>
       </header>
+
+      {/* Favorite + quick add to the active Team Lab team */}
+      <div className={styles.quickActions}>
+        <button
+          type="button"
+          className={styles.quickBtn}
+          aria-pressed={isFavorite}
+          onClick={() => onToggleFavorite(pokemon)}
+        >
+          {isFavorite ? '★' : '☆'} {t.lab.favorite}
+        </button>
+        <button
+          type="button"
+          className={styles.quickBtn}
+          onClick={handleAddToTeam}
+        >
+          + {t.lab.team}
+        </button>
+        <span className={styles.quickNote} role="status" aria-live="polite">
+          {teamNote ? t.lab[teamNote] : null}
+        </span>
+      </div>
 
       {/* Special-form switcher (Mega, Gigantamax, regional forms, etc.) */}
       {formSwitcherElement}

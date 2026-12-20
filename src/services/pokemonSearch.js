@@ -204,3 +204,18 @@ export function resolveLocalSlug(rawQuery) {
 export function getSpeciesById(id) {
   return SPECIES_BY_ID.get(Number(id)) ?? null
 }
+
+/**
+ * Finds a species or form entry by its PokéAPI slug (used by Team Lab and favorites).
+ */
+export function getEntryBySlug(slug) {
+  const entry = SEARCH_ENTRIES.find((e) => e.slug === slug)
+  return entry
+    ? {
+        id: entry.id,
+        slug: entry.slug,
+        isForm: entry.isForm,
+        names: entry.names,
+      }
+    : null
+}
