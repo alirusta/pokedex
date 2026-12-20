@@ -11,6 +11,7 @@ A personal Pokédex built with React and the [PokéAPI](https://pokeapi.co/), de
 - **Audio & cries:** Plays official PokéAPI cries with legacy fallback and a subtle Rotom cry on search, controlled by a persisted header mute toggle.
 - **In-LCD Sprite Viewer:** Click any sprite or the expand button to zoom (`1×`–`5×` via wheel, pinch, double-click/tap, or toolbar), pan, toggle Light/Dark backdrop, pop out to a native fullscreen `<dialog>`, and switch Front/Back, Shiny, Form, or Version (including Official Artwork and Pokémon HOME) while zoomed.
 - **In-screen Inspector (Overview, Moves & Evolutions):** Switch the lower LCD between **Overview** (entry text, height/weight, base stats, clickable abilities with localized descriptions), **Moves** (Level-Up / All filter, paginated with swipe support, lazy-loaded elemental move pills with inline SVG type symbols, and Move Detail with Power/Accuracy/PP and type effectiveness matchups), and **Evolutions** (lazy-loaded interactive linear and branching evolution chains with localized trigger badges and item names).
+- **Favorites & Team Lab:** Star Pokémon into a collapsible Favorites shelf, add the current Pokémon or form to a team with `+ Team`, and manage up to 6-member teams (new, rename, duplicate, delete) in the wider Team Lab workspace. Everything is saved locally in your browser.
 - **Multilingual (EN / DE / JA):** Instant language switching for UI copy, stats, types, official Pokémon names, abilities, and moves.
 
 ## Tech Stack

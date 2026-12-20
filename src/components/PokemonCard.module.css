@@ -356,3 +356,45 @@
     font-size: 1rem;
   }
 }
+
+/* Favorite + Team quick actions under the header */
+.quickActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.quickBtn {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--dex-screen-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+}
+
+.quickBtn[aria-pressed='true'] {
+  border-color: #eab308;
+  background: #fefce8;
+}
+
+.quickNote {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--dex-screen-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quickBtn:hover {
+    border-color: var(--dex-screen-ink);
+  }
+}
+
+@media (pointer: coarse) {
+  .quickBtn {
+    min-height: 40px;
+  }
+}

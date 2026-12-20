@@ -7,6 +7,10 @@ import { LegalFooter } from './components/LegalFooter'
 import { RotomOverheatModal } from './components/RotomOverheatModal'
 import { SearchBar } from './components/SearchBar'
 import { PokemonCard } from './components/PokemonCard'
+import { TeamLab } from './components/TeamLab'
+import { FavoritesShelf, ModeSwitch } from './components/AppModes'
+import { useTeams } from './hooks/useTeams'
+import modeStyles from './components/AppModes.module.css'
 
 // Root component: connects language, sound, and Pokémon search state to the
 // Pokédex shell, the autocomplete search bar, and the Pokémon card.
@@ -25,6 +29,8 @@ export function App() {
     selectForm,
     close,
   } = usePokemon()
+  const store = useTeams(t.lab.defaultTeamName)
+  const [mode, setMode] = useState('pokedex')
 
   // Rotom flash + cry only on Search and Random, never Prev/Next
   // Shiny face lasts ~1.2 s so even instant cached results show it
@@ -114,46 +120,66 @@ export function App() {
 
   return (
     <>
-      <PokedexShell
-        lang={lang}
-        onLangChange={setLang}
-        isMuted={isMuted}
-        onToggleMute={toggleMute}
-        t={t}
-        isLoading={isLoading || isFormLoading}
-        isOpen={isOpen}
-        onClose={handleClose}
-        prevId={prevId}
-        nextId={nextId}
-        onNavigate={(id) => search(String(id))}
-        onRandom={handleRandom}
-        searchSlot={
-          <SearchBar
-            lang={lang}
-            t={t}
-            isLoading={isLoading}
-            isScanning={isScanning}
-            errorCode={errorCode}
-            onSearch={handleSearch}
-          />
-        }
-        screenSlot={
-          pokemon ? (
-            // Keyed by species id + searchNonce so switching Pokémon resets the viewer,
-            // while switching forms keeps zoom/pan and viewer state intact
-            <PokemonCard
-              key={`${pokemon.id}-${searchNonce}`}
-              pokemon={pokemon}
+      <div className={modeStyles.main}>
+        <ModeSwitch mode={mode} onChange={setMode} t={t} />
+        {mode === 'teamLab' ? (
+          <TeamLab t={t} lang={lang} store={store} />
+        ) : (
+          <>
+            <FavoritesShelf
+              favorites={store.favorites}
               lang={lang}
               t={t}
-              isFormLoading={isFormLoading}
-              onSelectForm={selectForm}
-              onSelectPokemon={(query) => search(String(query))}
-              onPlayCry={playCry}
+              onSelect={(slug) => search(slug)}
             />
-          ) : null
-        }
-      />
+            <PokedexShell
+              lang={lang}
+              onLangChange={setLang}
+              isMuted={isMuted}
+              onToggleMute={toggleMute}
+              t={t}
+              isLoading={isLoading || isFormLoading}
+              isOpen={isOpen}
+              onClose={handleClose}
+              prevId={prevId}
+              nextId={nextId}
+              onNavigate={(id) => search(String(id))}
+              onRandom={handleRandom}
+              searchSlot={
+                <SearchBar
+                  lang={lang}
+                  t={t}
+                  isLoading={isLoading}
+                  isScanning={isScanning}
+                  errorCode={errorCode}
+                  onSearch={handleSearch}
+                />
+              }
+              screenSlot={
+                pokemon ? (
+                  // Keyed by species id + searchNonce so switching Pokémon resets the viewer,
+                  // while switching forms keeps zoom/pan and viewer state intact
+                  <PokemonCard
+                    key={`${pokemon.id}-${searchNonce}`}
+                    pokemon={pokemon}
+                    lang={lang}
+                    t={t}
+                    isFormLoading={isFormLoading}
+                    onSelectForm={selectForm}
+                    onSelectPokemon={(query) => search(String(query))}
+                    onPlayCry={playCry}
+                    isFavorite={store.favorites.some(
+                      (f) => f.slug === pokemon.slug,
+                    )}
+                    onToggleFavorite={store.toggleFavorite}
+                    onAddToTeam={store.addToTeam}
+                  />
+                ) : null
+              }
+            />
+          </>
+        )}
+      </div>
       <LegalFooter t={t} />
       <RotomOverheatModal
         t={t}

@@ -1,0 +1,66 @@
+import { getEntryBySlug } from '../services/pokemonSearch'
+import { spriteUrl } from '../services/teams'
+import styles from './AppModes.module.css'
+
+// Collapsible shelf of favorited Pokémon; native <details> handles open/close
+export function FavoritesShelf({ favorites, lang, t, onSelect }) {
+  return (
+    <details className={styles.shelf}>
+      <summary>
+        ★ {t.lab.favorites} ({favorites.length})
+      </summary>
+      {favorites.length ? (
+        <ul className={styles.chips}>
+          {favorites.map((fav) => {
+            const entry = getEntryBySlug(fav.slug)
+            const name = entry?.names[lang] || entry?.names.en || fav.slug
+            return (
+              <li key={fav.slug}>
+                <button
+                  type="button"
+                  className={styles.chip}
+                  onClick={() => onSelect(fav.slug)}
+                >
+                  <img
+                    src={spriteUrl(fav.id)}
+                    alt=""
+                    width="32"
+                    height="32"
+                    loading="lazy"
+                  />
+                  {name}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className={styles.empty}>{t.lab.noFavorites}</p>
+      )}
+    </details>
+  )
+}
+
+// Segmented Pokédex | Team Lab switch above the main surface
+export function ModeSwitch({ mode, onChange, t }) {
+  return (
+    <div
+      className={styles.modeSwitch}
+      role="tablist"
+      aria-label={t.lab.modeLabel}
+    >
+      {['pokedex', 'teamLab'].map((key) => (
+        <button
+          key={key}
+          type="button"
+          role="tab"
+          aria-selected={mode === key}
+          className={styles.modeBtn}
+          onClick={() => onChange(key)}
+        >
+          {t.lab[key]}
+        </button>
+      ))}
+    </div>
+  )
+}
