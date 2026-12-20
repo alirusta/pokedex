@@ -62,6 +62,7 @@ export function PokemonCard({
   t,
   isFormLoading,
   onSelectForm,
+  onSelectPokemon,
   onPlayCry,
 }) {
   // Kept as a clean top-level state so it can drive future per-version moves,
@@ -402,6 +403,7 @@ export function PokemonCard({
         pokemon={pokemon}
         lang={lang}
         t={t}
+        onSelectPokemon={onSelectPokemon}
       />
     </article>
   )
