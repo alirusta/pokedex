@@ -3,11 +3,16 @@ import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
 
 /*
  * Team schema v1 (shaped so it maps cleanly onto @pkmn/sim sets later):
- * { id, name, members: [{ uid, slug, speciesId, spriteId, formSlug, abilitySlug, level, item, moves, gmax }] }
+ * { id, name, members: [{ uid, slug, speciesId, spriteId, formSlug, abilitySlug, level, item, moves, gmax, trainingPlan, notes }] }
+ * trainingPlan/notes are local-only (never in share URLs or Showdown export).
  * slug = base species slug, formSlug = variety slug or null, moves = up to 4 unique move slugs.
  */
 export const TEAM_SIZE = 6
 export const MAX_MOVES = 4
+export const MAX_TRAINING_STEPS = 25
+export const MAX_NOTES = 500
+export const TRAINING_KINDS = ['evolution', 'tm', 'levelMove', 'item', 'custom']
+const MAX_STEP_LABEL = 120
 const TEAMS_KEY = 'pokedex_teams_v1'
 const FAVORITES_KEY = 'pokedex_favorites_v1'
 
@@ -43,6 +48,45 @@ function normalizeMoves(rawMoves) {
   return list
 }
 
+// Training plan steps are user data from storage: validate kind, cap label, clamp level, dedupe ids
+export function normalizeTrainingPlan(rawPlan) {
+  if (!Array.isArray(rawPlan)) return []
+  const seen = new Set()
+  const steps = []
+  for (const s of rawPlan) {
+    if (!s || !TRAINING_KINDS.includes(s.kind)) continue
+    const label = String(s.label ?? '')
+      .trim()
+      .slice(0, MAX_STEP_LABEL)
+    if (!label) continue
+    let id = typeof s.id === 'string' && s.id ? s.id : makeId()
+    while (seen.has(id)) id = makeId()
+    seen.add(id)
+    const hasLevel =
+      s.kind === 'levelMove' &&
+      s.level !== null &&
+      s.level !== undefined &&
+      s.level !== '' &&
+      typeof s.level !== 'boolean'
+    steps.push({
+      id,
+      kind: s.kind,
+      label,
+      level:
+        hasLevel && Number.isFinite(Number(s.level))
+          ? clampLevel(s.level)
+          : null,
+      done: Boolean(s.done),
+    })
+    if (steps.length >= MAX_TRAINING_STEPS) break
+  }
+  return steps
+}
+
+export function normalizeNotes(raw) {
+  return typeof raw === 'string' ? raw.slice(0, MAX_NOTES) : ''
+}
+
 // Builds a member from a species/form slug; converts battle-only forms (Mega/Primal/Ultra/G-Max)
 // to their base species with the matching stone/move/gmax flag. Returns null for unknown Pokémon.
 export function createMember(
@@ -55,6 +99,8 @@ export function createMember(
     moves = [],
     spriteId = null,
     gmax = false,
+    trainingPlan = [],
+    notes = '',
   } = {},
 ) {
   const battleForm = resolveBattleForm(anySlug)
@@ -95,6 +141,8 @@ export function createMember(
     item: nextItem,
     moves: nextMoves,
     gmax: nextGmax,
+    trainingPlan: normalizeTrainingPlan(trainingPlan),
+    notes: normalizeNotes(notes),
   }
 }
 
