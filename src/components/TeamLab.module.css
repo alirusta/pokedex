@@ -1167,3 +1167,222 @@
     height: 22px;
   }
 }
+
+/* Per-team Game Edition selector, warning bar, high-res sprite mode & guided training UI */
+.editionSelect {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.editionSelect select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: inherit;
+}
+
+.editionWarnBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.editionWarnActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.editionWarnActions button {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--dex-screen-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+}
+
+.editionWarnActions .dangerBtn {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.dialogTitleGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.editionBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #7dd3fc;
+  font-size: 0.7rem;
+  font-weight: 800;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.spriteSmooth {
+  image-rendering: auto;
+  object-fit: contain;
+}
+
+.matrixSubnote {
+  margin: 0.18rem 0 0;
+  font-size: 0.74rem;
+  color: var(--dex-screen-muted);
+}
+
+.guidedWrap {
+  position: relative;
+  flex: 1 1 12rem;
+  min-width: 0;
+  display: flex;
+}
+
+.guidedWrap .trainingInput {
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+.guidedDropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  max-height: 14rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #94a3b8;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+}
+
+.guidedOption {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.4rem 0.55rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dex-screen-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.guidedOptionActive {
+  background: #e0f2fe;
+  color: #0c4a6e;
+}
+
+.guidedPrimary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.guidedMeta {
+  flex-shrink: 0;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--dex-screen-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.fullyEvolvedNote {
+  flex: 1 1 12rem;
+  margin: 0;
+  padding: 0.42rem 0.6rem;
+  border: 1px dashed #94a3b8;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--dex-screen-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.trainingSubRow {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.trainingSubRow select {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.trainingToggle {
+  flex: 1 1 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--dex-screen-ink);
+  cursor: pointer;
+}
+
+.learnsetNote {
+  flex: 1 1 100%;
+  font-size: 0.72rem;
+  color: var(--dex-screen-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guidedOption:hover {
+    background: #e0f2fe;
+    color: #0c4a6e;
+  }
+}
+
+@media (pointer: coarse) {
+  .editionSelect select,
+  .editionWarnActions button,
+  .guidedOption {
+    min-height: 40px;
+  }
+
+  .trainingToggle input {
+    width: 20px;
+    height: 20px;
+  }
+}

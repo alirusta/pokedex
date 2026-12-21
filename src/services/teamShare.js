@@ -1,3 +1,4 @@
+import { DEFAULT_EDITION, normalizeEdition } from './editions'
 import { formatSlug } from './pokeapi'
 import {
   getEntryBySlug,
@@ -230,9 +231,11 @@ function base64UrlToBytes(str) {
  * Encodes a team into a compact UTF-8-safe base64url query parameter.
  */
 export function encodeTeamParam(team) {
+  const edition = normalizeEdition(team?.edition)
   const payload = {
     v: 1,
     n: String(team?.name ?? 'Team').slice(0, 40),
+    ...(edition !== DEFAULT_EDITION ? { e: edition } : {}),
     m: (team?.members ?? []).slice(0, TEAM_SIZE).map((m) => {
       const compact = { s: m.formSlug || m.slug }
       if (m.abilitySlug) compact.a = m.abilitySlug
@@ -262,6 +265,7 @@ export function decodeTeamParam(encoded) {
     }
     const rawTeam = {
       name: typeof parsed.n === 'string' ? parsed.n : 'Shared Team',
+      edition: typeof parsed.e === 'string' ? parsed.e : DEFAULT_EDITION,
       members: parsed.m.slice(0, TEAM_SIZE).map((m) => ({
         slug: typeof m?.s === 'string' ? m.s : '',
         abilitySlug: typeof m?.a === 'string' ? m.a : null,
@@ -290,6 +294,7 @@ export function buildTeamShareUrl(team) {
 export function teamsMatch(a, b) {
   if (!a || !b) return false
   if (a.name !== b.name) return false
+  if (normalizeEdition(a.edition) !== normalizeEdition(b.edition)) return false
   if (a.members.length !== b.members.length) return false
   for (let i = 0; i < a.members.length; i += 1) {
     const ma = a.members[i]

@@ -1,4 +1,5 @@
 import { isGmaxEligible, resolveBattleForm } from './battleForms'
+import { DEFAULT_EDITION, normalizeEdition } from './editions'
 import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
 
 /*
@@ -20,8 +21,8 @@ export function makeId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
 }
 
-export function createTeam(name, members = []) {
-  return { id: makeId(), name, members }
+export function createTeam(name, members = [], edition = DEFAULT_EDITION) {
+  return { id: makeId(), name, edition: normalizeEdition(edition), members }
 }
 
 export function clampLevel(value) {
@@ -160,6 +161,7 @@ export function sanitizeTeam(raw) {
   return {
     id: typeof raw.id === 'string' && raw.id ? raw.id : makeId(),
     name: cleanName || 'Team',
+    edition: normalizeEdition(raw.edition),
     members,
   }
 }
