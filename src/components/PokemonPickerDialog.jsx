@@ -1,29 +1,43 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  DEFAULT_EDITION,
+  getEditionName,
+  isEntryAvailableInEdition,
+} from '../services/editions'
+import {
   getPopularPokemon,
   searchPokemonIndex,
 } from '../services/pokemonSearch'
 import { spriteUrl } from '../services/teams'
 import styles from './TeamLab.module.css'
 
-const POPULAR_FALLBACK = getPopularPokemon(18)
-
 /**
  * Accessible native <dialog> for picking or swapping a Pokémon in Team Lab.
  * Reuses the static EN/DE/JA search index and supports keyboard navigation.
  */
-export function PokemonPickerDialog({ title, lang, t, onSelect, onClose }) {
+export function PokemonPickerDialog({
+  title,
+  edition,
+  lang,
+  t,
+  onSelect,
+  onClose,
+}) {
   const dialogRef = useRef(null)
   const inputRef = useRef(null)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
 
   const results = useMemo(() => {
+    const filter =
+      edition && edition.id !== DEFAULT_EDITION
+        ? (entry) => isEntryAvailableInEdition(entry, edition)
+        : null
     const trimmed = query.trim()
     return trimmed
-      ? searchPokemonIndex(trimmed, lang, { limit: 24 })
-      : POPULAR_FALLBACK
-  }, [query, lang])
+      ? searchPokemonIndex(trimmed, lang, { limit: 24, filter })
+      : getPopularPokemon(18, filter)
+  }, [query, lang, edition])
 
   useEffect(() => {
     const el = dialogRef.current
@@ -67,7 +81,14 @@ export function PokemonPickerDialog({ title, lang, t, onSelect, onClose }) {
     >
       <div className={styles.dialogInner}>
         <div className={styles.dialogHeader}>
-          <h2 className={styles.dialogTitle}>{title}</h2>
+          <div className={styles.dialogTitleGroup}>
+            <h2 className={styles.dialogTitle}>{title}</h2>
+            {edition && edition.id !== DEFAULT_EDITION ? (
+              <span className={styles.editionBadge}>
+                {getEditionName(edition, lang)}
+              </span>
+            ) : null}
+          </div>
           <button
             type="button"
             className={styles.iconBtn}

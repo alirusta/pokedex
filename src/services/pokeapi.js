@@ -36,6 +36,7 @@ const VERSION_LABELS = {
   'black-white': 'Black / White',
   'x-y': 'X / Y',
   'omega-ruby-alpha-sapphire': 'Omega Ruby / Alpha Sapphire',
+  'omegaruby-alphasapphire': 'Omega Ruby / Alpha Sapphire',
   'ultra-sun-ultra-moon': 'Ultra Sun / Ultra Moon',
   'lets-go-pikachu-lets-go-eevee': "Let's Go",
   'sword-shield': 'Sword / Shield',
@@ -386,6 +387,13 @@ function extractMoves(rawMoves) {
       )
       const latest = details[details.length - 1]
       const slug = entry.move.name
+      const versionGroups = details
+        .filter((d) => d?.version_group?.name && d?.move_learn_method?.name)
+        .map((d) => ({
+          vg: d.version_group.name,
+          method: d.move_learn_method.name,
+          level: d.level_learned_at ?? 0,
+        }))
       return {
         slug,
         url: entry.move.url || `${API_BASE}/move/${encodeURIComponent(slug)}`,
@@ -394,6 +402,7 @@ function extractMoves(rawMoves) {
         learnMethod: levelUp
           ? 'level-up'
           : latest?.move_learn_method?.name || 'other',
+        versionGroups,
       }
     })
     .sort((a, b) => {

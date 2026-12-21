@@ -155,6 +155,8 @@ export function App() {
               t={t}
               lang={lang}
               store={store}
+              isMuted={isMuted}
+              onPlayCry={playCry}
               notice={teamNotice}
               onDismissNotice={() => setTeamNotice(null)}
             />

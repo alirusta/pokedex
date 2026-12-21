@@ -149,7 +149,11 @@ function scoreEntry(entry, normQuery, numericQuery, lang) {
  * then matches in other languages, and within each group base species before forms,
  * then the popularity boost, then Pokédex ID.
  */
-export function searchPokemonIndex(rawQuery, lang = 'en', { limit = 10 } = {}) {
+export function searchPokemonIndex(
+  rawQuery,
+  lang = 'en',
+  { limit = 10, filter = null } = {},
+) {
   const normQuery = normalizeSearchText(rawQuery)
   if (!normQuery) return []
 
@@ -160,6 +164,7 @@ export function searchPokemonIndex(rawQuery, lang = 'en', { limit = 10 } = {}) {
 
   const matches = []
   for (const entry of SEARCH_ENTRIES) {
+    if (filter && !filter(entry)) continue
     const score = scoreEntry(entry, normQuery, numericQuery, lang)
     if (score) {
       matches.push({ entry, ...score })
@@ -223,8 +228,10 @@ export function getEntryBySlug(slug) {
 /**
  * Returns top popular base-species Pokémon for the empty state of the Team Lab picker.
  */
-export function getPopularPokemon(limit = 18) {
-  return SEARCH_ENTRIES.filter((entry) => !entry.isForm)
+export function getPopularPokemon(limit = 18, filter = null) {
+  return SEARCH_ENTRIES.filter(
+    (entry) => !entry.isForm && (!filter || filter(entry)),
+  )
     .sort((a, b) => a.popularRank - b.popularRank || a.id - b.id)
     .slice(0, limit)
     .map((entry) => ({

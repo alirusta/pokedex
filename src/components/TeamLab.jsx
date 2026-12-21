@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMoveDetails, useTeamPokemonData } from '../hooks/useTeamPokemonData'
+import {
+  EDITIONS,
+  getEdition,
+  getEditionName,
+  isMemberAvailableInEdition,
+  resolveEditionSprite,
+} from '../services/editions'
 import { TEAM_SIZE, makeId, spriteUrl } from '../services/teams'
 import { getEntryBySlug } from '../services/pokemonSearch'
 import { buildTeamShareUrl, copyTextToClipboard } from '../services/teamShare'
@@ -17,12 +24,22 @@ import { RotomChassisTop } from './RotomHardware'
  * Team Lab workspace: multi-team bar + 3×2 editable 6-slot grid +
  * live 18-type matrix + Showdown export/import & shareable URLs.
  */
-export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
+export function TeamLab({
+  t,
+  lang,
+  store,
+  isMuted,
+  onPlayCry,
+  notice,
+  onDismissNotice,
+}) {
   const { teams, activeTeam } = store
+  const activeEdition = getEdition(activeTeam.edition)
   const { bySlug, retry } = useTeamPokemonData(activeTeam.members)
   const [renaming, setRenaming] = useState(false)
   const [draftName, setDraftName] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [pendingEdition, setPendingEdition] = useState(null)
   const [shareOpen, setShareOpen] = useState(false)
   const [shareFeedback, setShareFeedback] = useState(null)
 
@@ -58,6 +75,26 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
   function clearInlineState() {
     setRenaming(false)
     setConfirmDelete(false)
+    setPendingEdition(null)
+  }
+
+  function handleEditionChange(nextId) {
+    clearInlineState()
+    const nextEd = getEdition(nextId)
+    const incompatibleCount = activeTeam.members.filter(
+      (m) => !isMemberAvailableInEdition(m, nextEd),
+    ).length
+    if (incompatibleCount > 0) {
+      setPendingEdition({ id: nextId, count: incompatibleCount })
+      return
+    }
+    store.setTeamEdition(nextId)
+  }
+
+  function handleConfirmEditionPrune() {
+    if (!pendingEdition) return
+    store.setTeamEdition(pendingEdition.id, { pruneIncompatible: true })
+    setPendingEdition(null)
   }
 
   function startRename() {
@@ -88,6 +125,7 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
           id: makeId(),
         })),
       })),
+      activeTeam.edition,
     )
   }
 
@@ -159,6 +197,17 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
     trainingEntry?.names[lang] ||
     trainingEntry?.names.en ||
     trainingMember?.slug
+  const trainingSlug = trainingMember
+    ? trainingMember.formSlug || trainingMember.slug
+    : null
+  const trainingInfo = trainingSlug ? bySlug[trainingSlug] : null
+  const trainingSprite = trainingMember
+    ? resolveEditionSprite(
+        trainingInfo,
+        activeEdition,
+        spriteUrl(trainingMember.spriteId ?? trainingMember.speciesId),
+      )
+    : null
 
   return (
     <main
@@ -205,6 +254,20 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
               {teams.map((team) => (
                 <option key={team.id} value={team.id}>
                   {team.name} ({team.members.length}/{TEAM_SIZE})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className={styles.editionSelect}>
+            <span className={styles.label}>{t.lab.gameEdition}</span>
+            <select
+              value={activeEdition.id}
+              onChange={(e) => handleEditionChange(e.target.value)}
+            >
+              {EDITIONS.map((ed) => (
+                <option key={ed.id} value={ed.id}>
+                  {getEditionName(ed, lang)}
                 </option>
               ))}
             </select>
@@ -295,6 +358,28 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
           )}
         </div>
 
+        {pendingEdition ? (
+          <div className={styles.editionWarnBar} role="alert">
+            <span>
+              {t.lab.editionIncompatible
+                .replace('{count}', String(pendingEdition.count))
+                .replace('{edition}', getEditionName(pendingEdition.id, lang))}
+            </span>
+            <div className={styles.editionWarnActions}>
+              <button
+                type="button"
+                className={styles.dangerBtn}
+                onClick={handleConfirmEditionPrune}
+              >
+                {t.lab.removeIncompatible}
+              </button>
+              <button type="button" onClick={() => setPendingEdition(null)}>
+                {t.lab.cancel}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         <ol className={styles.slots}>
           {slots.map((member, i) => {
             if (!member) {
@@ -323,6 +408,9 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
                 index={i}
                 totalMembers={activeTeam.members.length}
                 info={bySlug[slug]}
+                edition={activeEdition}
+                isMuted={isMuted}
+                onPlayCry={onPlayCry}
                 lang={lang}
                 t={t}
                 onRetry={retry}
@@ -341,6 +429,7 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
           members={activeTeam.members}
           bySlug={bySlug}
           moveDetails={allMoveDetails}
+          edition={activeEdition}
           t={t}
         />
 
@@ -351,6 +440,7 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
                 ? t.lab.changePokemon
                 : t.lab.pickPokemon
             }
+            edition={activeEdition}
             lang={lang}
             t={t}
             onSelect={handlePickPokemon}
@@ -375,9 +465,11 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
           <TrainingPlanDialog
             member={trainingMember}
             name={trainingName}
-            spriteSrc={spriteUrl(
-              trainingMember.spriteId ?? trainingMember.speciesId,
-            )}
+            spriteSrc={trainingSprite.src}
+            spritePixelated={trainingSprite.pixelated}
+            info={trainingInfo}
+            edition={activeEdition}
+            lang={lang}
             t={t}
             onUpdate={store.updateMember}
             onClose={() => setTrainingUid(null)}

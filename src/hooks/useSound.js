@@ -44,9 +44,13 @@ export function useSound() {
   }, [isMuted])
 
   const playCry = useCallback(
-    (cries) => {
+    (cries, prefer = 'latest') => {
       if (isMuted || !cries) return
-      playAudioSources([cries.latest, cries.legacy], { volume: 0.45 })
+      const urls =
+        prefer === 'legacy'
+          ? [cries.legacy, cries.latest]
+          : [cries.latest, cries.legacy]
+      playAudioSources(urls, { volume: 0.45 })
     },
     [isMuted],
   )

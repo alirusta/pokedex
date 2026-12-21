@@ -5,6 +5,7 @@ import {
   getItemSuggestions,
   isGmaxEligible,
 } from '../services/battleForms'
+import { resolveEditionSprite } from '../services/editions'
 import { formatSlug } from '../services/pokeapi'
 import { getEntryBySlug } from '../services/pokemonSearch'
 import { MAX_MOVES, clampLevel, spriteUrl } from '../services/teams'
@@ -21,6 +22,9 @@ export function TeamSlot({
   index,
   totalMembers,
   info,
+  edition,
+  isMuted,
+  onPlayCry,
   lang,
   t,
   onRetry,
@@ -36,8 +40,12 @@ export function TeamSlot({
   const entry = getEntryBySlug(slug)
   const name = entry?.names[lang] || entry?.names.en || member.slug
   const fallbackSrc = spriteUrl(member.speciesId)
-  const spriteSrc =
-    info?.sprite || spriteUrl(member.spriteId ?? member.speciesId)
+  const { src: spriteSrc, pixelated } = resolveEditionSprite(
+    info,
+    edition,
+    spriteUrl(member.spriteId ?? member.speciesId),
+  )
+  const hasCry = Boolean(info?.cries?.latest || info?.cries?.legacy)
 
   const [draftLevel, setDraftLevel] = useState(null)
 
@@ -106,6 +114,18 @@ export function TeamSlot({
       <div className={styles.slotTopBar}>
         <span className={styles.slotNumber}>#{index + 1}</span>
         <div className={styles.slotActions}>
+          {hasCry ? (
+            <button
+              type="button"
+              className={styles.miniBtn}
+              disabled={isMuted}
+              onClick={() => onPlayCry(info.cries, edition?.cry ?? 'latest')}
+              aria-label={`${t.lab.playCry}: ${name}`}
+              title={isMuted ? t.soundMuted : t.lab.playCry}
+            >
+              🔊
+            </button>
+          ) : null}
           <button
             type="button"
             className={styles.miniBtn}
@@ -148,7 +168,11 @@ export function TeamSlot({
 
       <div className={styles.slotHeader}>
         <img
-          className={styles.sprite}
+          className={
+            pixelated
+              ? styles.sprite
+              : `${styles.sprite} ${styles.spriteSmooth}`
+          }
           src={spriteSrc}
           alt=""
           width="72"

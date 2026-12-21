@@ -8,7 +8,7 @@ import styles from './TeamLab.module.css'
  * Live 18-type defensive weakness/resistance and offensive super-effective
  * coverage matrix for the active Team Lab roster.
  */
-export function TeamTypeMatrix({ members, bySlug, moveDetails, t }) {
+export function TeamTypeMatrix({ members, bySlug, moveDetails, edition, t }) {
   const [view, setView] = useState('defense')
 
   const analysis = useMemo(
@@ -34,7 +34,12 @@ export function TeamTypeMatrix({ members, bySlug, moveDetails, t }) {
   return (
     <section className={styles.matrixSection} aria-label={t.lab.typeMatrix}>
       <div className={styles.matrixHeader}>
-        <h2 className={styles.matrixTitle}>{t.lab.typeMatrix}</h2>
+        <div>
+          <h2 className={styles.matrixTitle}>{t.lab.typeMatrix}</h2>
+          {edition && edition.gen < 6 ? (
+            <p className={styles.matrixSubnote}>{t.lab.gen6MatrixNote}</p>
+          ) : null}
+        </div>
         <div
           className={styles.matrixToggle}
           role="tablist"

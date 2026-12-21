@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 import { teamsMatch } from '../services/teamShare'
 import { isGmaxEligible } from '../services/battleForms'
 import {
+  DEFAULT_EDITION,
+  getEdition,
+  isMemberAvailableInEdition,
+  normalizeEdition,
+} from '../services/editions'
+import {
   MAX_MOVES,
   TEAM_SIZE,
   clampLevel,
@@ -35,6 +41,7 @@ export function useTeams(defaultTeamName, initialSharedTeam = null) {
     const created = createTeam(
       initialSharedTeam.name,
       initialSharedTeam.members,
+      initialSharedTeam.edition,
     )
     return { teams: [...loaded.teams, created], activeId: created.id }
   })
@@ -167,9 +174,21 @@ export function useTeams(defaultTeamName, initialSharedTeam = null) {
     }))
   }
 
-  function addTeam(name, members = []) {
-    const team = createTeam(name, members)
+  function addTeam(name, members = [], edition = DEFAULT_EDITION) {
+    const team = createTeam(name, members, edition)
     setState((s) => ({ teams: [...s.teams, team], activeId: team.id }))
+  }
+
+  function setTeamEdition(editionId, { pruneIncompatible = false } = {}) {
+    const nextId = normalizeEdition(editionId)
+    const nextEd = getEdition(nextId)
+    updateActive((team) => ({
+      ...team,
+      edition: nextId,
+      members: pruneIncompatible
+        ? team.members.filter((m) => isMemberAvailableInEdition(m, nextEd))
+        : team.members,
+    }))
   }
 
   function replaceActiveMembers(members) {
@@ -206,6 +225,7 @@ export function useTeams(defaultTeamName, initialSharedTeam = null) {
     moveMember,
     removeMember,
     addTeam,
+    setTeamEdition,
     replaceActiveMembers,
     renameTeam,
     deleteTeam,
