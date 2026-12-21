@@ -67,6 +67,7 @@ export function PokemonCard({
   isFavorite,
   onToggleFavorite,
   onAddToTeam,
+  onResetPokedex,
 }) {
   // Brief "Added!" / "Team full" note next to the + Team button
   const [teamNote, setTeamNote] = useState(null)
@@ -315,6 +316,7 @@ export function PokemonCard({
           onSpriteError={handleSpriteError}
           t={t}
           onClose={handleCloseViewer}
+          onReset={onResetPokedex}
         />
       </article>
     )
