@@ -1,3 +1,4 @@
+import { LANGUAGES } from '../i18n/translations'
 import { getEntryBySlug } from '../services/pokemonSearch'
 import { spriteUrl } from '../services/teams'
 import styles from './AppModes.module.css'
@@ -64,6 +65,30 @@ export function ModeSwitch({ mode, onChange, t }) {
           onClick={() => onChange(key)}
         >
           {t.lab[key]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// Global EN / DE / JA switch, shared by Pokédex and Team Lab
+export function LangSwitch({ lang, onChange, t }) {
+  return (
+    <div
+      className={styles.langSwitch}
+      role="group"
+      aria-label={t.langSwitcherLabel}
+    >
+      {LANGUAGES.map((item) => (
+        <button
+          key={item.code}
+          type="button"
+          className={styles.modeBtn}
+          aria-pressed={item.code === lang}
+          title={item.name}
+          onClick={() => onChange(item.code)}
+        >
+          {item.label}
         </button>
       ))}
     </div>

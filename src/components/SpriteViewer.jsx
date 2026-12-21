@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { isSpriteLoaded, markSpriteLoaded } from '../services/spriteCache'
 import styles from './SpriteViewer.module.css'
+import hw from './RotomHardware.module.css'
+import { RotomChassisTop } from './RotomHardware'
 
 const MIN_ZOOM = 1
 const MAX_ZOOM = 5
@@ -475,9 +477,16 @@ export function SpriteViewer({
   }, [isFullscreen, onClose])
 
   function handleDialogBackdropClick(event) {
-    if (event.target === dialogRef.current) {
-      dialogRef.current.close()
-    }
+    // Close only on the backdrop itself, not on the chassis frame around the LCD
+    const dialog = dialogRef.current
+    if (event.target !== dialog) return
+    const rect = dialog.getBoundingClientRect()
+    const inside =
+      event.clientX >= rect.left &&
+      event.clientX <= rect.right &&
+      event.clientY >= rect.top &&
+      event.clientY <= rect.bottom
+    if (!inside) dialog.close()
   }
 
   function renderViewerBody(fullscreenMode) {
@@ -675,12 +684,15 @@ export function SpriteViewer({
 
       <dialog
         ref={dialogRef}
-        className={styles.dialog}
+        className={`${hw.chassis} ${styles.dialog}`}
         aria-label={`${dexNumber} ${displayName} — ${t.viewerFullscreenLabel}`}
         onClose={() => setIsFullscreen(false)}
         onClick={handleDialogBackdropClick}
       >
-        {isFullscreen && renderViewerBody(true)}
+        <RotomChassisTop title={t.viewerFullscreenLabel} />
+        <div className={`${hw.lcd} ${styles.dialogLcd}`}>
+          {isFullscreen && renderViewerBody(true)}
+        </div>
       </dialog>
     </>
   )

@@ -8,11 +8,34 @@
   gap: 0.75rem;
 }
 
+.panel {
+  animation: modeIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Re-runs each time a panel is revealed; the Pokédex stays mounted so its unfold never replays */
+@keyframes modeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
 .panel[hidden] {
   display: none;
 }
 
-.modeSwitch {
+/* Shared top bar: mode switch + language switch, wraps cleanly at 320px */
+.topBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.modeSwitch,
+.langSwitch {
   display: inline-flex;
   padding: 3px;
   border-radius: 999px;
@@ -29,9 +52,19 @@
   font-weight: 700;
   padding: 0.4rem 1rem;
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
-.modeBtn[aria-selected='true'] {
+.langSwitch .modeBtn {
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  padding: 0.4rem 0.7rem;
+}
+
+.modeBtn[aria-selected='true'],
+.modeBtn[aria-pressed='true'] {
   background: var(--dex-red);
   color: #ffffff;
 }
@@ -100,5 +133,31 @@
   .chip,
   .shelf summary {
     min-height: 40px;
+  }
+}
+
+@media (max-width: 380px) {
+  .modeBtn {
+    padding: 0.4rem 0.75rem;
+  }
+
+  .langSwitch .modeBtn {
+    padding: 0.4rem 0.55rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .modeBtn {
+    min-width: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
+  .modeBtn {
+    transition: none;
   }
 }

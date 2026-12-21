@@ -304,12 +304,23 @@
   max-height: none;
   margin: auto;
   padding: 0;
-  border: 2px solid #334155;
-  border-radius: 16px;
-  background: var(--dex-screen);
   color: var(--dex-screen-ink);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
   overflow: hidden;
+}
+
+/* Chassis header on top, LCD fills the rest */
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialogLcd {
+  flex: 1;
+  min-height: 0;
+  margin: 0 clamp(0.45rem, 1.4vw, 0.9rem) clamp(0.45rem, 1.4vw, 0.9rem);
+  margin-top: clamp(0.45rem, 1.4vw, 0.9rem);
+  overflow: hidden;
+  background: var(--dex-screen);
 }
 
 /* Translucent scrim without backdrop-filter so Firefox WebRender never re-blurs per frame */

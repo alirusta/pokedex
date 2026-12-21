@@ -8,7 +8,7 @@ import { RotomOverheatModal } from './components/RotomOverheatModal'
 import { SearchBar } from './components/SearchBar'
 import { PokemonCard } from './components/PokemonCard'
 import { TeamLab } from './components/TeamLab'
-import { FavoritesShelf, ModeSwitch } from './components/AppModes'
+import { FavoritesShelf, LangSwitch, ModeSwitch } from './components/AppModes'
 import { useTeams } from './hooks/useTeams'
 import { decodeTeamParam } from './services/teamShare'
 import modeStyles from './components/AppModes.module.css'
@@ -145,15 +145,20 @@ export function App() {
   return (
     <>
       <div className={modeStyles.main}>
-        <ModeSwitch mode={mode} onChange={setMode} t={t} />
+        <div className={modeStyles.topBar}>
+          <ModeSwitch mode={mode} onChange={setMode} t={t} />
+          <LangSwitch lang={lang} onChange={setLang} t={t} />
+        </div>
         {mode === 'teamLab' && (
-          <TeamLab
-            t={t}
-            lang={lang}
-            store={store}
-            notice={teamNotice}
-            onDismissNotice={() => setTeamNotice(null)}
-          />
+          <div className={modeStyles.panel}>
+            <TeamLab
+              t={t}
+              lang={lang}
+              store={store}
+              notice={teamNotice}
+              onDismissNotice={() => setTeamNotice(null)}
+            />
+          </div>
         )}
         <div className={modeStyles.panel} hidden={mode !== 'pokedex'}>
           <FavoritesShelf
@@ -163,8 +168,6 @@ export function App() {
             onSelect={(slug) => search(slug)}
           />
           <PokedexShell
-            lang={lang}
-            onLangChange={setLang}
             isMuted={isMuted}
             onToggleMute={toggleMute}
             t={t}

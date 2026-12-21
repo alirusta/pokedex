@@ -1,16 +1,20 @@
 /* Team Lab: wider workspace than the 560px Pokédex shell */
-.lab {
+/* Red Rotom chassis framing the LCD workspace */
+.chassis {
   width: 100%;
   max-width: 1040px;
   min-width: 0;
   margin: 0 auto;
+}
+
+.lab {
+  min-width: 0;
+  margin: clamp(0.5rem, 1.6vw, 1rem);
   display: grid;
   gap: 1rem;
   padding: clamp(0.75rem, 2.5vw, 1.25rem);
-  border-radius: 18px;
   background: var(--dex-screen);
   color: var(--dex-screen-ink);
-  border: 3px solid var(--dex-border);
 }
 
 .teamBar {
