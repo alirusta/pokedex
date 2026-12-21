@@ -30,3 +30,15 @@ export function useRotomBusy() {
     () => false,
   )
 }
+
+// One-shot "Rotom scanned" glow, fired even when the result comes from cache
+const pulseListeners = new Set()
+
+export function triggerRotomPulse() {
+  pulseListeners.forEach((listener) => listener())
+}
+
+export function onRotomPulse(listener) {
+  pulseListeners.add(listener)
+  return () => pulseListeners.delete(listener)
+}

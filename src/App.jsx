@@ -5,6 +5,7 @@ import { useSound } from './hooks/useSound'
 import { PokedexShell } from './components/PokedexShell'
 import { LegalFooter } from './components/LegalFooter'
 import { RotomOverheatModal } from './components/RotomOverheatModal'
+import { triggerRotomPulse } from './services/rotomActivity'
 import { SearchBar } from './components/SearchBar'
 import { PokemonCard } from './components/PokemonCard'
 import { TeamLab } from './components/TeamLab'
@@ -57,6 +58,7 @@ export function App() {
   function scan() {
     clearTimeout(scanTimer.current)
     setIsScanning(true)
+    triggerRotomPulse()
     scanTimer.current = setTimeout(() => setIsScanning(false), 1200)
     if (playRotomSearch()) setIsOverheated(true)
   }
