@@ -161,3 +161,14 @@
     transition: none;
   }
 }
+
+@media (max-width: 420px) {
+  .modeBtn {
+    font-size: 0.78rem;
+    padding: 0.38rem 0.72rem;
+  }
+
+  .langSwitch .modeBtn {
+    padding: 0.38rem 0.58rem;
+  }
+}

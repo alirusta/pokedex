@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useLanguage } from './hooks/useLanguage'
 import { usePokemon } from './hooks/usePokemon'
 import { useSound } from './hooks/useSound'
@@ -9,6 +9,8 @@ import { triggerRotomPulse } from './services/rotomActivity'
 import { SearchBar } from './components/SearchBar'
 import { PokemonCard } from './components/PokemonCard'
 import { TeamLab } from './components/TeamLab'
+
+const BattleArena = lazy(() => import('./components/BattleArena'))
 import { FavoritesShelf, LangSwitch, ModeSwitch } from './components/AppModes'
 import { useTeams } from './hooks/useTeams'
 import { decodeTeamParam } from './services/teamShare'
@@ -170,6 +172,30 @@ export function App() {
               onDismissNotice={() => setTeamNotice(null)}
               onReset={handleResetToPokedex}
             />
+          </div>
+        )}
+        {mode === 'battleArena' && (
+          <div className={modeStyles.panel}>
+            <Suspense
+              fallback={
+                <p
+                  style={{
+                    color: '#e2e8f0',
+                    fontWeight: 700,
+                    padding: '2rem 1rem',
+                  }}
+                >
+                  {t.battle.loadingEngine}
+                </p>
+              }
+            >
+              <BattleArena
+                t={t}
+                lang={lang}
+                teams={store.teams}
+                onReset={handleResetToPokedex}
+              />
+            </Suspense>
           </div>
         )}
         <div className={modeStyles.panel} hidden={mode !== 'pokedex'}>
