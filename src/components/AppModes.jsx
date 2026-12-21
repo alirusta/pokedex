@@ -55,7 +55,7 @@ export function ModeSwitch({ mode, onChange, t }) {
       role="tablist"
       aria-label={t.lab.modeLabel}
     >
-      {['pokedex', 'teamLab'].map((key) => (
+      {['pokedex', 'teamLab', 'battleArena'].map((key) => (
         <button
           key={key}
           type="button"
