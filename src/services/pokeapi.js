@@ -1,3 +1,4 @@
+import { trackedFetch } from './rotomActivity'
 import { getSpeciesById, resolveLocalSlug } from './pokemonSearch'
 
 const API_BASE = 'https://pokeapi.co/api/v2'
@@ -253,9 +254,12 @@ async function fetchPokemonRaw(query, { signal } = {}) {
 
   let response
   try {
-    response = await fetch(`${API_BASE}/pokemon/${encodeURIComponent(query)}`, {
-      signal,
-    })
+    response = await trackedFetch(
+      `${API_BASE}/pokemon/${encodeURIComponent(query)}`,
+      {
+        signal,
+      },
+    )
   } catch (err) {
     if (err.name === 'AbortError') throw err
     throw new PokeApiError('NETWORK_ERROR')
@@ -279,7 +283,7 @@ async function fetchSpeciesRaw(speciesUrl, { signal } = {}) {
   if (cached) return cached
 
   try {
-    const response = await fetch(speciesUrl, { signal })
+    const response = await trackedFetch(speciesUrl, { signal })
     if (!response.ok) return null
     const data = await response.json()
     speciesCache.set(speciesUrl, data)
@@ -408,7 +412,7 @@ const abilityCache = new Map()
 
 function fetchAbilityInfo(slug, url) {
   if (!abilityCache.has(slug)) {
-    const promise = fetch(
+    const promise = trackedFetch(
       url || `${API_BASE}/ability/${encodeURIComponent(slug)}`,
     )
       .then((res) => {
@@ -442,7 +446,9 @@ const moveCache = new Map()
 
 export function fetchMoveDetail(slug, url) {
   if (!moveCache.has(slug)) {
-    const promise = fetch(url || `${API_BASE}/move/${encodeURIComponent(slug)}`)
+    const promise = trackedFetch(
+      url || `${API_BASE}/move/${encodeURIComponent(slug)}`,
+    )
       .then((res) => {
         if (!res.ok) throw new Error('Move ' + res.status)
         return res.json()
@@ -479,7 +485,9 @@ const typeCache = new Map()
 
 export function fetchTypeEffectiveness(typeSlug) {
   if (!typeCache.has(typeSlug)) {
-    const promise = fetch(`${API_BASE}/type/${encodeURIComponent(typeSlug)}`)
+    const promise = trackedFetch(
+      `${API_BASE}/type/${encodeURIComponent(typeSlug)}`,
+    )
       .then((res) => {
         if (!res.ok) throw new Error('Type ' + res.status)
         return res.json()
@@ -510,7 +518,9 @@ const itemCache = new Map()
 
 function fetchItemNames(slug, url) {
   if (!itemCache.has(slug)) {
-    const promise = fetch(url || `${API_BASE}/item/${encodeURIComponent(slug)}`)
+    const promise = trackedFetch(
+      url || `${API_BASE}/item/${encodeURIComponent(slug)}`,
+    )
       .then((res) => {
         if (!res.ok) throw new Error('Item ' + res.status)
         return res.json()
@@ -622,7 +632,7 @@ export function fetchEvolutionChain(url) {
   if (!url) return Promise.resolve(null)
 
   if (!evolutionChainCache.has(url)) {
-    const promise = fetch(url)
+    const promise = trackedFetch(url)
       .then((res) => {
         if (!res.ok) throw new Error('Evolution chain ' + res.status)
         return res.json()

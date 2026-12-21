@@ -78,117 +78,6 @@
   height: 18px;
 }
 
-.lensWrap {
-  position: relative;
-  width: 50px;
-  height: 50px;
-  flex-shrink: 0;
-  border-radius: 50%;
-}
-
-.lensSvg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
-}
-
-.lensLoading {
-  animation: lensPulse 1.1s ease-in-out infinite;
-}
-
-@keyframes lensPulse {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
-    transform: scale(1);
-  }
-  50% {
-    filter: drop-shadow(0 0 14px rgba(125, 211, 252, 0.95));
-    transform: scale(1.04);
-  }
-}
-
-.leds {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding-top: 0.2rem;
-}
-
-.led {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(0, 0, 0, 0.55);
-  box-shadow: inset 2px 2px 3px rgba(255, 255, 255, 0.55);
-}
-
-.ledRed {
-  background: #ef4444;
-}
-
-.ledYellow {
-  background: #facc15;
-}
-
-.ledGreen {
-  background: #22c55e;
-}
-
-/* Integrated EN / DE / JA hardware toggle */
-.langGroup {
-  display: inline-flex;
-  align-items: stretch;
-  box-sizing: border-box;
-  height: 36px;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgba(24, 6, 6, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  gap: 2px;
-}
-
-.langBtn {
-  border: 0;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  line-height: 1;
-  padding: 0 0.62rem;
-  border-radius: 999px;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .langBtn:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.12);
-  }
-}
-
-.langBtnActive {
-  background: #f8fafc;
-  color: #7f1d1d;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .langBtnActive:hover {
-    background: #ffffff;
-    color: #7f1d1d;
-  }
-}
-
 /* Title & search section (always visible when closed) */
 .body {
   position: relative;
@@ -394,11 +283,6 @@
     padding-top: 0.85rem;
   }
 
-  .lensWrap {
-    width: 38px;
-    height: 38px;
-  }
-
   /* Keep lens, LEDs, dice, mute and EN/DE/JA on one line down to 360px */
   .topBar,
   .hardwareCluster {
@@ -407,15 +291,6 @@
 
   .controlsCluster {
     gap: 0.3rem;
-  }
-
-  .leds {
-    gap: 0.25rem;
-  }
-
-  .led {
-    width: 9px;
-    height: 9px;
   }
 }
 
@@ -445,20 +320,6 @@
   .bayOpen .flap {
     padding-top: 0.75rem;
   }
-
-  .lensWrap {
-    width: 32px;
-    height: 32px;
-  }
-
-  .led {
-    width: 7px;
-    height: 7px;
-  }
-
-  .leds {
-    gap: 0.2rem;
-  }
 }
 
 /* Desktop to ultrawide: grow with the viewport, capped so it never gets huge */
@@ -469,13 +330,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lensLoading {
-    animation: none;
-  }
-
   .bay,
   .flap,
-  .langBtn,
   .muteBtn,
   .closeBtn {
     transition: none;
@@ -527,11 +383,6 @@
     min-height: 40px;
   }
 
-  .langGroup {
-    height: 46px;
-  }
-
-  .langBtn,
   .closeBtn {
     min-height: 40px;
     min-width: 40px;

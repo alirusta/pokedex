@@ -10,6 +10,8 @@ import { TeamSlot } from './TeamSlot'
 import { TeamTypeMatrix } from './TeamTypeMatrix'
 import { TrainingPlanDialog } from './TrainingPlanDialog'
 import styles from './TeamLab.module.css'
+import hw from './RotomHardware.module.css'
+import { RotomChassisTop } from './RotomHardware'
 
 /**
  * Team Lab workspace: multi-team bar + 3×2 editable 6-slot grid +
@@ -159,231 +161,239 @@ export function TeamLab({ t, lang, store, notice, onDismissNotice }) {
     trainingMember?.slug
 
   return (
-    <main className={styles.lab} aria-label={t.lab.teamLab}>
-      {notice ? (
-        <div
-          className={
-            notice.kind === 'error'
-              ? styles.noticeBar + ' ' + styles.noticeError
-              : styles.noticeBar
-          }
-          role="status"
-        >
-          <span>
-            {notice.kind === 'error'
-              ? t.lab.sharedTeamInvalid
-              : t.lab.sharedTeamImported}
-          </span>
-          <button
-            type="button"
-            className={styles.noticeClose}
-            onClick={onDismissNotice}
-            aria-label={t.lab.close}
+    <main
+      className={`${hw.chassis} ${styles.chassis}`}
+      aria-label={t.lab.teamLab}
+    >
+      <RotomChassisTop title={t.lab.teamLab} />
+      <div className={`${hw.lcd} ${styles.lab}`}>
+        {notice ? (
+          <div
+            className={
+              notice.kind === 'error'
+                ? styles.noticeBar + ' ' + styles.noticeError
+                : styles.noticeBar
+            }
+            role="status"
           >
-            ×
-          </button>
-        </div>
-      ) : null}
-
-      <div className={styles.teamBar}>
-        <label className={styles.teamSelect}>
-          <span className={styles.label}>{t.lab.activeTeam}</span>
-          <select
-            value={activeTeam.id}
-            onChange={(e) => {
-              clearInlineState()
-              store.setActiveId(e.target.value)
-            }}
-          >
-            {teams.map((team) => (
-              <option key={team.id} value={team.id}>
-                {team.name} ({team.members.length}/{TEAM_SIZE})
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {renaming ? (
-          <form className={styles.inlineForm} onSubmit={submitRename}>
-            <input
-              type="text"
-              className={styles.renameInput}
-              aria-label={t.lab.renamePrompt}
-              value={draftName}
-              maxLength={40}
-              autoFocus
-              onChange={(e) => setDraftName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setRenaming(false)
-              }}
-            />
-            <button type="submit" disabled={!draftName.trim()}>
-              {t.lab.save}
-            </button>
-            <button type="button" onClick={() => setRenaming(false)}>
-              {t.lab.cancel}
-            </button>
-          </form>
-        ) : confirmDelete ? (
-          <div className={styles.inlineConfirm} role="group">
-            <span className={styles.confirmText}>{t.lab.deleteConfirm}</span>
+            <span>
+              {notice.kind === 'error'
+                ? t.lab.sharedTeamInvalid
+                : t.lab.sharedTeamImported}
+            </span>
             <button
               type="button"
-              className={styles.dangerBtn}
-              onClick={handleConfirmDelete}
+              className={styles.noticeClose}
+              onClick={onDismissNotice}
+              aria-label={t.lab.close}
             >
-              {t.lab.delete}
-            </button>
-            <button type="button" onClick={() => setConfirmDelete(false)}>
-              {t.lab.cancel}
+              ×
             </button>
           </div>
-        ) : (
-          <div className={styles.teamActions}>
-            <button
-              type="button"
-              onClick={() => {
+        ) : null}
+
+        <div className={styles.teamBar}>
+          <label className={styles.teamSelect}>
+            <span className={styles.label}>{t.lab.activeTeam}</span>
+            <select
+              value={activeTeam.id}
+              onChange={(e) => {
                 clearInlineState()
-                store.addTeam(t.lab.defaultTeamName)
+                store.setActiveId(e.target.value)
               }}
             >
-              {t.lab.newTeam}
-            </button>
-            <button type="button" onClick={startRename}>
-              {t.lab.rename}
-            </button>
-            <button type="button" onClick={handleDuplicate}>
-              {t.lab.duplicate}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                clearInlineState()
-                setShareOpen(true)
-              }}
-            >
-              {t.lab.exportImport}
-            </button>
-            <button
-              type="button"
-              onClick={handleShareLink}
-              disabled={!activeTeam.members.length}
-            >
-              {shareFeedback === 'copied'
-                ? t.lab.linkCopied
-                : shareFeedback === 'failed'
-                  ? t.lab.copyFailed
-                  : t.lab.shareLink}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRenaming(false)
-                setConfirmDelete(true)
-              }}
-            >
-              {t.lab.delete}
-            </button>
-          </div>
-        )}
-      </div>
+              {teams.map((team) => (
+                <option key={team.id} value={team.id}>
+                  {team.name} ({team.members.length}/{TEAM_SIZE})
+                </option>
+              ))}
+            </select>
+          </label>
 
-      <ol className={styles.slots}>
-        {slots.map((member, i) => {
-          if (!member) {
-            return (
-              <li key={'empty-' + i} className={styles.emptySlotItem}>
-                <button
-                  type="button"
-                  className={styles.emptySlotBtn}
-                  onClick={() => setPickerMode({ type: 'add' })}
-                >
-                  <span className={styles.slotNumber}>#{i + 1}</span>
-                  <span className={styles.emptyPlus} aria-hidden="true">
-                    +
-                  </span>
-                  <span>{t.lab.addPokemon}</span>
-                  <span className={styles.hint}>{t.lab.emptySlotHint}</span>
-                </button>
-              </li>
-            )
-          }
-          const slug = member.formSlug || member.slug
-          return (
-            <TeamSlot
-              key={member.uid}
-              member={member}
-              index={i}
-              totalMembers={activeTeam.members.length}
-              info={bySlug[slug]}
-              lang={lang}
-              t={t}
-              onRetry={retry}
-              onUpdate={store.updateMember}
-              onMove={store.moveMember}
-              onSwap={(uid) => setPickerMode({ type: 'swap', uid })}
-              onRemove={store.removeMember}
-              onOpenMovePicker={handleOpenMovePicker}
-              onOpenTraining={setTrainingUid}
-            />
-          )
-        })}
-      </ol>
-
-      <TeamTypeMatrix
-        members={activeTeam.members}
-        bySlug={bySlug}
-        moveDetails={allMoveDetails}
-        t={t}
-      />
-
-      {pickerMode ? (
-        <PokemonPickerDialog
-          title={
-            pickerMode.type === 'swap' ? t.lab.changePokemon : t.lab.pickPokemon
-          }
-          lang={lang}
-          t={t}
-          onSelect={handlePickPokemon}
-          onClose={() => setPickerMode(null)}
-        />
-      ) : null}
-
-      {movePicker && movePickerMember ? (
-        <MovePickerDialog
-          pokemonName={movePicker.pokemonName}
-          learnset={movePickerLearnset}
-          equippedMoves={movePickerMember.moves}
-          currentMove={movePickerMember.moves[movePicker.moveIdx] ?? null}
-          lang={lang}
-          t={t}
-          onSelect={handlePickMove}
-          onClose={() => setMovePicker(null)}
-        />
-      ) : null}
-
-      {trainingMember ? (
-        <TrainingPlanDialog
-          member={trainingMember}
-          name={trainingName}
-          spriteSrc={spriteUrl(
-            trainingMember.spriteId ?? trainingMember.speciesId,
+          {renaming ? (
+            <form className={styles.inlineForm} onSubmit={submitRename}>
+              <input
+                type="text"
+                className={styles.renameInput}
+                aria-label={t.lab.renamePrompt}
+                value={draftName}
+                maxLength={40}
+                autoFocus
+                onChange={(e) => setDraftName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setRenaming(false)
+                }}
+              />
+              <button type="submit" disabled={!draftName.trim()}>
+                {t.lab.save}
+              </button>
+              <button type="button" onClick={() => setRenaming(false)}>
+                {t.lab.cancel}
+              </button>
+            </form>
+          ) : confirmDelete ? (
+            <div className={styles.inlineConfirm} role="group">
+              <span className={styles.confirmText}>{t.lab.deleteConfirm}</span>
+              <button
+                type="button"
+                className={styles.dangerBtn}
+                onClick={handleConfirmDelete}
+              >
+                {t.lab.delete}
+              </button>
+              <button type="button" onClick={() => setConfirmDelete(false)}>
+                {t.lab.cancel}
+              </button>
+            </div>
+          ) : (
+            <div className={styles.teamActions}>
+              <button
+                type="button"
+                onClick={() => {
+                  clearInlineState()
+                  store.addTeam(t.lab.defaultTeamName)
+                }}
+              >
+                {t.lab.newTeam}
+              </button>
+              <button type="button" onClick={startRename}>
+                {t.lab.rename}
+              </button>
+              <button type="button" onClick={handleDuplicate}>
+                {t.lab.duplicate}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearInlineState()
+                  setShareOpen(true)
+                }}
+              >
+                {t.lab.exportImport}
+              </button>
+              <button
+                type="button"
+                onClick={handleShareLink}
+                disabled={!activeTeam.members.length}
+              >
+                {shareFeedback === 'copied'
+                  ? t.lab.linkCopied
+                  : shareFeedback === 'failed'
+                    ? t.lab.copyFailed
+                    : t.lab.shareLink}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRenaming(false)
+                  setConfirmDelete(true)
+                }}
+              >
+                {t.lab.delete}
+              </button>
+            </div>
           )}
-          t={t}
-          onUpdate={store.updateMember}
-          onClose={() => setTrainingUid(null)}
-        />
-      ) : null}
+        </div>
 
-      {shareOpen ? (
-        <TeamShareDialog
-          team={activeTeam}
+        <ol className={styles.slots}>
+          {slots.map((member, i) => {
+            if (!member) {
+              return (
+                <li key={'empty-' + i} className={styles.emptySlotItem}>
+                  <button
+                    type="button"
+                    className={styles.emptySlotBtn}
+                    onClick={() => setPickerMode({ type: 'add' })}
+                  >
+                    <span className={styles.slotNumber}>#{i + 1}</span>
+                    <span className={styles.emptyPlus} aria-hidden="true">
+                      +
+                    </span>
+                    <span>{t.lab.addPokemon}</span>
+                    <span className={styles.hint}>{t.lab.emptySlotHint}</span>
+                  </button>
+                </li>
+              )
+            }
+            const slug = member.formSlug || member.slug
+            return (
+              <TeamSlot
+                key={member.uid}
+                member={member}
+                index={i}
+                totalMembers={activeTeam.members.length}
+                info={bySlug[slug]}
+                lang={lang}
+                t={t}
+                onRetry={retry}
+                onUpdate={store.updateMember}
+                onMove={store.moveMember}
+                onSwap={(uid) => setPickerMode({ type: 'swap', uid })}
+                onRemove={store.removeMember}
+                onOpenMovePicker={handleOpenMovePicker}
+                onOpenTraining={setTrainingUid}
+              />
+            )
+          })}
+        </ol>
+
+        <TeamTypeMatrix
+          members={activeTeam.members}
+          bySlug={bySlug}
+          moveDetails={allMoveDetails}
           t={t}
-          onImportNew={(name, members) => store.addTeam(name, members)}
-          onReplaceCurrent={(members) => store.replaceActiveMembers(members)}
-          onClose={() => setShareOpen(false)}
         />
-      ) : null}
+
+        {pickerMode ? (
+          <PokemonPickerDialog
+            title={
+              pickerMode.type === 'swap'
+                ? t.lab.changePokemon
+                : t.lab.pickPokemon
+            }
+            lang={lang}
+            t={t}
+            onSelect={handlePickPokemon}
+            onClose={() => setPickerMode(null)}
+          />
+        ) : null}
+
+        {movePicker && movePickerMember ? (
+          <MovePickerDialog
+            pokemonName={movePicker.pokemonName}
+            learnset={movePickerLearnset}
+            equippedMoves={movePickerMember.moves}
+            currentMove={movePickerMember.moves[movePicker.moveIdx] ?? null}
+            lang={lang}
+            t={t}
+            onSelect={handlePickMove}
+            onClose={() => setMovePicker(null)}
+          />
+        ) : null}
+
+        {trainingMember ? (
+          <TrainingPlanDialog
+            member={trainingMember}
+            name={trainingName}
+            spriteSrc={spriteUrl(
+              trainingMember.spriteId ?? trainingMember.speciesId,
+            )}
+            t={t}
+            onUpdate={store.updateMember}
+            onClose={() => setTrainingUid(null)}
+          />
+        ) : null}
+
+        {shareOpen ? (
+          <TeamShareDialog
+            team={activeTeam}
+            t={t}
+            onImportNew={(name, members) => store.addTeam(name, members)}
+            onReplaceCurrent={(members) => store.replaceActiveMembers(members)}
+            onClose={() => setShareOpen(false)}
+          />
+        ) : null}
+      </div>
     </main>
   )
 }
