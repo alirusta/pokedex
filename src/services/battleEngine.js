@@ -129,6 +129,7 @@ function makeMonState(dex, member, set) {
   return {
     uid: member.uid || `${dexNum}-${Math.random().toString(36).slice(2, 6)}`,
     speciesName: sp.name,
+    baseSpecies: (sp.baseSpecies || sp.name).toLowerCase(),
     dexNum,
     spriteId,
     slug: entry?.slug || member.slug || sp.id,
@@ -187,6 +188,7 @@ export class BattleSession {
     this.destroyed = false
     this.logCounter = 0
     this.hitCounter = 0
+    this.requestCounter = 0
     this.p1Memory = {}
     this.p2Memory = {}
     this.latestP1Request = null
@@ -220,6 +222,7 @@ export class BattleSession {
         },
       },
       request: null,
+      requestId: 0,
       waitingForPlayer: false,
       lastHit: null,
       log: [],
@@ -289,24 +292,55 @@ export class BattleSession {
   _syncSideFromRequest(sideId, reqSide) {
     const side = this.state.sides[sideId]
     if (!side || !reqSide?.pokemon) return
-    reqSide.pokemon.forEach((p, idx) => {
-      const target = side.pokemon[idx]
-      if (!target) return
-      const parsed = parseHpString(p.condition)
-      target.hp = parsed.hp
-      target.maxHp = parsed.maxHp
-      target.hpPct = parsed.hpPct
-      target.status = parsed.status
-      target.fainted = parsed.fainted
-      target.active = Boolean(p.active)
-      if (p.active) side.activeIndex = idx
-      const spName = p.details.split(',')[0].trim()
-      const sp = this.dex.species.get(spName)
-      if (sp?.exists) {
-        target.speciesName = sp.name
-        target.types = (sp.types ?? ['Normal']).map((t) => t.toLowerCase())
-      }
-    })
+    // Showdown reorders reqSide.pokemon so the active mon is always index 0.
+    // Match each entry back to its real mon object (preserving dexNum/spriteId)
+    // and adopt Showdown's slot order so "switch N" always targets the right mon.
+    const pool = [...side.pokemon]
+    const used = new Set()
+    const reordered = reqSide.pokemon
+      .map((p) => {
+        const spName = p.details.split(',')[0].trim()
+        const sp = this.dex.species.get(spName)
+        const spLower = (sp?.exists ? sp.name : spName).toLowerCase()
+        const baseLower = (
+          sp?.exists ? sp.baseSpecies || sp.name : spName.split('-')[0]
+        ).toLowerCase()
+
+        let matchIdx = pool.findIndex(
+          (m, i) => !used.has(i) && m.speciesName.toLowerCase() === spLower,
+        )
+        if (matchIdx < 0) {
+          matchIdx = pool.findIndex(
+            (m, i) => !used.has(i) && m.baseSpecies === baseLower,
+          )
+        }
+        if (matchIdx < 0) {
+          matchIdx = pool.findIndex((_, i) => !used.has(i))
+        }
+        const target = matchIdx >= 0 ? pool[matchIdx] : null
+        if (matchIdx >= 0) used.add(matchIdx)
+        if (!target) return null
+
+        const parsed = parseHpString(p.condition)
+        target.hp = parsed.hp
+        target.maxHp = parsed.maxHp
+        target.hpPct = parsed.hpPct
+        target.status = parsed.status
+        target.fainted = parsed.fainted
+        target.active = Boolean(p.active)
+        if (sp?.exists) {
+          target.speciesName = sp.name
+          target.types = (sp.types ?? ['Normal']).map((t) => t.toLowerCase())
+        }
+        return target
+      })
+      .filter(Boolean)
+
+    if (reordered.length > 0) {
+      side.pokemon = reordered
+      const activeIdx = reordered.findIndex((m) => m.active)
+      if (activeIdx >= 0) side.activeIndex = activeIdx
+    }
   }
 
   _findMonIndex(sideId, speciesOrNick) {
@@ -361,7 +395,12 @@ export class BattleSession {
       const enriched = enrichRequest(this.dex, req)
       this.latestP1Request = enriched
       this.state.request = enriched
-      this.state.waitingForPlayer = !req.wait && this.state.status === 'running'
+      const waiting = !req.wait && this.state.status === 'running'
+      this.state.waitingForPlayer = waiting
+      if (waiting) {
+        this.requestCounter += 1
+        this.state.requestId = this.requestCounter
+      }
       return
     }
 
@@ -587,7 +626,15 @@ export class BattleSession {
     try {
       for await (const chunk of this.stream) {
         if (this.destroyed) break
-        for (const line of chunk.split('\n')) {
+        const lines = chunk.split('\n')
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i]
+          if (line.startsWith('|split|')) {
+            // Process exact-HP line and skip the duplicate public percentage line
+            if (i + 1 < lines.length) this._handleProtocolLine(lines[i + 1])
+            i += 2
+            continue
+          }
           this._handleProtocolLine(line)
         }
         this._emit()
