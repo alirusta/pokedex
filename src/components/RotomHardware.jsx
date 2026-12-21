@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { useRotomBusy } from '../services/rotomActivity'
+import { onRotomPulse, useRotomBusy } from '../services/rotomActivity'
 import styles from './RotomHardware.module.css'
 
 const INPUT_TARGETS = 'button, input, select, textarea, summary, [role="tab"]'
@@ -19,16 +19,72 @@ const LED_GLOW = [
   },
 ]
 
-// Blue sensor lens: scans while any PokéAPI request is in flight
+const LENS_MUTED = {
+  filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.45)) brightness(1)',
+  transform: 'scale(1)',
+}
+const LENS_BRIGHT = {
+  filter: 'drop-shadow(0 0 14px rgba(125,211,252,0.95)) brightness(1.25)',
+  transform: 'scale(1.05)',
+}
+// Fast bloom (~35% of 800ms), then a slow ease back to muted
+const LENS_PULSE = [
+  { ...LENS_MUTED, easing: 'ease-out' },
+  { ...LENS_BRIGHT, offset: 0.35, easing: 'ease-in-out' },
+  LENS_MUTED,
+]
+// Every wave starts and ends muted, so stopping at a wave end never snaps
+const LENS_BREATH = [
+  { ...LENS_MUTED, easing: 'ease-in-out' },
+  { ...LENS_BRIGHT, easing: 'ease-in-out' },
+  LENS_MUTED,
+]
+
+function lensCanAnimate(el) {
+  return (
+    el?.offsetParent &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+// Blue sensor lens: glows on every scan and breathes while PokéAPI is slow
 export function RotomLens({ isLoading = false }) {
   const busy = useRotomBusy() || isLoading
   const gradientId = useId()
+  const svgRef = useRef(null)
+
+  useEffect(
+    () =>
+      onRotomPulse(() => {
+        const el = svgRef.current
+        if (lensCanAnimate(el)) el.animate(LENS_PULSE, { duration: 800 })
+      }),
+    [],
+  )
+
+  useEffect(() => {
+    const el = svgRef.current
+    if (!busy || !lensCanAnimate(el)) return
+    const breath = el.animate(LENS_BREATH, {
+      duration: 1100,
+      iterations: Infinity,
+    })
+    return () => {
+      // Let the current wave fade out instead of cutting it off
+      const wave = breath.effect.getComputedTiming().currentIteration ?? 0
+      breath.effect.updateTiming({ iterations: wave + 1 })
+    }
+  }, [busy])
+
+  useEffect(
+    () => () =>
+      svgRef.current?.getAnimations().forEach((anim) => anim.cancel()),
+    [],
+  )
+
   return (
     <div className={styles.lensWrap} aria-hidden="true">
-      <svg
-        viewBox="0 0 64 64"
-        className={`${styles.lensSvg} ${busy ? styles.lensBusy : ''}`}
-      >
+      <svg viewBox="0 0 64 64" ref={svgRef} className={styles.lensSvg}>
         <defs>
           <radialGradient id={gradientId} cx="38%" cy="32%" r="65%">
             <stop offset="0%" stopColor="#bae6fd" />
