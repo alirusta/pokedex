@@ -141,7 +141,14 @@ export function App() {
       url.searchParams.delete('pokemon')
       window.history.pushState(null, '', url)
     }
-    document.getElementById('pokedex-search')?.focus()
+    requestAnimationFrame(() =>
+      document.getElementById('pokedex-search')?.focus(),
+    )
+  }
+
+  function handleResetToPokedex() {
+    setMode('pokedex')
+    handleClose()
   }
 
   return (
@@ -161,6 +168,7 @@ export function App() {
               onPlayCry={playCry}
               notice={teamNotice}
               onDismissNotice={() => setTeamNotice(null)}
+              onReset={handleResetToPokedex}
             />
           </div>
         )}
@@ -210,6 +218,7 @@ export function App() {
                   )}
                   onToggleFavorite={store.toggleFavorite}
                   onAddToTeam={store.addToTeam}
+                  onResetPokedex={handleResetToPokedex}
                 />
               ) : null
             }

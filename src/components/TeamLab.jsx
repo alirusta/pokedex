@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMoveDetails, useTeamPokemonData } from '../hooks/useTeamPokemonData'
 import {
   EDITIONS,
@@ -18,6 +18,7 @@ import { TeamTypeMatrix } from './TeamTypeMatrix'
 import { TrainingPlanDialog } from './TrainingPlanDialog'
 import styles from './TeamLab.module.css'
 import hw from './RotomHardware.module.css'
+import { useBezelLight } from '../hooks/useBezelLight'
 import { RotomChassisTop } from './RotomHardware'
 
 /**
@@ -32,7 +33,10 @@ export function TeamLab({
   onPlayCry,
   notice,
   onDismissNotice,
+  onReset,
 }) {
+  const chassisRef = useRef(null)
+  useBezelLight(chassisRef)
   const { teams, activeTeam } = store
   const activeEdition = getEdition(activeTeam.edition)
   const { bySlug, retry } = useTeamPokemonData(activeTeam.members)
@@ -211,10 +215,15 @@ export function TeamLab({
 
   return (
     <main
+      ref={chassisRef}
       className={`${hw.chassis} ${styles.chassis}`}
       aria-label={t.lab.teamLab}
     >
-      <RotomChassisTop title={t.lab.teamLab} />
+      <RotomChassisTop
+        title={t.lab.teamLab}
+        onReset={onReset}
+        resetLabel={t.lensResetAria}
+      />
       <div className={`${hw.lcd} ${styles.lab}`}>
         {notice ? (
           <div

@@ -20,17 +20,20 @@ const LED_GLOW = [
 ]
 
 const LENS_MUTED = {
-  filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.45)) brightness(1)',
+  boxShadow: '0 2px 4px rgba(0, 0, 0, 0.45)',
+  filter: 'brightness(1)',
   transform: 'scale(1)',
 }
 const LENS_BRIGHT = {
-  filter: 'drop-shadow(0 0 14px rgba(125,211,252,0.95)) brightness(1.25)',
-  transform: 'scale(1.05)',
+  boxShadow:
+    '0 0 18px 5px rgba(56, 189, 248, 0.92), 0 0 34px 10px rgba(14, 165, 233, 0.45)',
+  filter: 'brightness(1.3)',
+  transform: 'scale(1.06)',
 }
-// Fast bloom (~35% of 800ms), then a slow ease back to muted
+// Smooth cyan bloom (~260ms rise), then a gradual ease back down to muted (~590ms)
 const LENS_PULSE = [
   { ...LENS_MUTED, easing: 'ease-out' },
-  { ...LENS_BRIGHT, offset: 0.35, easing: 'ease-in-out' },
+  { ...LENS_BRIGHT, offset: 0.3, easing: 'ease-in-out' },
   LENS_MUTED,
 ]
 // Every wave starts and ends muted, so stopping at a wave end never snaps
@@ -42,28 +45,29 @@ const LENS_BREATH = [
 
 function lensCanAnimate(el) {
   return (
-    el?.offsetParent &&
+    Boolean(el?.offsetParent) &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   )
 }
 
-// Blue sensor lens: glows on every scan and breathes while PokéAPI is slow
-export function RotomLens({ isLoading = false }) {
+// Blue sensor lens: glows on every scan, breathes on slow fetches, and resets when wired
+export function RotomLens({ isLoading = false, onReset, resetLabel }) {
   const busy = useRotomBusy() || isLoading
   const gradientId = useId()
-  const svgRef = useRef(null)
+  // Ref sits on the HTML wrapper (SVGElement lacks .offsetParent in the DOM standard)
+  const wrapRef = useRef(null)
 
   useEffect(
     () =>
       onRotomPulse(() => {
-        const el = svgRef.current
-        if (lensCanAnimate(el)) el.animate(LENS_PULSE, { duration: 800 })
+        const el = wrapRef.current
+        if (lensCanAnimate(el)) el.animate(LENS_PULSE, { duration: 850 })
       }),
     [],
   )
 
   useEffect(() => {
-    const el = svgRef.current
+    const el = wrapRef.current
     if (!busy || !lensCanAnimate(el)) return
     const breath = el.animate(LENS_BREATH, {
       duration: 1100,
@@ -78,45 +82,64 @@ export function RotomLens({ isLoading = false }) {
 
   useEffect(
     () => () =>
-      svgRef.current?.getAnimations().forEach((anim) => anim.cancel()),
+      wrapRef.current?.getAnimations().forEach((anim) => anim.cancel()),
     [],
   )
 
+  const svg = (
+    <svg viewBox="0 0 64 64" className={styles.lensSvg} aria-hidden="true">
+      <defs>
+        <radialGradient id={gradientId} cx="38%" cy="32%" r="65%">
+          <stop offset="0%" stopColor="#bae6fd" />
+          <stop offset="45%" stopColor="#0ea5e9" />
+          <stop offset="100%" stopColor="#0369a1" />
+        </radialGradient>
+      </defs>
+      <circle
+        cx="32"
+        cy="32"
+        r="30"
+        fill="#f1f5f9"
+        stroke="#1e293b"
+        strokeWidth="3"
+      />
+      <circle
+        cx="32"
+        cy="32"
+        r="24"
+        fill={`url(#${gradientId})`}
+        stroke="#0c4a6e"
+        strokeWidth="2"
+      />
+      <ellipse
+        cx="24"
+        cy="22"
+        rx="7"
+        ry="4.5"
+        fill="rgba(255,255,255,0.72)"
+        transform="rotate(-24 24 22)"
+      />
+    </svg>
+  )
+
+  if (onReset) {
+    return (
+      <button
+        type="button"
+        ref={wrapRef}
+        className={`${styles.lensWrap} ${styles.lensBtn}`}
+        onClick={onReset}
+        aria-label={resetLabel}
+        title={resetLabel}
+      >
+        {svg}
+      </button>
+    )
+  }
+
   return (
-    <div className={styles.lensWrap} aria-hidden="true">
-      <svg viewBox="0 0 64 64" ref={svgRef} className={styles.lensSvg}>
-        <defs>
-          <radialGradient id={gradientId} cx="38%" cy="32%" r="65%">
-            <stop offset="0%" stopColor="#bae6fd" />
-            <stop offset="45%" stopColor="#0ea5e9" />
-            <stop offset="100%" stopColor="#0369a1" />
-          </radialGradient>
-        </defs>
-        <circle
-          cx="32"
-          cy="32"
-          r="30"
-          fill="#f1f5f9"
-          stroke="#1e293b"
-          strokeWidth="3"
-        />
-        <circle
-          cx="32"
-          cy="32"
-          r="24"
-          fill={`url(#${gradientId})`}
-          stroke="#0c4a6e"
-          strokeWidth="2"
-        />
-        <ellipse
-          cx="24"
-          cy="22"
-          rx="7"
-          ry="4.5"
-          fill="rgba(255,255,255,0.72)"
-          transform="rotate(-24 24 22)"
-        />
-      </svg>
+    <div ref={wrapRef} className={styles.lensWrap} aria-hidden="true">
+      {svg}
     </div>
   )
 }
@@ -162,11 +185,11 @@ export function RotomLeds() {
 }
 
 // Shared chassis header strip for wide views (Team Lab, fullscreen viewer)
-export function RotomChassisTop({ title, children }) {
+export function RotomChassisTop({ title, onReset, resetLabel, children }) {
   return (
     <div className={styles.chassisTop}>
       <div className={styles.cluster}>
-        <RotomLens />
+        <RotomLens onReset={onReset} resetLabel={resetLabel} />
         <RotomLeds />
       </div>
       {title ? <span className={styles.chassisTitle}>{title}</span> : null}

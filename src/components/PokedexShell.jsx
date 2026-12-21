@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { triggerRotomPulse } from '../services/rotomActivity'
+import { useBezelLight } from '../hooks/useBezelLight'
 import { RotomLeds, RotomLens } from './RotomHardware'
 import styles from './PokedexShell.module.css'
 
@@ -26,6 +28,7 @@ export function PokedexShell({
   // On open, center the expanded shell once the 420 ms unfold settles;
   // taller than the viewport, align its top instead so the top bar stays visible
   const shellRef = useRef(null)
+  useBezelLight(shellRef)
   useEffect(() => {
     if (!isOpen) return
     const timer = setTimeout(() => {
@@ -46,7 +49,11 @@ export function PokedexShell({
     <main ref={shellRef} className={styles.shell}>
       <div className={styles.topBar}>
         <div className={styles.hardwareCluster}>
-          <RotomLens isLoading={isLoading} />
+          <RotomLens
+            isLoading={isLoading}
+            onReset={isOpen ? onClose : triggerRotomPulse}
+            resetLabel={t.lensResetAria}
+          />
           <RotomLeds />
         </div>
 

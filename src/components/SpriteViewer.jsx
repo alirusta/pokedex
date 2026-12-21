@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { isSpriteLoaded, markSpriteLoaded } from '../services/spriteCache'
 import styles from './SpriteViewer.module.css'
 import hw from './RotomHardware.module.css'
+import { useBezelLight } from '../hooks/useBezelLight'
 import { RotomChassisTop } from './RotomHardware'
 
 const MIN_ZOOM = 1
@@ -352,6 +353,7 @@ export function SpriteViewer({
   onSpriteError,
   t,
   onClose,
+  onReset,
 }) {
   const [zoomDisplay, setZoomDisplay] = useState(MIN_ZOOM)
   const [backdrop, setBackdrop] = useState('light')
@@ -363,6 +365,7 @@ export function SpriteViewer({
   const canvasSizeRef = useRef({ width: 0, height: 0 })
   const rafIdRef = useRef(null)
   const dialogRef = useRef(null)
+  useBezelLight(dialogRef)
 
   const applyDomTransform = useCallback(() => {
     rafIdRef.current = null
@@ -689,7 +692,18 @@ export function SpriteViewer({
         onClose={() => setIsFullscreen(false)}
         onClick={handleDialogBackdropClick}
       >
-        <RotomChassisTop title={t.viewerFullscreenLabel} />
+        <RotomChassisTop
+          title={t.viewerFullscreenLabel}
+          onReset={
+            onReset
+              ? () => {
+                  dialogRef.current?.close()
+                  onReset()
+                }
+              : undefined
+          }
+          resetLabel={t.lensResetAria}
+        />
         <div className={`${hw.lcd} ${styles.dialogLcd}`}>
           {isFullscreen && renderViewerBody(true)}
         </div>
