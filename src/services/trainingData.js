@@ -1,5 +1,5 @@
 import { formatSlug } from './pokeapi'
-import { DEFAULT_EDITION, getEditionName } from './editions'
+import { DEFAULT_EDITION, getEditionName, normalizeEdition } from './editions'
 
 // Chronological PokéAPI version_group order so "National Dex" picks the Pokémon's latest learnset
 const VERSION_GROUP_ORDER = [
@@ -40,8 +40,9 @@ function rankVersionGroup(vg) {
 
 export function formatVersionGroupLabel(vg, lang = 'en') {
   if (!vg) return ''
-  const known = getEditionName(vg, lang)
-  if (known && known !== DEFAULT_EDITION) return known
+  if (normalizeEdition(vg) !== DEFAULT_EDITION) {
+    return getEditionName(vg, lang)
+  }
   return formatSlug(vg)
 }
 

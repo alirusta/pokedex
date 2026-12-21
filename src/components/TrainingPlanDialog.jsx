@@ -514,6 +514,9 @@ export function TrainingPlanDialog({
                   onFocus={() => {
                     if (isGuided) setDropdownOpen(true)
                   }}
+                  onClick={() => {
+                    if (isGuided) setDropdownOpen(true)
+                  }}
                   onBlur={() => {
                     // Brief delay so clicking a dropdown option registers before closing
                     setTimeout(() => setDropdownOpen(false), 120)
@@ -610,7 +613,10 @@ export function TrainingPlanDialog({
                 <input
                   type="checkbox"
                   checked={includeEvolved}
-                  onChange={(e) => setIncludeEvolved(e.target.checked)}
+                  onChange={(e) => {
+                    setIncludeEvolved(e.target.checked)
+                    setActiveIndex(0)
+                  }}
                 />
                 <span>{tp.includeEvolvedMoves}</span>
               </label>
