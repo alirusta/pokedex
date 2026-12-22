@@ -10,6 +10,30 @@ export function loadSim() {
   return simPromise
 }
 
+// Base playback durations (ms) at 1x speed; 2x scales by 0.48, instant flushes at 0ms
+const BEAT_MS = {
+  turn: 260,
+  recall: 460,
+  switch: 560,
+  move: 540,
+  damage: 520,
+  callout: 320,
+  heal: 340,
+  status: 360,
+  transform: 520,
+  faint: 540,
+}
+
+const SPEED_SCALE = { '1x': 1, '2x': 0.48, instant: 0 }
+
+const SELF_MOVE_TARGETS = new Set([
+  'self',
+  'allySide',
+  'allyTeam',
+  'adjacentAllyOrSelf',
+  'allies',
+])
+
 // Sensible STAB fallback moves when a Team Lab member has 0 moves equipped
 const FALLBACK_STAB_MOVES = {
   normal: ['Body Slam', 'Quick Attack'],
@@ -123,9 +147,9 @@ function parseHpString(hpStr) {
 
 function makeMonState(dex, member, set) {
   const sp = dex.species.get(set.species)
-  const entry = getEntryBySlug(member.formSlug || member.slug)
   const dexNum = member.speciesId || sp.num || 25
-  const spriteId = member.spriteId || dexNum
+  const entry = getEntryBySlug(member.formSlug || member.slug)
+  const spriteId = member.spriteId || entry?.id || dexNum
   return {
     uid: member.uid || `${dexNum}-${Math.random().toString(36).slice(2, 6)}`,
     speciesName: sp.name,
@@ -156,6 +180,9 @@ function enrichRequest(dex, req) {
       category: data?.category || 'Physical',
       basePower: data?.basePower || 0,
       accuracy: data?.accuracy ?? 100,
+      priority: data?.priority ?? 0,
+      shortDesc: data?.shortDesc || data?.desc || '',
+      target: data?.target || 'normal',
     }
   })
   return {
@@ -176,26 +203,63 @@ function parseIdent(ident) {
   return { side, name }
 }
 
+function pickMembersForFormat(members, format, fighterIndex) {
+  if (format !== '1v1') return members.slice(0, 6)
+  if (!members.length) return []
+  const safeIdx = Math.max(
+    0,
+    Math.min(members.length - 1, Number(fighterIndex) || 0),
+  )
+  return [members[safeIdx]]
+}
+
 /**
- * Interactive @pkmn/sim battle session. Emits immutable snapshots via onStateChange
- * whenever protocol lines or p1 requests arrive.
+ * Interactive @pkmn/sim battle session with a sequential turn playback queue.
+ * Emits immutable snapshots beat-by-beat via onStateChange scaled by speed.
  */
 export class BattleSession {
-  constructor({ sim, p1Team, p2Team, format = '6v6', onStateChange }) {
+  constructor({
+    sim,
+    p1Team,
+    p2Team,
+    format = '6v6',
+    p1FighterIndex = 0,
+    p2FighterIndex = 0,
+    speed = '1x',
+    onStateChange,
+  }) {
     this.sim = sim
     this.dex = sim.Dex
     this.onStateChange = onStateChange
+    this.speed = speed in SPEED_SCALE ? speed : '1x'
     this.destroyed = false
     this.logCounter = 0
     this.hitCounter = 0
+    this.beatCounter = 0
     this.requestCounter = 0
     this.p1Memory = {}
     this.p2Memory = {}
     this.latestP1Request = null
+    this.hasSentOut = { p1: false, p2: false }
+    this.pendingCallouts = []
+    this.lastMoveTargetSide = 'p2'
 
-    const limit = format === '1v1' ? 1 : 6
-    const p1Members = p1Team.members.slice(0, limit)
-    const p2Members = p2Team.members.slice(0, limit)
+    // Sequential playback queue state
+    this.beatQueue = []
+    this.draining = false
+    this.activeTimer = null
+    this.wakeDrain = null
+
+    const p1Members = pickMembersForFormat(
+      p1Team.members,
+      format,
+      p1FighterIndex,
+    )
+    const p2Members = pickMembersForFormat(
+      p2Team.members,
+      format,
+      p2FighterIndex,
+    )
 
     const p1Sets = p1Members.map((m) => memberToPokemonSet(this.dex, m))
     const p2Sets = p2Members.map((m) => memberToPokemonSet(this.dex, m))
@@ -225,6 +289,7 @@ export class BattleSession {
       requestId: 0,
       waitingForPlayer: false,
       lastHit: null,
+      activeBeat: null,
       log: [],
     }
 
@@ -245,8 +310,33 @@ export class BattleSession {
     )
   }
 
+  setSpeed(newSpeed) {
+    if (!(newSpeed in SPEED_SCALE)) return
+    this.speed = newSpeed
+    // If the user switches to Instant mid-turn, cancel the current sleep to flush immediately
+    if (newSpeed === 'instant' && this.wakeDrain) {
+      if (this.activeTimer) {
+        clearTimeout(this.activeTimer)
+        this.activeTimer = null
+      }
+      const wake = this.wakeDrain
+      this.wakeDrain = null
+      wake()
+    }
+  }
+
   destroy() {
     this.destroyed = true
+    this.beatQueue.length = 0
+    if (this.activeTimer) {
+      clearTimeout(this.activeTimer)
+      this.activeTimer = null
+    }
+    if (this.wakeDrain) {
+      const wake = this.wakeDrain
+      this.wakeDrain = null
+      wake()
+    }
     try {
       this.stream.destroy()
     } catch {
@@ -257,7 +347,9 @@ export class BattleSession {
   chooseP1(choice) {
     if (this.destroyed || this.state.status !== 'running' || !choice) return
     this.state.waitingForPlayer = false
-    this._emit()
+    this._emitSnapshot(
+      this._cloneState({ waitingForPlayer: false, activeBeat: null }),
+    )
     this.stream.write(`>p1 ${choice}\n`)
   }
 
@@ -287,6 +379,97 @@ export class BattleSession {
       ...this.state.log.slice(-119),
       { id: this.logCounter, ...entry },
     ]
+  }
+
+  _cloneState(overrides = {}) {
+    return {
+      ...this.state,
+      ...overrides,
+      sides: {
+        p1: {
+          ...this.state.sides.p1,
+          pokemon: this.state.sides.p1.pokemon.map((m) => ({ ...m })),
+        },
+        p2: {
+          ...this.state.sides.p2,
+          pokemon: this.state.sides.p2.pokemon.map((m) => ({ ...m })),
+        },
+      },
+    }
+  }
+
+  _emitSnapshot(snapshot) {
+    if (this.destroyed || !this.onStateChange) return
+    this.onStateChange(snapshot)
+  }
+
+  _enqueueBeat(activeBeat, baseMs, waitingForPlayer = false) {
+    if (this.destroyed) return
+    const snapshot = this._cloneState({
+      waitingForPlayer,
+      activeBeat,
+    })
+    this.beatQueue.push({ snapshot, baseMs })
+    if (!this.draining) {
+      this._drainQueue()
+    }
+  }
+
+  _sleep(ms) {
+    return new Promise((resolve) => {
+      if (this.destroyed || ms <= 0) {
+        resolve()
+        return
+      }
+      this.wakeDrain = resolve
+      this.activeTimer = setTimeout(() => {
+        this.activeTimer = null
+        this.wakeDrain = null
+        resolve()
+      }, ms)
+    })
+  }
+
+  async _drainQueue() {
+    this.draining = true
+    try {
+      while (this.beatQueue.length > 0 && !this.destroyed) {
+        if (this.speed === 'instant') {
+          const last = this.beatQueue[this.beatQueue.length - 1]
+          this.beatQueue.length = 0
+          this._emitSnapshot({ ...last.snapshot, activeBeat: null })
+          continue
+        }
+        const item = this.beatQueue.shift()
+        this._emitSnapshot(item.snapshot)
+        const scale = SPEED_SCALE[this.speed] ?? 1
+        const delay = Math.round(item.baseMs * scale)
+        if (delay > 0 && !this.destroyed) {
+          await this._sleep(delay)
+        }
+      }
+    } finally {
+      this.draining = false
+    }
+  }
+
+  _flushPendingCallouts(side) {
+    if (this.pendingCallouts.length === 0) return
+    const callouts = this.pendingCallouts
+    this.pendingCallouts = []
+    for (const kind of callouts) {
+      this._pushLog({ kind })
+    }
+    this.beatCounter += 1
+    this._enqueueBeat(
+      {
+        type: 'callout',
+        side: side || this.lastMoveTargetSide,
+        callouts,
+        nonce: this.beatCounter,
+      },
+      BEAT_MS.callout,
+    )
   }
 
   _syncSideFromRequest(sideId, reqSide) {
@@ -370,6 +553,7 @@ export class BattleSession {
       const sideId = req.side?.id
       if (!sideId) return
 
+      this._flushPendingCallouts()
       this._syncSideFromRequest(sideId, req.side)
 
       if (req.teamPreview) {
@@ -400,22 +584,48 @@ export class BattleSession {
       if (waiting) {
         this.requestCounter += 1
         this.state.requestId = this.requestCounter
+        this._enqueueBeat(null, 0, true)
       }
       return
     }
 
     if (cmd === 'turn') {
+      this._flushPendingCallouts()
       this.state.turn = Number(parts[2]) || this.state.turn + 1
       this._pushLog({ kind: 'turn', turn: this.state.turn })
+      this.beatCounter += 1
+      this._enqueueBeat(
+        { type: 'turn', turn: this.state.turn, nonce: this.beatCounter },
+        BEAT_MS.turn,
+      )
       return
     }
 
     if (cmd === 'switch' || cmd === 'drag') {
+      this._flushPendingCallouts()
       const { side, name } = parseIdent(parts[2])
       const details = parts[3] || name
       const speciesName = details.split(',')[0].trim()
       const idx = this._findMonIndex(side, speciesName)
       const sideObj = this.state.sides[side]
+      const prevMon = sideObj.pokemon[sideObj.activeIndex]
+      const nextMon = sideObj.pokemon[idx]
+
+      // Voluntary switch-out plays a recall beam before sending out the replacement
+      if (
+        cmd === 'switch' &&
+        this.hasSentOut[side] &&
+        prevMon &&
+        !prevMon.fainted &&
+        prevMon !== nextMon
+      ) {
+        this.beatCounter += 1
+        this._enqueueBeat(
+          { type: 'recall', side, nonce: this.beatCounter },
+          BEAT_MS.recall,
+        )
+      }
+
       sideObj.pokemon.forEach((m, i) => {
         m.active = i === idx
       })
@@ -436,17 +646,42 @@ export class BattleSession {
         mon.status = parsed.status
         mon.fainted = parsed.fainted
       }
+      this.hasSentOut[side] = true
       this._pushLog({
         kind: 'switch',
         side,
         dexNum: mon?.dexNum,
         species: speciesName,
       })
+      this.beatCounter += 1
+      this._enqueueBeat(
+        { type: 'switch', side, nonce: this.beatCounter },
+        BEAT_MS.switch,
+      )
       return
     }
 
     if (cmd === 'move') {
+      this._flushPendingCallouts()
       const { side, name } = parseIdent(parts[2])
+      const moveName = parts[3] || ''
+      const targetIdent = parts[4] || ''
+      const moveData = this.dex.moves.get(moveName)
+      const moveType = (moveData?.type || 'Normal').toLowerCase()
+      const category = moveData?.category || 'Physical'
+      const targetSide = targetIdent
+        ? parseIdent(targetIdent).side
+        : side === 'p1'
+          ? 'p2'
+          : 'p1'
+      const isSelfTarget =
+        SELF_MOVE_TARGETS.has(moveData?.target) || targetSide === side
+      this.lastMoveTargetSide = isSelfTarget
+        ? side
+        : side === 'p1'
+          ? 'p2'
+          : 'p1'
+
       const mon =
         this.state.sides[side]?.pokemon[this.state.sides[side].activeIndex]
       this._pushLog({
@@ -454,8 +689,27 @@ export class BattleSession {
         side,
         dexNum: mon?.dexNum,
         species: mon?.speciesName || name,
-        move: parts[3] || '',
+        move: moveName,
       })
+      this.beatCounter += 1
+      this._enqueueBeat(
+        {
+          type: 'move',
+          side,
+          targetSide: this.lastMoveTargetSide,
+          moveName,
+          moveType,
+          category,
+          isSelfTarget,
+          nonce: this.beatCounter,
+        },
+        BEAT_MS.move,
+      )
+      return
+    }
+
+    if (cmd === '-supereffective' || cmd === '-resisted' || cmd === '-crit') {
+      this.pendingCallouts.push(cmd.slice(1))
       return
     }
 
@@ -464,6 +718,7 @@ export class BattleSession {
       const sideObj = this.state.sides[side]
       const mon = sideObj?.pokemon[sideObj.activeIndex]
       const parsed = parseHpString(parts[3])
+      let tookDamage = false
       if (mon) {
         const prevPct = mon.hpPct
         mon.hpPct = parsed.hpPct
@@ -476,48 +731,70 @@ export class BattleSession {
         mon.status = parsed.status
         mon.fainted = parsed.fainted
         if (cmd === '-damage' && parsed.hpPct < prevPct) {
+          tookDamage = true
           this.hitCounter += 1
           this.state.lastHit = { side, nonce: this.hitCounter }
         }
       }
-      if (cmd === '-heal') {
-        this._pushLog({
-          kind: 'heal',
-          side,
-          dexNum: mon?.dexNum,
-          species: mon?.speciesName || name,
-          hpPct: parsed.hpPct,
-        })
+
+      if (cmd === '-damage') {
+        const callouts = this.pendingCallouts
+        this.pendingCallouts = []
+        for (const kind of callouts) {
+          this._pushLog({ kind })
+        }
+        this.beatCounter += 1
+        this._enqueueBeat(
+          {
+            type: 'damage',
+            side,
+            tookDamage,
+            callouts,
+            nonce: this.beatCounter,
+          },
+          BEAT_MS.damage,
+        )
+        return
       }
+
+      // -heal
+      this._flushPendingCallouts(side)
+      this._pushLog({
+        kind: 'heal',
+        side,
+        dexNum: mon?.dexNum,
+        species: mon?.speciesName || name,
+        hpPct: parsed.hpPct,
+      })
+      this.beatCounter += 1
+      this._enqueueBeat(
+        { type: 'heal', side, nonce: this.beatCounter },
+        BEAT_MS.heal,
+      )
       return
     }
 
-    if (cmd === '-supereffective') {
-      this._pushLog({ kind: 'supereffective' })
-      return
-    }
-    if (cmd === '-resisted') {
-      this._pushLog({ kind: 'resisted' })
-      return
-    }
-    if (cmd === '-immune') {
-      this._pushLog({ kind: 'immune' })
-      return
-    }
-    if (cmd === '-crit') {
-      this._pushLog({ kind: 'crit' })
-      return
-    }
-    if (cmd === '-miss') {
-      this._pushLog({ kind: 'miss' })
-      return
-    }
-    if (cmd === '-fail') {
-      this._pushLog({ kind: 'fail' })
+    if (cmd === '-immune' || cmd === '-miss' || cmd === '-fail') {
+      const kind = cmd.slice(1)
+      const targetSide = parts[2]
+        ? parseIdent(parts[2]).side
+        : this.lastMoveTargetSide
+      this._pushLog({ kind })
+      this.beatCounter += 1
+      this._enqueueBeat(
+        {
+          type: 'callout',
+          side: targetSide,
+          callouts: [kind],
+          nonce: this.beatCounter,
+        },
+        BEAT_MS.callout,
+      )
       return
     }
 
     if (cmd === '-status') {
+      this._flushPendingCallouts()
       const { side, name } = parseIdent(parts[2])
       const mon =
         this.state.sides[side]?.pokemon[this.state.sides[side].activeIndex]
@@ -529,6 +806,16 @@ export class BattleSession {
         species: mon?.speciesName || name,
         status: parts[3] || '',
       })
+      this.beatCounter += 1
+      this._enqueueBeat(
+        {
+          type: 'status',
+          side,
+          status: parts[3] || '',
+          nonce: this.beatCounter,
+        },
+        BEAT_MS.status,
+      )
       return
     }
 
@@ -541,6 +828,7 @@ export class BattleSession {
     }
 
     if (cmd === '-mega' || cmd === '-primal' || cmd === '-burst') {
+      this._flushPendingCallouts()
       const { side, name } = parseIdent(parts[2])
       const mon =
         this.state.sides[side]?.pokemon[this.state.sides[side].activeIndex]
@@ -560,10 +848,16 @@ export class BattleSession {
         dexNum: mon?.dexNum,
         species: mon?.speciesName || name,
       })
+      this.beatCounter += 1
+      this._enqueueBeat(
+        { type: 'transform', side, nonce: this.beatCounter },
+        BEAT_MS.transform,
+      )
       return
     }
 
     if (cmd === 'faint') {
+      this._flushPendingCallouts()
       const { side, name } = parseIdent(parts[2])
       const mon =
         this.state.sides[side]?.pokemon[this.state.sides[side].activeIndex]
@@ -579,10 +873,16 @@ export class BattleSession {
         dexNum: mon?.dexNum,
         species: mon?.speciesName || name,
       })
+      this.beatCounter += 1
+      this._enqueueBeat(
+        { type: 'faint', side, nonce: this.beatCounter },
+        BEAT_MS.faint,
+      )
       return
     }
 
     if (cmd === 'win') {
+      this._flushPendingCallouts()
       const winnerName = parts[2] || ''
       const winner = winnerName === 'p1' ? 'p1' : 'p2'
       this.state.status = 'ended'
@@ -593,33 +893,18 @@ export class BattleSession {
         winner,
         name: this.state.sides[winner].name,
       })
+      this._enqueueBeat(null, 0, false)
       return
     }
 
     if (cmd === 'tie') {
+      this._flushPendingCallouts()
       this.state.status = 'ended'
       this.state.winner = 'tie'
       this.state.waitingForPlayer = false
       this._pushLog({ kind: 'tie' })
+      this._enqueueBeat(null, 0, false)
     }
-  }
-
-  _emit() {
-    if (this.destroyed || !this.onStateChange) return
-    // Shallow clone top-level + sides so React re-renders cleanly
-    this.onStateChange({
-      ...this.state,
-      sides: {
-        p1: {
-          ...this.state.sides.p1,
-          pokemon: this.state.sides.p1.pokemon.map((m) => ({ ...m })),
-        },
-        p2: {
-          ...this.state.sides.p2,
-          pokemon: this.state.sides.p2.pokemon.map((m) => ({ ...m })),
-        },
-      },
-    })
   }
 
   async _readLoop() {
@@ -637,7 +922,7 @@ export class BattleSession {
           }
           this._handleProtocolLine(line)
         }
-        this._emit()
+        this._flushPendingCallouts()
       }
     } catch (err) {
       if (!this.destroyed) {
@@ -647,7 +932,7 @@ export class BattleSession {
         })
         this.state.status = 'ended'
         this.state.waitingForPlayer = false
-        this._emit()
+        this._enqueueBeat(null, 0, false)
       }
     }
   }

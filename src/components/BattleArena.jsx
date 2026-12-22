@@ -13,12 +13,58 @@ import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import hw from './RotomHardware.module.css'
 import styles from './BattleArena.module.css'
 
-const SPEED_MS = { '1x': 700, '2x': 260, instant: 0 }
+// Short pause between completed turn playback and next Auto-Battle AI decision
+const AUTO_DELAY_MS = { '1x': 260, '2x': 120, instant: 0 }
 
 function hpColorClass(pct) {
   if (pct > 50) return styles.hpHigh
   if (pct > 20) return styles.hpMid
   return styles.hpLow
+}
+
+function PokeballSvg() {
+  return (
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+      <circle
+        cx="16"
+        cy="16"
+        r="14"
+        fill="#ffffff"
+        stroke="#0f172a"
+        strokeWidth="2.5"
+      />
+      <path
+        d="M2 16 A14 14 0 0 1 30 16 Z"
+        fill="#dc2626"
+        stroke="#0f172a"
+        strokeWidth="2.5"
+      />
+      <line x1="2" y1="16" x2="30" y2="16" stroke="#0f172a" strokeWidth="2.5" />
+      <circle
+        cx="16"
+        cy="16"
+        r="4.5"
+        fill="#ffffff"
+        stroke="#0f172a"
+        strokeWidth="2.5"
+      />
+      <circle cx="16" cy="16" r="1.6" fill="#94a3b8" />
+    </svg>
+  )
+}
+
+function ImpactSparkSvg() {
+  return (
+    <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+      <polygon
+        points="32,4 38,22 58,18 44,32 58,46 38,42 32,60 26,42 6,46 20,32 6,18 26,22"
+        fill="var(--vfx-color, #facc15)"
+        stroke="#ffffff"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
 }
 
 function formatLogEntry(entry, lang, t) {
@@ -70,31 +116,82 @@ function formatLogEntry(entry, lang, t) {
   }
 }
 
-function TeamPreviewStrip({ team, format, lang }) {
+function TeamPreviewStrip({
+  team,
+  format,
+  selectedIndex,
+  onSelectFighter,
+  lang,
+  t,
+}) {
   if (!team) return null
-  const shown = team.members.slice(0, format === '1v1' ? 1 : 6)
+  const shown = team.members.slice(0, 6)
+  const is1v1 = format === '1v1'
+  const safeIdx = Math.max(0, Math.min(shown.length - 1, selectedIndex || 0))
+  const chosenMon = shown[safeIdx]
+  const chosenName = chosenMon
+    ? getLocalizedSpeciesName(chosenMon.speciesId, chosenMon.slug, lang)
+    : ''
+
   return (
-    <ul className={styles.previewList}>
-      {shown.map((m) => {
-        const label = getLocalizedSpeciesName(m.speciesId, m.slug, lang)
-        const id = m.spriteId || m.speciesId
-        return (
-          <li key={m.uid} className={styles.previewMon} title={label}>
-            <img
-              src={frontSpriteUrl(id)}
-              alt={label}
-              width="40"
-              height="40"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.onerror = null
-                e.currentTarget.src = frontSpriteUrl(m.speciesId)
-              }}
-            />
-          </li>
-        )
-      })}
-    </ul>
+    <div className={styles.previewWrap}>
+      <ul
+        className={styles.previewList}
+        aria-label={is1v1 ? t.battle.pickFighterHint : undefined}
+      >
+        {shown.map((m, idx) => {
+          const label = getLocalizedSpeciesName(m.speciesId, m.slug, lang)
+          const id = m.spriteId || m.speciesId
+          const isSelected = is1v1 && idx === safeIdx
+          return (
+            <li
+              key={m.uid}
+              className={`${styles.previewMon} ${is1v1 ? styles.previewMonInteractive : ''} ${isSelected ? styles.previewMonSelected : ''}`}
+              title={label}
+            >
+              {is1v1 ? (
+                <button
+                  type="button"
+                  className={styles.previewBtn}
+                  aria-pressed={isSelected}
+                  aria-label={label}
+                  onClick={() => onSelectFighter(idx)}
+                >
+                  <img
+                    src={frontSpriteUrl(id)}
+                    alt=""
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null
+                      e.currentTarget.src = frontSpriteUrl(m.speciesId)
+                    }}
+                  />
+                </button>
+              ) : (
+                <img
+                  src={frontSpriteUrl(id)}
+                  alt={label}
+                  width="40"
+                  height="40"
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null
+                    e.currentTarget.src = frontSpriteUrl(m.speciesId)
+                  }}
+                />
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {is1v1 && chosenName && (
+        <p className={styles.fighterLabel}>
+          {t.battle.pickFighter.replace('{name}', chosenName)}
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -128,7 +225,14 @@ function CombatantHud({ mon, pokemon, isPlayer, lang, t }) {
       className={`${styles.hudCard} ${isPlayer ? styles.hudPlayer : styles.hudOpp}`}
     >
       <div className={styles.hudTop}>
-        <strong className={styles.monName}>{displayName}</strong>
+        <span className={styles.hudTitleGroup}>
+          <span
+            className={`${styles.sideTag} ${isPlayer ? styles.sideTagYou : styles.sideTagFoe}`}
+          >
+            {isPlayer ? t.battle.sideYou : t.battle.sideFoe}
+          </span>
+          <strong className={styles.monName}>{displayName}</strong>
+        </span>
         <span className={styles.monLevel}>Lv.{mon.level}</span>
       </div>
       <div className={styles.hudMeta}>
@@ -179,7 +283,7 @@ function CombatantHud({ mon, pokemon, isPlayer, lang, t }) {
   )
 }
 
-function BattleSprite({ mon, back, hitNonce, lang }) {
+function BattleSprite({ mon, back, side, activeBeat, instant, lang, t }) {
   const [useFallback, setUseFallback] = useState(false)
   const [prevKey, setPrevKey] = useState(`${mon?.spriteId}-${back}`)
   const key = `${mon?.spriteId}-${back}`
@@ -195,10 +299,66 @@ function BattleSprite({ mon, back, hitNonce, lang }) {
       ? backSpriteUrl(mon.spriteId || mon.dexNum)
       : frontSpriteUrl(mon.spriteId || mon.dexNum)
 
+  const beat = !instant ? activeBeat : null
+  const moveColor = beat?.moveType
+    ? (TYPE_COLORS[beat.moveType] ?? FALLBACK_TYPE_COLOR)
+    : FALLBACK_TYPE_COLOR
+
+  const isSendOut = beat?.type === 'switch' && beat.side === side
+  const isRecall = beat?.type === 'recall' && beat.side === side
+  const isPhysicalLunge =
+    beat?.type === 'move' && beat.category === 'Physical' && beat.side === side
+  const isPhysicalTarget =
+    beat?.type === 'move' &&
+    beat.category === 'Physical' &&
+    !beat.isSelfTarget &&
+    beat.targetSide === side
+  const isSpecialTarget =
+    beat?.type === 'move' &&
+    beat.category === 'Special' &&
+    !beat.isSelfTarget &&
+    beat.targetSide === side
+  const isStatusSelf =
+    beat?.type === 'move' &&
+    beat.category === 'Status' &&
+    beat.isSelfTarget &&
+    beat.side === side
+  const isStatusTarget =
+    beat?.type === 'move' &&
+    beat.category === 'Status' &&
+    !beat.isSelfTarget &&
+    beat.targetSide === side
+  const isHit = beat?.type === 'damage' && beat.tookDamage && beat.side === side
+  const isTransform = beat?.type === 'transform' && beat.side === side
+  const callouts =
+    (beat?.type === 'damage' || beat?.type === 'callout') &&
+    beat.side === side &&
+    beat.callouts?.length > 0
+      ? beat.callouts
+      : null
+
+  const animClasses = [
+    styles.spriteWrap,
+    mon.fainted ? styles.fainted : '',
+    isSendOut ? styles.spriteSendOut : '',
+    isRecall ? styles.spriteRecall : '',
+    isPhysicalLunge ? (side === 'p1' ? styles.lungeP1 : styles.lungeP2) : '',
+    isPhysicalTarget || isHit ? styles.hitFlash : '',
+    isTransform ? styles.transformFlash : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  const vfxStyle = {
+    '--vfx-color': moveColor.bg,
+    '--vfx-tint': moveColor.tint,
+  }
+
   return (
     <div
-      key={`${mon.uid}-${hitNonce}`}
-      className={`${styles.spriteWrap} ${hitNonce ? styles.hitFlash : ''} ${mon.fainted ? styles.fainted : ''}`}
+      key={`${mon.uid}-${beat?.nonce ?? 0}`}
+      className={animClasses}
+      style={vfxStyle}
     >
       <div className={styles.groundPad} aria-hidden="true" />
       <img
@@ -216,6 +376,55 @@ function BattleSprite({ mon, back, hitNonce, lang }) {
           }
         }}
       />
+
+      {isSendOut && (
+        <>
+          <span className={styles.pokeballThrow} aria-hidden="true">
+            <PokeballSvg />
+          </span>
+          <span className={styles.pokeballBurst} aria-hidden="true" />
+        </>
+      )}
+
+      {isRecall && (
+        <>
+          <span className={styles.recallBeam} aria-hidden="true" />
+          <span className={styles.pokeballRecall} aria-hidden="true">
+            <PokeballSvg />
+          </span>
+        </>
+      )}
+
+      {isPhysicalTarget && (
+        <span className={styles.impactSpark} aria-hidden="true">
+          <ImpactSparkSvg />
+        </span>
+      )}
+
+      {isSpecialTarget && (
+        <span className={styles.specialBurst} aria-hidden="true" />
+      )}
+
+      {isStatusSelf && (
+        <span className={styles.statusAura} aria-hidden="true" />
+      )}
+
+      {isStatusTarget && (
+        <span className={styles.statusHaze} aria-hidden="true" />
+      )}
+
+      {callouts && (
+        <div className={styles.calloutStack} aria-hidden="true">
+          {callouts.map((kind, i) => (
+            <span
+              key={`${kind}-${i}`}
+              className={`${styles.calloutPill} ${styles[`callout_${kind}`] || ''}`}
+            >
+              {t.battle.callout[kind] || kind}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -249,12 +458,15 @@ export default function BattleArena({ t, lang, teams, onReset }) {
 
   const [p1Id, setP1Id] = useState(defaultP1Id)
   const [p2Id, setP2Id] = useState(defaultP2Id)
+  const [p1FighterIndex, setP1FighterIndex] = useState(0)
+  const [p2FighterIndex, setP2FighterIndex] = useState(0)
   const [format, setFormat] = useState('6v6')
   const [autoMode, setAutoMode] = useState(false)
   const [speed, setSpeed] = useState('1x')
   const [loadingSim, setLoadingSim] = useState(false)
   const [battleState, setBattleState] = useState(null)
   const [gimmickOn, setGimmickOn] = useState(false)
+  const [inspectedMove, setInspectedMove] = useState(null)
 
   const sessionRef = useRef(null)
   const logEndRef = useRef(null)
@@ -266,7 +478,7 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   const selectedP1 = allTeamMap.get(resolvedP1Id)
   const selectedP2 = allTeamMap.get(resolvedP2Id)
 
-  // Clean up battle stream on unmount
+  // Clean up battle stream and playback timers on unmount
   useEffect(() => {
     mountedRef.current = true
     return () => {
@@ -277,6 +489,11 @@ export default function BattleArena({ t, lang, teams, onReset }) {
     }
   }, [])
 
+  // Sync live speed changes into the active playback queue (flushes immediately on Instant)
+  useEffect(() => {
+    sessionRef.current?.setSpeed(speed)
+  }, [speed])
+
   // Auto-scroll battle log to newest line
   useEffect(() => {
     logEndRef.current?.scrollIntoView({ block: 'nearest' })
@@ -286,12 +503,12 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   const waitingForPlayer = battleState?.waitingForPlayer
   const requestId = battleState?.requestId ?? 0
 
-  // Auto-Battle driver: whenever autoMode is ON and p1 is waiting, schedule AI choice
+  // Auto-Battle driver: fires only after sequential turn playback finishes and p1 is waiting
   useEffect(() => {
     if (!autoMode || battleStatus !== 'running' || !waitingForPlayer) {
       return
     }
-    const delay = SPEED_MS[speed] ?? 700
+    const delay = AUTO_DELAY_MS[speed] ?? 260
     const timer = setTimeout(() => {
       sessionRef.current?.chooseAiForP1()
     }, delay)
@@ -304,6 +521,7 @@ export default function BattleArena({ t, lang, teams, onReset }) {
     sessionRef.current?.destroy()
     sessionRef.current = null
     setGimmickOn(false)
+    setInspectedMove(null)
     setLoadingSim(true)
     try {
       const sim = await loadSim()
@@ -319,6 +537,9 @@ export default function BattleArena({ t, lang, teams, onReset }) {
           members: selectedP2.members,
         },
         format,
+        p1FighterIndex,
+        p2FighterIndex,
+        speed,
         onStateChange: (snapshot) => setBattleState(snapshot),
       })
       sessionRef.current = session
@@ -336,6 +557,7 @@ export default function BattleArena({ t, lang, teams, onReset }) {
     sessionRef.current = null
     setBattleState(null)
     setGimmickOn(false)
+    setInspectedMove(null)
   }
 
   function handleMove(index) {
@@ -347,11 +569,13 @@ export default function BattleArena({ t, lang, teams, onReset }) {
       else if (active.canDynamax) suffix = ' dynamax'
     }
     setGimmickOn(false)
+    setInspectedMove(null)
     sessionRef.current?.chooseP1(`move ${index + 1}${suffix}`)
   }
 
   function handleSwitch(index) {
     setGimmickOn(false)
+    setInspectedMove(null)
     sessionRef.current?.chooseP1(`switch ${index + 1}`)
   }
 
@@ -367,10 +591,23 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   const canDynamax = Boolean(activeReq?.canDynamax)
   const hasGimmick = canMega || canUltra || canDynamax
 
-  const p1HitNonce =
-    battleState?.lastHit?.side === 'p1' ? battleState.lastHit.nonce : 0
-  const p2HitNonce =
-    battleState?.lastHit?.side === 'p2' ? battleState.lastHit.nonce : 0
+  const activeBeat = battleState?.activeBeat ?? null
+  const isInstant = speed === 'instant'
+  const showSpecialBeam =
+    !isInstant &&
+    activeBeat?.type === 'move' &&
+    activeBeat.category === 'Special' &&
+    !activeBeat.isSelfTarget
+  const beamColor = activeBeat?.moveType
+    ? (TYPE_COLORS[activeBeat.moveType] ?? FALLBACK_TYPE_COLOR)
+    : FALLBACK_TYPE_COLOR
+
+  const activeInspectedIdx =
+    inspectedMove?.requestId === requestId ? inspectedMove.idx : null
+  const inspectedMoveData =
+    activeInspectedIdx !== null
+      ? (activeReq?.moves?.[activeInspectedIdx] ?? null)
+      : null
 
   return (
     <main
@@ -397,7 +634,10 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                 <select
                   id="battle-p1-team"
                   value={resolvedP1Id}
-                  onChange={(e) => setP1Id(e.target.value)}
+                  onChange={(e) => {
+                    setP1Id(e.target.value)
+                    setP1FighterIndex(0)
+                  }}
                 >
                   {usableSavedTeams.length > 0 && (
                     <optgroup label={t.battle.savedTeamsGroup}>
@@ -419,7 +659,10 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                 <TeamPreviewStrip
                   team={selectedP1}
                   format={format}
+                  selectedIndex={p1FighterIndex}
+                  onSelectFighter={setP1FighterIndex}
                   lang={lang}
+                  t={t}
                 />
               </div>
 
@@ -430,7 +673,10 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                 <select
                   id="battle-p2-team"
                   value={resolvedP2Id}
-                  onChange={(e) => setP2Id(e.target.value)}
+                  onChange={(e) => {
+                    setP2Id(e.target.value)
+                    setP2FighterIndex(0)
+                  }}
                 >
                   <optgroup label={t.battle.starterTeamsGroup}>
                     {STARTER_TEAMS.map((preset) => (
@@ -452,7 +698,10 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                 <TeamPreviewStrip
                   team={selectedP2}
                   format={format}
+                  selectedIndex={p2FighterIndex}
+                  onSelectFighter={setP2FighterIndex}
                   lang={lang}
+                  t={t}
                 />
               </div>
             </div>
@@ -536,27 +785,25 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                   {autoMode ? t.battle.autoShort : t.battle.manualShort}
                 </button>
 
-                {autoMode && (
-                  <div
-                    className={styles.speedGroup}
-                    role="group"
-                    aria-label={t.battle.speedLabel}
-                  >
-                    {['1x', '2x', 'instant'].map((sp) => (
-                      <button
-                        key={sp}
-                        type="button"
-                        className={styles.speedBtn}
-                        aria-pressed={speed === sp}
-                        onClick={() => setSpeed(sp)}
-                      >
-                        {sp === 'instant'
-                          ? t.battle.speedInstant
-                          : sp.toUpperCase()}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <div
+                  className={styles.speedGroup}
+                  role="group"
+                  aria-label={t.battle.speedLabel}
+                >
+                  {['1x', '2x', 'instant'].map((sp) => (
+                    <button
+                      key={sp}
+                      type="button"
+                      className={styles.speedBtn}
+                      aria-pressed={speed === sp}
+                      onClick={() => setSpeed(sp)}
+                    >
+                      {sp === 'instant'
+                        ? t.battle.speedInstant
+                        : sp.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
 
                 <button
                   type="button"
@@ -569,36 +816,75 @@ export default function BattleArena({ t, lang, teams, onReset }) {
             </div>
 
             <div className={styles.stage}>
-              <div className={styles.oppRow}>
-                <CombatantHud
-                  mon={p2Active}
-                  pokemon={p2Side.pokemon}
-                  isPlayer={false}
-                  lang={lang}
-                  t={t}
-                />
-                <BattleSprite
-                  mon={p2Active}
-                  back={false}
-                  hitNonce={p2HitNonce}
-                  lang={lang}
-                />
-              </div>
+              <div className={styles.stageLane}>
+                {showSpecialBeam && (
+                  <div
+                    key={`beam-${activeBeat.nonce}`}
+                    className={`${styles.specialBeamWrap} ${activeBeat.side === 'p1' ? styles.specialBeamP1 : styles.specialBeamP2}`}
+                    style={{
+                      '--vfx-color': beamColor.bg,
+                      '--vfx-tint': beamColor.tint,
+                    }}
+                    aria-hidden="true"
+                  >
+                    <svg viewBox="0 0 120 40" className={styles.specialBeamSvg}>
+                      <ellipse
+                        cx="60"
+                        cy="20"
+                        rx="52"
+                        ry="12"
+                        fill="var(--vfx-color)"
+                        opacity="0.35"
+                      />
+                      <ellipse
+                        cx="68"
+                        cy="20"
+                        rx="36"
+                        ry="7"
+                        fill="var(--vfx-color)"
+                      />
+                      <ellipse cx="82" cy="20" rx="18" ry="4" fill="#ffffff" />
+                    </svg>
+                  </div>
+                )}
 
-              <div className={styles.playerRow}>
-                <BattleSprite
-                  mon={p1Active}
-                  back={true}
-                  hitNonce={p1HitNonce}
-                  lang={lang}
-                />
-                <CombatantHud
-                  mon={p1Active}
-                  pokemon={p1Side.pokemon}
-                  isPlayer={true}
-                  lang={lang}
-                  t={t}
-                />
+                <div className={styles.oppRow}>
+                  <CombatantHud
+                    mon={p2Active}
+                    pokemon={p2Side.pokemon}
+                    isPlayer={false}
+                    lang={lang}
+                    t={t}
+                  />
+                  <BattleSprite
+                    mon={p2Active}
+                    back={false}
+                    side="p2"
+                    activeBeat={activeBeat}
+                    instant={isInstant}
+                    lang={lang}
+                    t={t}
+                  />
+                </div>
+
+                <div className={styles.playerRow}>
+                  <BattleSprite
+                    mon={p1Active}
+                    back={true}
+                    side="p1"
+                    activeBeat={activeBeat}
+                    instant={isInstant}
+                    lang={lang}
+                    t={t}
+                  />
+                  <CombatantHud
+                    mon={p1Active}
+                    pokemon={p1Side.pokemon}
+                    isPlayer={true}
+                    lang={lang}
+                    t={t}
+                  />
+                </div>
               </div>
             </div>
 
@@ -704,44 +990,118 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                                   : m.category === 'Special'
                                     ? t.battle.catSpecial
                                     : t.battle.catStatus
+                              const isInspected = activeInspectedIdx === idx
                               return (
-                                <button
+                                <div
                                   key={`${m.id}-${idx}`}
-                                  type="button"
-                                  className={styles.moveBtn}
-                                  disabled={Boolean(m.disabled)}
+                                  className={`${styles.moveCard} ${isInspected ? styles.moveCardInspected : ''}`}
                                   style={{
                                     background: c.tint,
                                     borderColor: c.border,
                                   }}
-                                  onClick={() => handleMove(idx)}
                                 >
-                                  <span className={styles.moveName}>
-                                    {m.move}
-                                  </span>
-                                  <span className={styles.moveMeta}>
-                                    <span
-                                      className={styles.moveType}
-                                      style={{
-                                        background: c.bg,
-                                        color: c.text,
-                                      }}
-                                    >
-                                      {t.types[m.type] || m.type}
+                                  <button
+                                    type="button"
+                                    className={styles.moveBtn}
+                                    disabled={Boolean(m.disabled)}
+                                    onMouseEnter={() =>
+                                      setInspectedMove({ requestId, idx })
+                                    }
+                                    onFocus={() =>
+                                      setInspectedMove({ requestId, idx })
+                                    }
+                                    onClick={() => handleMove(idx)}
+                                  >
+                                    <span className={styles.moveName}>
+                                      {m.move}
                                     </span>
-                                    <span className={styles.moveStats}>
-                                      {catLabel}
-                                      {m.basePower ? ` ${m.basePower}` : ''}
+                                    <span className={styles.moveMeta}>
+                                      <span
+                                        className={styles.moveType}
+                                        style={{
+                                          background: c.bg,
+                                          color: c.text,
+                                        }}
+                                      >
+                                        {t.types[m.type] || m.type}
+                                      </span>
+                                      <span className={styles.moveStats}>
+                                        {catLabel}
+                                        {m.basePower ? ` ${m.basePower}` : ''}
+                                      </span>
+                                      {m.pp !== undefined && (
+                                        <span className={styles.movePp}>
+                                          {t.battle.pp} {m.pp}/{m.maxpp}
+                                        </span>
+                                      )}
                                     </span>
-                                    {m.pp !== undefined && (
-                                      <span className={styles.movePp}>
-                                        {t.battle.pp} {m.pp}/{m.maxpp}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className={styles.moveInfoToggle}
+                                    aria-label={t.battle.moveInfoAria.replace(
+                                      '{move}',
+                                      m.move,
+                                    )}
+                                    aria-pressed={isInspected}
+                                    onClick={() =>
+                                      setInspectedMove((prev) =>
+                                        prev?.requestId === requestId &&
+                                        prev.idx === idx
+                                          ? null
+                                          : { requestId, idx },
+                                      )
+                                    }
+                                  >
+                                    i
+                                  </button>
+                                </div>
+                              )
+                            })}
+                          </div>
+
+                          <div
+                            className={styles.moveInfoBar}
+                            aria-live="polite"
+                          >
+                            {inspectedMoveData ? (
+                              <>
+                                <div className={styles.moveInfoHead}>
+                                  <strong className={styles.moveInfoName}>
+                                    {inspectedMoveData.move}
+                                  </strong>
+                                  <span className={styles.moveInfoChips}>
+                                    {inspectedMoveData.basePower > 0 && (
+                                      <span className={styles.moveInfoChip}>
+                                        {t.battle.powerShort}{' '}
+                                        {inspectedMoveData.basePower}
+                                      </span>
+                                    )}
+                                    <span className={styles.moveInfoChip}>
+                                      {t.battle.accuracyShort}{' '}
+                                      {inspectedMoveData.accuracy === true
+                                        ? '—'
+                                        : `${inspectedMoveData.accuracy}%`}
+                                    </span>
+                                    {inspectedMoveData.priority !== 0 && (
+                                      <span className={styles.moveInfoChip}>
+                                        {t.battle.priorityShort}{' '}
+                                        {inspectedMoveData.priority > 0
+                                          ? `+${inspectedMoveData.priority}`
+                                          : inspectedMoveData.priority}
                                       </span>
                                     )}
                                   </span>
-                                </button>
-                              )
-                            })}
+                                </div>
+                                <p className={styles.moveInfoDesc}>
+                                  {inspectedMoveData.shortDesc || '—'}
+                                </p>
+                              </>
+                            ) : (
+                              <p className={styles.moveInfoIdle}>
+                                {t.battle.moveInfoIdle}
+                              </p>
+                            )}
                           </div>
                         </div>
                       )}

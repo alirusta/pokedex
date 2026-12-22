@@ -61,6 +61,11 @@
   color: var(--dex-screen-muted);
 }
 
+.previewWrap {
+  display: grid;
+  gap: 0.35rem;
+}
+
 .previewList {
   list-style: none;
   margin: 0;
@@ -73,13 +78,39 @@
 }
 
 .previewMon {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  border: 1.5px solid #e2e8f0;
   display: grid;
   place-items: center;
+  overflow: hidden;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.previewMonInteractive {
+  background: #f8fafc;
+}
+
+.previewMonSelected {
+  border-color: var(--dex-red);
+  background: #fef2f2;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
+}
+
+.previewBtn {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
 }
 
 .previewMon img {
@@ -88,6 +119,13 @@
   height: 38px;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+.fighterLabel {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #334155;
 }
 
 .optionRow {
@@ -214,12 +252,10 @@
   color: #f8fafc;
 }
 
-/* Battle Stage */
+/* Battle Stage: centered classic lane eliminates widescreen X-pattern */
 .stage {
   position: relative;
-  display: grid;
-  gap: 0.75rem;
-  padding: clamp(0.75rem, 2.2vw, 1.25rem);
+  padding: clamp(0.7rem, 2.2vw, 1.2rem);
   border-radius: 14px;
   border: 2px solid #cbd5e1;
   background: linear-gradient(
@@ -232,26 +268,51 @@
   overflow: hidden;
 }
 
+.stageLane {
+  position: relative;
+  max-width: 680px;
+  width: 100%;
+  margin-inline: auto;
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
 .oppRow,
 .playerRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  gap: clamp(0.5rem, 2.4vw, 1.25rem);
   min-width: 0;
+}
+
+.oppRow {
+  justify-content: flex-end;
+}
+
+.playerRow {
+  justify-content: flex-start;
 }
 
 .hudCard {
   flex: 1 1 200px;
   max-width: 310px;
   min-width: 0;
-  padding: 0.6rem 0.75rem;
+  padding: 0.55rem 0.7rem;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   border: 2px solid #334155;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
   display: grid;
-  gap: 0.35rem;
+  gap: 0.32rem;
+}
+
+.hudOpp {
+  border-left: 5px solid #dc2626;
+}
+
+.hudPlayer {
+  border-left: 5px solid #0284c7;
 }
 
 .hudTop,
@@ -260,12 +321,44 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
+  gap: 0.35rem;
   min-width: 0;
 }
 
+.hudBottom {
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+}
+
+.hudTitleGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.sideTag {
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  padding: 0.1rem 0.36rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.sideTagFoe {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.sideTagYou {
+  background: #e0f2fe;
+  color: #075985;
+}
+
 .monName {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
@@ -273,7 +366,7 @@
 }
 
 .monLevel {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 800;
   color: #475569;
   flex-shrink: 0;
@@ -341,8 +434,8 @@
   height: 100%;
   border-radius: 999px;
   transition:
-    width 320ms ease,
-    background-color 320ms ease;
+    width 360ms ease,
+    background-color 360ms ease;
 }
 
 .hpHigh {
@@ -356,21 +449,24 @@
 }
 
 .hpText {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: #334155;
+  white-space: nowrap;
+  margin-left: auto;
 }
 
 .ballRow {
   display: inline-flex;
-  gap: 4px;
+  gap: 3px;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .ball {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   border: 1.5px solid #334155;
 }
@@ -390,7 +486,7 @@
   border-color: #cbd5e1;
 }
 
-/* Sprites */
+/* Sprites & VFX */
 .spriteWrap {
   position: relative;
   width: 116px;
@@ -411,7 +507,7 @@
 
 .spriteImg {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: 104px;
   height: 104px;
   object-fit: contain;
@@ -421,25 +517,471 @@
     transform 260ms ease;
 }
 
-.hitFlash .spriteImg {
-  animation: hitBlink 320ms ease;
-}
-
 .fainted .spriteImg {
-  opacity: 0.25;
-  transform: translateY(14px);
+  opacity: 0.2;
+  transform: translateY(16px);
 }
 
-@keyframes hitBlink {
+/* Hit Flash + Shake */
+.hitFlash .spriteImg {
+  animation: hitShake 360ms ease;
+}
+
+@keyframes hitShake {
   0%,
   100% {
     opacity: 1;
+    transform: translateX(0);
     filter: none;
   }
-  30%,
-  70% {
-    opacity: 0.25;
+  20% {
+    opacity: 0.35;
+    transform: translateX(-6px);
     filter: brightness(1.8);
+  }
+  45% {
+    opacity: 0.9;
+    transform: translateX(6px);
+    filter: brightness(1.3);
+  }
+  70% {
+    opacity: 0.35;
+    transform: translateX(-4px);
+    filter: brightness(1.7);
+  }
+}
+
+/* Physical Lunge */
+.lungeP1 .spriteImg {
+  animation: lungeUpRight 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lungeP2 .spriteImg {
+  animation: lungeDownLeft 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lungeUpRight {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  38% {
+    transform: translate(26px, -16px) scale(1.08);
+  }
+}
+
+@keyframes lungeDownLeft {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  38% {
+    transform: translate(-26px, 16px) scale(1.08);
+  }
+}
+
+/* Transform / Mega Burst */
+.transformFlash .spriteImg {
+  animation: transformPulse 480ms ease;
+}
+
+@keyframes transformPulse {
+  0%,
+  100% {
+    filter: none;
+    transform: scale(1);
+  }
+  45% {
+    filter: brightness(2.2) drop-shadow(0 0 12px #a855f7);
+    transform: scale(1.14);
+  }
+}
+
+/* Pokéball Send-Out & Recall */
+.spriteSendOut .spriteImg {
+  animation: sendOutPop 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sendOutPop {
+  0%,
+  42% {
+    opacity: 0;
+    transform: scale(0.15) translateY(18px);
+    filter: brightness(2.4);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.1) translateY(-4px);
+    filter: brightness(1.3);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: none;
+  }
+}
+
+.pokeballThrow {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  animation: ballArcIn 420ms ease-out forwards;
+}
+
+@keyframes ballArcIn {
+  0% {
+    opacity: 1;
+    transform: translate(-44px, -42px) scale(0.75) rotate(-180deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(0, 10px) scale(1) rotate(90deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(1.25) rotate(180deg);
+  }
+}
+
+.pokeballBurst {
+  position: absolute;
+  z-index: 3;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    #ffffff 0%,
+    rgba(254, 202, 202, 0.85) 45%,
+    transparent 72%
+  );
+  animation: burstFlash 480ms ease-out forwards;
+}
+
+@keyframes burstFlash {
+  0%,
+  35% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  58% {
+    opacity: 0.95;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.spriteRecall .spriteImg {
+  animation: recallShrink 420ms ease-in forwards;
+}
+
+@keyframes recallShrink {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: none;
+  }
+  40% {
+    opacity: 0.9;
+    transform: scale(0.75);
+    filter: brightness(1.6) sepia(1) hue-rotate(-50deg) saturate(5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.12) translateY(10px);
+    filter: brightness(2) sepia(1) hue-rotate(-50deg) saturate(6);
+  }
+}
+
+.recallBeam {
+  position: absolute;
+  z-index: 3;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(239, 68, 68, 0.9) 0%,
+    rgba(248, 113, 113, 0.45) 55%,
+    transparent 75%
+  );
+  animation: recallPulse 420ms ease-in forwards;
+}
+
+@keyframes recallPulse {
+  0% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+  45% {
+    opacity: 0.95;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+.pokeballRecall {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  animation: ballSlideOut 420ms ease-in forwards;
+}
+
+@keyframes ballSlideOut {
+  0%,
+  35% {
+    opacity: 0;
+    transform: translate(0, 8px) scale(0.6);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(0, 4px) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-44px, -24px) scale(0.7) rotate(-140deg);
+  }
+}
+
+/* Move VFX Overlays */
+.impactSpark {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  animation: sparkPop 360ms ease-out forwards;
+}
+
+@keyframes sparkPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-25deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.1) rotate(10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35) rotate(25deg);
+  }
+}
+
+.specialBeamWrap {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 44px;
+  pointer-events: none;
+}
+
+.specialBeamSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.specialBeamP1 {
+  animation: beamToOpp 460ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+.specialBeamP2 {
+  animation: beamToPlayer 460ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes beamToOpp {
+  0% {
+    opacity: 0;
+    transform: translate(-155%, 55%) rotate(-24deg) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+    transform: translate(55%, -130%) rotate(-24deg) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(85%, -155%) rotate(-24deg) scale(0.8);
+  }
+}
+
+@keyframes beamToPlayer {
+  0% {
+    opacity: 0;
+    transform: translate(65%, -140%) rotate(156deg) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-145%, 50%) rotate(156deg) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-170%, 75%) rotate(156deg) scale(0.8);
+  }
+}
+
+.specialBurst {
+  position: absolute;
+  z-index: 4;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 4px solid var(--vfx-color, #38bdf8);
+  background: radial-gradient(
+    circle,
+    #ffffff 0%,
+    var(--vfx-color, #38bdf8) 55%,
+    transparent 74%
+  );
+  animation: specialBurstPop 460ms ease-out forwards;
+}
+
+@keyframes specialBurstPop {
+  0%,
+  35% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  65% {
+    opacity: 0.9;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+.statusAura {
+  position: absolute;
+  z-index: 4;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 3px solid var(--vfx-color, #22c55e);
+  box-shadow:
+    inset 0 0 18px var(--vfx-color, #22c55e),
+    0 0 14px var(--vfx-color, #22c55e);
+  animation: auraRise 480ms ease-out forwards;
+}
+
+@keyframes auraRise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.65);
+  }
+  45% {
+    opacity: 0.95;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(1.18);
+  }
+}
+
+.statusHaze {
+  position: absolute;
+  z-index: 4;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 3px dashed var(--vfx-color, #9333ea);
+  background: radial-gradient(
+    circle,
+    var(--vfx-color, #9333ea) 0%,
+    transparent 70%
+  );
+  animation: hazeDrop 480ms ease-out forwards;
+}
+
+@keyframes hazeDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(1.1);
+  }
+  45% {
+    opacity: 0.65;
+    transform: translateY(0) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.75);
+  }
+}
+
+/* Effectiveness / Crit Callout Pill */
+.calloutStack {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: grid;
+  gap: 0.2rem;
+  justify-items: center;
+  pointer-events: none;
+  animation: calloutFloat 480ms ease-out forwards;
+}
+
+.calloutPill {
+  font-size: 0.64rem;
+  font-weight: 900;
+  white-space: nowrap;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #f8fafc;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
+}
+
+.callout_supereffective {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.callout_crit {
+  background: #ca8a04;
+  color: #ffffff;
+}
+
+.callout_resisted,
+.callout_immune,
+.callout_miss,
+.callout_fail {
+  background: #475569;
+  color: #f8fafc;
+}
+
+@keyframes calloutFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.85);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -2px) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1);
   }
 }
 
@@ -550,13 +1092,29 @@
   gap: 0.5rem;
 }
 
+.moveCard {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  min-width: 0;
+  overflow: hidden;
+  transition: box-shadow 140ms ease;
+}
+
+.moveCardInspected {
+  box-shadow: 0 0 0 2px #0f172a;
+}
+
 .moveBtn {
+  flex: 1 1 auto;
   display: grid;
   gap: 0.3rem;
   text-align: left;
-  padding: 0.55rem 0.65rem;
-  border-radius: 10px;
-  border: 1.5px solid #cbd5e1;
+  padding: 0.55rem 2rem 0.55rem 0.65rem;
+  border: 0;
+  background: transparent;
   color: #0f172a;
   cursor: pointer;
   min-width: 0;
@@ -565,6 +1123,33 @@
 .moveBtn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.moveInfoToggle {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.25);
+  background: rgba(255, 255, 255, 0.85);
+  color: #0f172a;
+  font-size: 0.7rem;
+  font-weight: 900;
+  font-style: italic;
+  font-family: Georgia, serif;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.moveInfoToggle[aria-pressed='true'] {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
 }
 
 .moveName {
@@ -598,6 +1183,62 @@
   margin-left: auto;
   color: #475569;
   font-variant-numeric: tabular-nums;
+}
+
+/* Fixed-min-height move description bar prevents layout jitter */
+.moveInfoBar {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  min-height: 3.6rem;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  display: grid;
+  align-content: center;
+  gap: 0.2rem;
+}
+
+.moveInfoHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.moveInfoName {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.moveInfoChips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.moveInfoChip {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-variant-numeric: tabular-nums;
+}
+
+.moveInfoDesc {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #334155;
+}
+
+.moveInfoIdle {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #64748b;
 }
 
 /* Switch Strip */
@@ -752,10 +1393,11 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .moveBtn:not(:disabled):hover,
+  .moveCard:hover,
   .switchBtn:not(:disabled):hover,
   .toolBtn:hover,
-  .segBtn:hover {
+  .segBtn:hover,
+  .previewMonInteractive:hover {
     filter: brightness(0.96);
   }
 
@@ -778,6 +1420,15 @@
   .switchBtn {
     min-height: 44px;
   }
+
+  .moveInfoToggle {
+    width: 28px;
+    height: 28px;
+  }
+
+  .moveBtn {
+    padding-right: 2.35rem;
+  }
 }
 
 @media (max-width: 760px) {
@@ -792,33 +1443,75 @@
     grid-template-columns: 1fr;
   }
 
+  .stage {
+    padding: 0.55rem;
+  }
+
+  .oppRow,
+  .playerRow {
+    gap: 0.45rem;
+  }
+
   .spriteWrap {
-    width: 84px;
-    height: 82px;
+    width: 78px;
+    height: 76px;
   }
 
   .spriteImg {
-    width: 78px;
-    height: 78px;
+    width: 72px;
+    height: 72px;
   }
 
   .groundPad {
-    width: 74px;
-    height: 16px;
+    width: 68px;
+    height: 14px;
   }
 
   .hudCard {
-    padding: 0.48rem 0.6rem;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .monName {
+    font-size: 0.82rem;
+  }
+
+  .hpText {
+    font-size: 0.65rem;
+  }
+
+  .ball {
+    width: 8px;
+    height: 8px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hpFill,
-  .spriteImg {
+  .spriteImg,
+  .previewMon,
+  .moveCard {
     transition: none;
   }
 
-  .hitFlash .spriteImg {
+  .hitFlash .spriteImg,
+  .lungeP1 .spriteImg,
+  .lungeP2 .spriteImg,
+  .transformFlash .spriteImg,
+  .spriteSendOut .spriteImg,
+  .spriteRecall .spriteImg,
+  .calloutStack {
     animation: none;
+  }
+
+  .pokeballThrow,
+  .pokeballBurst,
+  .recallBeam,
+  .pokeballRecall,
+  .impactSpark,
+  .specialBeamWrap,
+  .specialBurst,
+  .statusAura,
+  .statusHaze {
+    display: none;
   }
 }
