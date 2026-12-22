@@ -1092,64 +1092,26 @@
   gap: 0.5rem;
 }
 
-.moveCard {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  border-radius: 10px;
-  border: 1.5px solid #cbd5e1;
-  min-width: 0;
-  overflow: hidden;
-  transition: box-shadow 140ms ease;
-}
-
-.moveCardInspected {
-  box-shadow: 0 0 0 2px #0f172a;
-}
-
 .moveBtn {
-  flex: 1 1 auto;
   display: grid;
   gap: 0.3rem;
   text-align: left;
-  padding: 0.55rem 2rem 0.55rem 0.65rem;
-  border: 0;
-  background: transparent;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
   color: #0f172a;
   cursor: pointer;
   min-width: 0;
+  transition: box-shadow 140ms ease;
+}
+
+.moveBtnInspected {
+  box-shadow: 0 0 0 2px #0f172a;
 }
 
 .moveBtn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-.moveInfoToggle {
-  position: absolute;
-  top: 0.35rem;
-  right: 0.35rem;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(15, 23, 42, 0.25);
-  background: rgba(255, 255, 255, 0.85);
-  color: #0f172a;
-  font-size: 0.7rem;
-  font-weight: 900;
-  font-style: italic;
-  font-family: Georgia, serif;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.moveInfoToggle[aria-pressed='true'] {
-  background: #0f172a;
-  border-color: #0f172a;
-  color: #ffffff;
 }
 
 .moveName {
@@ -1393,7 +1355,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .moveCard:hover,
+  .moveBtn:not(:disabled):hover,
   .switchBtn:not(:disabled):hover,
   .toolBtn:hover,
   .segBtn:hover,
@@ -1419,15 +1381,6 @@
   .moveBtn,
   .switchBtn {
     min-height: 44px;
-  }
-
-  .moveInfoToggle {
-    width: 28px;
-    height: 28px;
-  }
-
-  .moveBtn {
-    padding-right: 2.35rem;
   }
 }
 
@@ -1489,7 +1442,7 @@
   .hpFill,
   .spriteImg,
   .previewMon,
-  .moveCard {
+  .moveBtn {
     transition: none;
   }
 

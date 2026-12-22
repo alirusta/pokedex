@@ -2,6 +2,7 @@ import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
 
 const SPRITE_BASE =
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
+const SHOWDOWN_SPRITE_BASE = 'https://play.pokemonshowdown.com/sprites'
 
 export function frontSpriteUrl(dexId) {
   return `${SPRITE_BASE}/${dexId}.png`
@@ -11,10 +12,13 @@ export function backSpriteUrl(dexId) {
   return `${SPRITE_BASE}/back/${dexId}.png`
 }
 
-// Resolves a localized Pokémon name from pokemonIndex.json using species dex id or slug
+export function showdownSpriteUrl(spriteSlug, back = false) {
+  return `${SHOWDOWN_SPRITE_BASE}/${back ? 'gen5-back' : 'gen5'}/${spriteSlug}.png`
+}
+
+// Resolves a localized Pokémon name from pokemonIndex.json, preferring exact form slugs
+// (e.g. "Charizard-Mega-X") over the base species dex id so Mega/Primal/regional forms localize cleanly.
 export function getLocalizedSpeciesName(dexId, fallbackName, lang) {
-  const byId = dexId ? getSpeciesById(dexId) : null
-  if (byId?.names?.[lang]) return byId.names[lang]
   if (fallbackName) {
     const slug = fallbackName
       .toLowerCase()
@@ -23,6 +27,8 @@ export function getLocalizedSpeciesName(dexId, fallbackName, lang) {
     const bySlug = getEntryBySlug(slug)
     if (bySlug?.names?.[lang]) return bySlug.names[lang]
   }
+  const byId = dexId ? getSpeciesById(dexId) : null
+  if (byId?.names?.[lang]) return byId.names[lang]
   return fallbackName || byId?.names?.en || 'Pokémon'
 }
 
