@@ -6,6 +6,7 @@ import {
   backSpriteUrl,
   frontSpriteUrl,
   getLocalizedSpeciesName,
+  showdownSpriteUrl,
 } from '../services/battlePresets'
 import { RotomChassisTop } from './RotomHardware'
 import { TypeIcon } from './TypeIcon'
@@ -285,17 +286,18 @@ function CombatantHud({ mon, pokemon, isPlayer, lang, t }) {
 
 function BattleSprite({ mon, back, side, activeBeat, instant, lang, t }) {
   const [useFallback, setUseFallback] = useState(false)
-  const [prevKey, setPrevKey] = useState(`${mon?.spriteId}-${back}`)
-  const key = `${mon?.spriteId}-${back}`
-  if (key !== prevKey) {
-    setPrevKey(key)
+  const spriteKey = `${mon?.spriteSlug || mon?.spriteId}-${back}`
+  const [prevKey, setPrevKey] = useState(spriteKey)
+  if (spriteKey !== prevKey) {
+    setPrevKey(spriteKey)
     setUseFallback(false)
   }
 
   if (!mon) return null
   const name = getLocalizedSpeciesName(mon.dexNum, mon.speciesName, lang)
-  const src =
-    back && !useFallback
+  const src = mon.spriteSlug
+    ? showdownSpriteUrl(mon.spriteSlug, back && !useFallback)
+    : back && !useFallback
       ? backSpriteUrl(mon.spriteId || mon.dexNum)
       : frontSpriteUrl(mon.spriteId || mon.dexNum)
 
@@ -370,7 +372,7 @@ function BattleSprite({ mon, back, side, activeBeat, instant, lang, t }) {
         onError={(e) => {
           if (back && !useFallback) {
             setUseFallback(true)
-          } else if (mon.spriteId !== mon.dexNum) {
+          } else if (mon.spriteSlug || mon.spriteId !== mon.dexNum) {
             e.currentTarget.onerror = null
             e.currentTarget.src = frontSpriteUrl(mon.dexNum)
           }
@@ -992,70 +994,47 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                                     : t.battle.catStatus
                               const isInspected = activeInspectedIdx === idx
                               return (
-                                <div
+                                <button
                                   key={`${m.id}-${idx}`}
-                                  className={`${styles.moveCard} ${isInspected ? styles.moveCardInspected : ''}`}
+                                  type="button"
+                                  className={`${styles.moveBtn} ${isInspected ? styles.moveBtnInspected : ''}`}
                                   style={{
                                     background: c.tint,
                                     borderColor: c.border,
                                   }}
+                                  disabled={Boolean(m.disabled)}
+                                  onMouseEnter={() =>
+                                    setInspectedMove({ requestId, idx })
+                                  }
+                                  onFocus={() =>
+                                    setInspectedMove({ requestId, idx })
+                                  }
+                                  onClick={() => handleMove(idx)}
                                 >
-                                  <button
-                                    type="button"
-                                    className={styles.moveBtn}
-                                    disabled={Boolean(m.disabled)}
-                                    onMouseEnter={() =>
-                                      setInspectedMove({ requestId, idx })
-                                    }
-                                    onFocus={() =>
-                                      setInspectedMove({ requestId, idx })
-                                    }
-                                    onClick={() => handleMove(idx)}
-                                  >
-                                    <span className={styles.moveName}>
-                                      {m.move}
+                                  <span className={styles.moveName}>
+                                    {m.move}
+                                  </span>
+                                  <span className={styles.moveMeta}>
+                                    <span
+                                      className={styles.moveType}
+                                      style={{
+                                        background: c.bg,
+                                        color: c.text,
+                                      }}
+                                    >
+                                      {t.types[m.type] || m.type}
                                     </span>
-                                    <span className={styles.moveMeta}>
-                                      <span
-                                        className={styles.moveType}
-                                        style={{
-                                          background: c.bg,
-                                          color: c.text,
-                                        }}
-                                      >
-                                        {t.types[m.type] || m.type}
-                                      </span>
-                                      <span className={styles.moveStats}>
-                                        {catLabel}
-                                        {m.basePower ? ` ${m.basePower}` : ''}
-                                      </span>
-                                      {m.pp !== undefined && (
-                                        <span className={styles.movePp}>
-                                          {t.battle.pp} {m.pp}/{m.maxpp}
-                                        </span>
-                                      )}
+                                    <span className={styles.moveStats}>
+                                      {catLabel}
+                                      {m.basePower ? ` ${m.basePower}` : ''}
                                     </span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className={styles.moveInfoToggle}
-                                    aria-label={t.battle.moveInfoAria.replace(
-                                      '{move}',
-                                      m.move,
+                                    {m.pp !== undefined && (
+                                      <span className={styles.movePp}>
+                                        {t.battle.pp} {m.pp}/{m.maxpp}
+                                      </span>
                                     )}
-                                    aria-pressed={isInspected}
-                                    onClick={() =>
-                                      setInspectedMove((prev) =>
-                                        prev?.requestId === requestId &&
-                                        prev.idx === idx
-                                          ? null
-                                          : { requestId, idx },
-                                      )
-                                    }
-                                  >
-                                    i
-                                  </button>
-                                </div>
+                                  </span>
+                                </button>
                               )
                             })}
                           </div>
@@ -1131,9 +1110,16 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                                     onClick={() => handleSwitch(idx)}
                                   >
                                     <img
-                                      src={frontSpriteUrl(
-                                        mon.spriteId || mon.dexNum,
-                                      )}
+                                      src={
+                                        mon.spriteSlug
+                                          ? showdownSpriteUrl(
+                                              mon.spriteSlug,
+                                              false,
+                                            )
+                                          : frontSpriteUrl(
+                                              mon.spriteId || mon.dexNum,
+                                            )
+                                      }
                                       alt=""
                                       width="32"
                                       height="32"

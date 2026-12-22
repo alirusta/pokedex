@@ -145,6 +145,29 @@ function parseHpString(hpStr) {
   return { hp: cur, maxHp: max, hpPct, status, fainted: cur <= 0 }
 }
 
+function toShowdownSpriteSlug(sp) {
+  if (!sp?.exists) return null
+  const base = (sp.baseSpecies || sp.name)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '')
+  const forme = (sp.forme || '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+  return forme ? `${base}-${forme}` : base
+}
+
+function applySpeciesForm(mon, dex, speciesName) {
+  if (!mon || !speciesName) return
+  const sp = dex.species.get(speciesName)
+  if (!sp?.exists) return
+  const changed = sp.name !== mon.speciesName
+  mon.speciesName = sp.name
+  mon.types = (sp.types ?? mon.types ?? ['Normal']).map((t) => t.toLowerCase())
+  if (!sp.forme) {
+    mon.spriteSlug = null
+  } else if (changed || !mon.spriteId || mon.spriteId === mon.dexNum) {
+    mon.spriteSlug = toShowdownSpriteSlug(sp)
+  }
+}
+
 function makeMonState(dex, member, set) {
   const sp = dex.species.get(set.species)
   const dexNum = member.speciesId || sp.num || 25
@@ -156,6 +179,7 @@ function makeMonState(dex, member, set) {
     baseSpecies: (sp.baseSpecies || sp.name).toLowerCase(),
     dexNum,
     spriteId,
+    spriteSlug: null,
     slug: entry?.slug || member.slug || sp.id,
     level: set.level,
     hp: 100,
@@ -512,8 +536,7 @@ export class BattleSession {
         target.fainted = parsed.fainted
         target.active = Boolean(p.active)
         if (sp?.exists) {
-          target.speciesName = sp.name
-          target.types = (sp.types ?? ['Normal']).map((t) => t.toLowerCase())
+          applySpeciesForm(target, this.dex, sp.name)
         }
         return target
       })
@@ -632,11 +655,7 @@ export class BattleSession {
       sideObj.activeIndex = idx
       const mon = sideObj.pokemon[idx]
       if (mon) {
-        const sp = this.dex.species.get(speciesName)
-        if (sp?.exists) {
-          mon.speciesName = sp.name
-          mon.types = (sp.types ?? ['Normal']).map((t) => t.toLowerCase())
-        }
+        applySpeciesForm(mon, this.dex, speciesName)
         const parsed = parseHpString(parts[4])
         if (side === 'p2' || !mon.maxHp || mon.maxHp === 100) {
           mon.hp = parsed.hp
@@ -827,20 +846,34 @@ export class BattleSession {
       return
     }
 
+    if (cmd === 'detailschange' || cmd === '-formechange') {
+      const { side } = parseIdent(parts[2])
+      const mon =
+        this.state.sides[side]?.pokemon[this.state.sides[side].activeIndex]
+      const speciesName = (parts[3] || '').split(',')[0].trim()
+      if (mon && speciesName) {
+        applySpeciesForm(mon, this.dex, speciesName)
+      }
+      if (cmd === '-formechange') {
+        this.beatCounter += 1
+        this._enqueueBeat(
+          { type: 'transform', side, nonce: this.beatCounter },
+          BEAT_MS.transform,
+        )
+      }
+      return
+    }
+
     if (cmd === '-mega' || cmd === '-primal' || cmd === '-burst') {
       this._flushPendingCallouts()
       const { side, name } = parseIdent(parts[2])
       const mon =
         this.state.sides[side]?.pokemon[this.state.sides[side].activeIndex]
       const newSpecies = parts[3] || mon?.speciesName || name
-      if (mon) {
+      if (mon && !mon.spriteSlug) {
         const megaCandidate =
           cmd === '-mega' && parts[4] ? `${newSpecies}-Mega` : newSpecies
-        const sp = this.dex.species.get(megaCandidate)
-        if (sp?.exists) {
-          mon.speciesName = sp.name
-          mon.types = (sp.types ?? mon.types).map((t) => t.toLowerCase())
-        }
+        applySpeciesForm(mon, this.dex, megaCandidate)
       }
       this._pushLog({
         kind: 'transform',
