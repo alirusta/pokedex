@@ -14,7 +14,8 @@ export function loadSim() {
 const BEAT_MS = {
   turn: 260,
   recall: 460,
-  switch: 560,
+  switch: 860,
+  pause: 250,
   move: 540,
   damage: 520,
   callout: 320,
@@ -265,6 +266,8 @@ export class BattleSession {
     this.p2Memory = {}
     this.latestP1Request = null
     this.hasSentOut = { p1: false, p2: false }
+    // Set after a recall beat so the next send-out on that side waits a beat
+    this.recallPending = { p1: false, p2: false }
     this.pendingCallouts = []
     this.lastMoveTargetSide = 'p2'
 
@@ -647,6 +650,14 @@ export class BattleSession {
           { type: 'recall', side, nonce: this.beatCounter },
           BEAT_MS.recall,
         )
+        prevMon.recalled = true
+        this.recallPending[side] = true
+      }
+
+      // Short empty-field pause between a recall (switch-out or faint) and the next throw
+      if (this.recallPending[side]) {
+        this.recallPending[side] = false
+        this._enqueueBeat(null, BEAT_MS.pause)
       }
 
       sideObj.pokemon.forEach((m, i) => {
@@ -665,6 +676,7 @@ export class BattleSession {
         mon.status = parsed.status
         mon.fainted = parsed.fainted
       }
+      if (mon) mon.recalled = false
       this.hasSentOut[side] = true
       this._pushLog({
         kind: 'switch',
@@ -911,6 +923,15 @@ export class BattleSession {
         { type: 'faint', side, nonce: this.beatCounter },
         BEAT_MS.faint,
       )
+      // After the faint is visible, a Pokéball recalls the fainted mon so the slot clears
+      this.beatCounter += 1
+      this._enqueueBeat(
+        { type: 'recall', side, nonce: this.beatCounter },
+        BEAT_MS.recall,
+      )
+      if (mon) mon.recalled = true
+      this.recallPending[side] = true
+      this._enqueueBeat(null, 0)
       return
     }
 

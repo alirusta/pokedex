@@ -284,7 +284,16 @@ function CombatantHud({ mon, pokemon, isPlayer, lang, t }) {
   )
 }
 
-function BattleSprite({ mon, back, side, activeBeat, instant, lang, t }) {
+function BattleSprite({
+  mon,
+  back,
+  side,
+  activeBeat,
+  instant,
+  speed,
+  lang,
+  t,
+}) {
   const [useFallback, setUseFallback] = useState(false)
   const spriteKey = `${mon?.spriteSlug || mon?.spriteId}-${back}`
   const [prevKey, setPrevKey] = useState(spriteKey)
@@ -294,6 +303,14 @@ function BattleSprite({ mon, back, side, activeBeat, instant, lang, t }) {
   }
 
   if (!mon) return null
+  // Fainted-and-recalled or switched-out slot stays empty (keeps its layout box)
+  if (mon.recalled) {
+    return (
+      <div className={styles.spriteWrap} aria-hidden="true">
+        <div className={styles.groundPad} />
+      </div>
+    )
+  }
   const name = getLocalizedSpeciesName(mon.dexNum, mon.speciesName, lang)
   const src = mon.spriteSlug
     ? showdownSpriteUrl(mon.spriteSlug, back && !useFallback)
@@ -354,6 +371,7 @@ function BattleSprite({ mon, back, side, activeBeat, instant, lang, t }) {
   const vfxStyle = {
     '--vfx-color': moveColor.bg,
     '--vfx-tint': moveColor.tint,
+    '--anim-scale': speed === '2x' ? 0.5 : 1,
   }
 
   return (
@@ -864,6 +882,7 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                     side="p2"
                     activeBeat={activeBeat}
                     instant={isInstant}
+                    speed={speed}
                     lang={lang}
                     t={t}
                   />
@@ -876,6 +895,7 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                     side="p1"
                     activeBeat={activeBeat}
                     instant={isInstant}
+                    speed={speed}
                     lang={lang}
                     t={t}
                   />
@@ -1088,7 +1108,13 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                       {(!activeReq?.trapped || isForceSwitch) &&
                         p1Side.pokemon.length > 1 && (
                           <div className={styles.switchSection}>
-                            <span className={styles.fieldLabel}>
+                            <span
+                              className={
+                                isForceSwitch
+                                  ? styles.forceSwitchPrompt
+                                  : styles.fieldLabel
+                              }
+                            >
                               {isForceSwitch
                                 ? t.battle.forceSwitchPrompt
                                 : t.battle.switchLabel}
