@@ -599,12 +599,13 @@
 
 /* Pokéball Send-Out & Recall */
 .spriteSendOut .spriteImg {
-  animation: sendOutPop 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: sendOutPop calc(820ms * var(--anim-scale, 1))
+    cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes sendOutPop {
   0%,
-  42% {
+  70% {
     opacity: 0;
     transform: scale(0.15) translateY(18px);
     filter: brightness(2.4);
@@ -625,21 +626,36 @@
   position: absolute;
   z-index: 4;
   pointer-events: none;
-  animation: ballArcIn 420ms ease-out forwards;
+  animation: ballArcIn calc(820ms * var(--anim-scale, 1)) linear forwards;
 }
 
 @keyframes ballArcIn {
   0% {
     opacity: 1;
-    transform: translate(-44px, -42px) scale(0.75) rotate(-180deg);
+    transform: translate(-48px, -46px) scale(0.75) rotate(-180deg);
+    animation-timing-function: ease-out;
   }
-  60% {
+  38% {
     opacity: 1;
-    transform: translate(0, 10px) scale(1) rotate(90deg);
+    transform: translate(0, 12px) scale(1, 0.9) rotate(60deg);
+    animation-timing-function: ease-out;
+  }
+  52% {
+    opacity: 1;
+    transform: translate(5px, -12px) scale(1) rotate(140deg);
+    animation-timing-function: ease-in;
+  }
+  66% {
+    opacity: 1;
+    transform: translate(8px, 12px) scale(1, 0.92) rotate(200deg);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(8px, 12px) scale(1.12) rotate(200deg);
   }
   100% {
     opacity: 0;
-    transform: translate(0, 6px) scale(1.25) rotate(180deg);
+    transform: translate(8px, 8px) scale(1.35) rotate(220deg);
   }
 }
 
@@ -656,16 +672,16 @@
     rgba(254, 202, 202, 0.85) 45%,
     transparent 72%
   );
-  animation: burstFlash 480ms ease-out forwards;
+  animation: burstFlash calc(820ms * var(--anim-scale, 1)) ease-out forwards;
 }
 
 @keyframes burstFlash {
   0%,
-  35% {
+  66% {
     opacity: 0;
     transform: scale(0.2);
   }
-  58% {
+  80% {
     opacity: 0.95;
     transform: scale(1.18);
   }
@@ -1207,6 +1223,12 @@
 .switchSection {
   display: grid;
   gap: 0.4rem;
+}
+
+.forceSwitchPrompt {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--dex-screen-ink, #0f172a);
 }
 
 .switchStrip {
