@@ -102,7 +102,7 @@ export function normalizeEvs(raw) {
 // Imported spreads: trim a total above 508 from the end of the stat order
 export function capEvTotal(evs) {
   if (!evs) return evs
-  for (const k of STAT_KEYS) evs[k] = evs[k] ?? 0
+  for (const k of STAT_KEYS) evs[k] = clampInt(evs[k], EV_MAX_PER_STAT, 0)
   let excess = STAT_KEYS.reduce((sum, k) => sum + evs[k], 0) - EV_MAX_TOTAL
   for (let i = STAT_KEYS.length - 1; i >= 0 && excess > 0; i -= 1) {
     const cut = Math.min(excess, evs[STAT_KEYS[i]])

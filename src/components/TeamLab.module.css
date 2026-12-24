@@ -1438,7 +1438,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 0.4rem;
-  margin-bottom: 0.4rem;
+  margin: 0.4rem 0;
   min-width: 0;
 }
 

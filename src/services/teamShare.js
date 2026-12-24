@@ -55,9 +55,6 @@ function formatShowdownSpecies(member) {
   return suffix ? `${baseName}-${capitalizeHyphenated(suffix)}` : baseName
 }
 
-/**
- * Exports a team into Pokémon Showdown-compatible paste format.
- */
 const STAT_LABELS = {
   hp: 'HP',
   atk: 'Atk',

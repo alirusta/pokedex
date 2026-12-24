@@ -225,12 +225,18 @@ export function useTeams(defaultTeamName, initialSharedTeam = null) {
   }
 
   // Replaces every saved team with the imported ones
-  function replaceAllTeams(newTeams) {
+  function replaceAllTeams(newTeams, activeIndex = 0) {
     const created = newTeams.map((team) =>
       createTeam(team.name, team.members, team.edition),
     )
     if (!created.length) return
-    setState({ teams: created, activeId: created[0].id })
+    const idx =
+      Number.isInteger(activeIndex) &&
+      activeIndex >= 0 &&
+      activeIndex < created.length
+        ? activeIndex
+        : 0
+    setState({ teams: created, activeId: created[idx].id })
   }
 
   function replaceActiveMembers(members) {

@@ -123,7 +123,8 @@ export function TeamShareDialog({
       ...tm,
       name: tm.name || t.lab.importedTeamName,
     }))
-    if (mode === 'replace') onReplaceAllTeams(imported)
+    if (mode === 'replace')
+      onReplaceAllTeams(imported, detected.activeIndex ?? 0)
     else onImportTeams(imported)
     onClose()
   }
@@ -134,6 +135,7 @@ export function TeamShareDialog({
     if (!file) return
     setConfirmReplaceAll(false)
     if (file.size > MAX_FILE_BYTES) {
+      setImportText('')
       setError(t.lab.fileTooLarge)
       return
     }
@@ -142,6 +144,7 @@ export function TeamShareDialog({
       setImportText(text)
       setError(null)
     } catch {
+      setImportText('')
       setError(t.lab.fileReadError)
     }
   }
@@ -395,7 +398,7 @@ export function TeamShareDialog({
               value={importText}
               placeholder={t.lab.importPlaceholder}
               aria-label={t.lab.importTab}
-              rows={9}
+              rows={6}
               onChange={(e) => {
                 setImportText(e.target.value)
                 setConfirmReplaceAll(false)
