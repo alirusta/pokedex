@@ -399,7 +399,10 @@ function BattleSprite({
 
       {isSendOut && (
         <>
-          <span className={styles.pokeballThrow} aria-hidden="true">
+          <span
+            className={`${styles.pokeballThrow}${side === 'p2' ? ` ${styles.pokeballFromRight}` : ''}`}
+            aria-hidden="true"
+          >
             <PokeballSvg />
           </span>
           <span className={styles.pokeballBurst} aria-hidden="true" />
@@ -409,7 +412,10 @@ function BattleSprite({
       {isRecall && (
         <>
           <span className={styles.recallBeam} aria-hidden="true" />
-          <span className={styles.pokeballRecall} aria-hidden="true">
+          <span
+            className={`${styles.pokeballRecall}${side === 'p2' ? ` ${styles.pokeballFromRight}` : ''}`}
+            aria-hidden="true"
+          >
             <PokeballSvg />
           </span>
         </>

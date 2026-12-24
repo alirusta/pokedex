@@ -598,6 +598,11 @@
 }
 
 /* Pokéball Send-Out & Recall */
+/* Opponent balls mirror horizontally: --ball-dir -1 flips X offsets and spin. */
+.pokeballFromRight {
+  --ball-dir: -1;
+}
+
 .spriteSendOut .spriteImg {
   animation: sendOutPop calc(820ms * var(--anim-scale, 1))
     cubic-bezier(0.16, 1, 0.3, 1);
@@ -632,30 +637,36 @@
 @keyframes ballArcIn {
   0% {
     opacity: 1;
-    transform: translate(-48px, -46px) scale(0.75) rotate(-180deg);
+    transform: translate(calc(-48px * var(--ball-dir, 1)), -46px) scale(0.75)
+      rotate(calc(-180deg * var(--ball-dir, 1)));
     animation-timing-function: ease-out;
   }
   38% {
     opacity: 1;
-    transform: translate(0, 12px) scale(1, 0.9) rotate(60deg);
+    transform: translate(0, 12px) scale(1, 0.9)
+      rotate(calc(60deg * var(--ball-dir, 1)));
     animation-timing-function: ease-out;
   }
   52% {
     opacity: 1;
-    transform: translate(5px, -12px) scale(1) rotate(140deg);
+    transform: translate(calc(5px * var(--ball-dir, 1)), -12px) scale(1)
+      rotate(calc(140deg * var(--ball-dir, 1)));
     animation-timing-function: ease-in;
   }
   66% {
     opacity: 1;
-    transform: translate(8px, 12px) scale(1, 0.92) rotate(200deg);
+    transform: translate(calc(8px * var(--ball-dir, 1)), 12px) scale(1, 0.92)
+      rotate(calc(200deg * var(--ball-dir, 1)));
   }
   80% {
     opacity: 1;
-    transform: translate(8px, 12px) scale(1.12) rotate(200deg);
+    transform: translate(calc(8px * var(--ball-dir, 1)), 12px) scale(1.12)
+      rotate(calc(200deg * var(--ball-dir, 1)));
   }
   100% {
     opacity: 0;
-    transform: translate(8px, 8px) scale(1.35) rotate(220deg);
+    transform: translate(calc(8px * var(--ball-dir, 1)), 8px) scale(1.35)
+      rotate(calc(220deg * var(--ball-dir, 1)));
   }
 }
 
@@ -763,7 +774,8 @@
   }
   100% {
     opacity: 0;
-    transform: translate(-44px, -24px) scale(0.7) rotate(-140deg);
+    transform: translate(calc(-44px * var(--ball-dir, 1)), -24px) scale(0.7)
+      rotate(calc(-140deg * var(--ball-dir, 1)));
   }
 }
 
