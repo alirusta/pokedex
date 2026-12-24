@@ -280,6 +280,15 @@
   cursor: pointer;
 }
 
+.toolBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.toolBtn:disabled:hover {
+  filter: none;
+}
+
 .toolBtnActive {
   background: #0284c7;
   border-color: #0284c7;

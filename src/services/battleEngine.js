@@ -67,7 +67,13 @@ function resolveSimSpecies(dex, member) {
   if (entry?.names?.en) candidates.push(entry.names.en)
 
   for (const raw of candidates) {
-    const sp = dex.species.get(raw)
+    let sp = dex.species.get(raw)
+    // PokéAPI names gendered forms "-male" / "-female"; the sim uses the base name / "-F"
+    if (!sp?.exists && typeof raw === 'string') {
+      if (raw.endsWith('-male')) sp = dex.species.get(raw.slice(0, -5))
+      else if (raw.endsWith('-female'))
+        sp = dex.species.get(`${raw.slice(0, -7)}-f`)
+    }
     if (sp?.exists) return sp
   }
   return dex.species.get('Pikachu')
