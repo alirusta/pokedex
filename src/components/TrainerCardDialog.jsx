@@ -62,6 +62,7 @@ export function TrainerCardDialog({
 }) {
   const tc = t.battle.trainerCard
   const dialogRef = useRef(null)
+  const skipBlurRef = useRef(false)
   const [selected, setSelected] = useState(
     initialBadgeId && BADGE_META[initialBadgeId]
       ? initialBadgeId
@@ -123,6 +124,12 @@ export function TrainerCardDialog({
       aria-labelledby="trainer-card-title"
       onCancel={(e) => {
         e.preventDefault()
+        if (editing) {
+          skipBlurRef.current = true
+          setDraft(card.trainerName)
+          setEditing(false)
+          return
+        }
         onClose()
       }}
       onClick={(e) => {
@@ -172,10 +179,18 @@ export function TrainerCardDialog({
                       aria-label={tc.nameLabel}
                       autoFocus
                       onChange={(e) => setDraft(e.target.value)}
-                      onBlur={commitName}
+                      onBlur={() => {
+                        if (skipBlurRef.current) {
+                          skipBlurRef.current = false
+                          return
+                        }
+                        commitName()
+                      }}
                       onKeyDown={(e) => {
                         if (e.key === 'Escape') {
+                          e.preventDefault()
                           e.stopPropagation()
+                          skipBlurRef.current = true
                           setDraft(card.trainerName)
                           setEditing(false)
                         }
@@ -307,7 +322,7 @@ export function TrainerCardDialog({
                   className={`${styles.status} ${record ? styles.statusEarned : ''}`}
                 >
                   {record
-                    ? `${tc.defeated} · ×${record.wins} ${tc.winsShort} · ${tc.firstBeaten} ${firstDate}`
+                    ? `${tc.defeated} · ${record.wins} ${record.wins === 1 ? tc.winOne : tc.winsShort} · ${tc.firstBeaten} ${firstDate}`
                     : tc.locked}
                 </span>
                 {formatBits && (

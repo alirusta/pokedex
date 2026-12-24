@@ -113,7 +113,8 @@ function sanitize(raw) {
   if (defeated && typeof defeated === 'object' && !Array.isArray(defeated)) {
     for (const [id, rec] of Object.entries(defeated)) {
       if (!Object.hasOwn(BADGE_META, id)) continue
-      if (!rec || typeof rec !== 'object' || !isCount(rec.wins)) continue
+      if (!rec || typeof rec !== 'object' || !isCount(rec.wins) || rec.wins < 1)
+        continue
       const formats = {}
       for (const fmt of ['6v6', '1v1']) {
         if (isCount(rec.formats?.[fmt])) formats[fmt] = rec.formats[fmt]

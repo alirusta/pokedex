@@ -1688,7 +1688,10 @@ export default function BattleArena({
                               lastBadgeEvent.trainerId
                             ],
                           )
-                        : t.battle.trainerCard.badgeRepeat
+                        : (lastBadgeEvent.wins === 1
+                            ? t.battle.trainerCard.badgeRepeatOne
+                            : t.battle.trainerCard.badgeRepeat
+                          )
                             .replace(
                               '{name}',
                               t.battle.trainerCard.badges[

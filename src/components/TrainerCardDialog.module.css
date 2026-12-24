@@ -136,20 +136,28 @@
 
 .smallBtn,
 .dangerBtn {
-  border: 1px solid #cbd5e1;
+  border: 1px solid rgba(253, 230, 138, 0.45);
   border-radius: 999px;
-  background: #ffffff;
-  color: #0f172a;
-  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fef3c7;
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 0.25rem 0.65rem;
+  padding: 0.24rem 0.65rem;
   cursor: pointer;
+}
+
+.smallBtn:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .dangerBtn {
   background: #b91c1c;
-  border-color: #b91c1c;
+  border-color: #f87171;
   color: #ffffff;
+}
+
+.dangerBtn:hover {
+  background: #dc2626;
 }
 
 .progressRow {
