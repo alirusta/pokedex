@@ -250,7 +250,7 @@ export function TeamShareDialog({
   return (
     <dialog
       ref={dialogRef}
-      className={styles.dialog}
+      className={styles.dialog + ' ' + styles.shareDialog}
       aria-label={t.lab.exportImport}
       onCancel={(e) => {
         e.preventDefault()
@@ -405,7 +405,7 @@ export function TeamShareDialog({
                 if (error) setError(null)
               }}
             />
-            <div className={styles.shareActions + ' ' + styles.uploadRow}>
+            <div className={styles.shareActions}>
               <button type="button" onClick={() => fileRef.current?.click()}>
                 {t.lab.uploadFile}
               </button>
