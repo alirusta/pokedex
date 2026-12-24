@@ -8,6 +8,12 @@ import {
   getLocalizedSpeciesName,
   showdownSpriteUrl,
 } from '../services/battlePresets'
+import {
+  AVATAR_SPRITES,
+  AVATAR_STORAGE_KEY,
+  TRAINER_GROUPS,
+  trainerSpriteUrl,
+} from '../services/battleTrainers'
 import { RotomChassisTop } from './RotomHardware'
 import { TypeIcon } from './TypeIcon'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
@@ -16,6 +22,18 @@ import styles from './BattleArena.module.css'
 
 // Short pause between completed turn playback and next Auto-Battle AI decision
 const AUTO_DELAY_MS = { '1x': 260, '2x': 120, instant: 0 }
+
+const INTRO_MS = 1000
+
+function readAvatar() {
+  try {
+    return window.localStorage.getItem(AVATAR_STORAGE_KEY) === 'female'
+      ? 'female'
+      : 'male'
+  } catch {
+    return 'male'
+  }
+}
 
 function hpColorClass(pct) {
   if (pct > 50) return styles.hpHigh
@@ -52,6 +70,122 @@ function PokeballSvg() {
       <circle cx="16" cy="16" r="1.6" fill="#94a3b8" />
     </svg>
   )
+}
+
+// Pixel trainer portrait with a small Pokéball badge if the sprite fails to load
+function TrainerSprite({ slug, alt, size = 68, className = '' }) {
+  const [failedSlug, setFailedSlug] = useState(null)
+  const cls = `${styles.trainerSprite} ${className}`
+  if (failedSlug === slug) {
+    return (
+      <svg
+        viewBox="0 0 32 32"
+        width={size}
+        height={size}
+        className={cls}
+        role="img"
+        aria-label={alt}
+      >
+        <circle
+          cx="16"
+          cy="16"
+          r="14"
+          fill="#ffffff"
+          stroke="#0f172a"
+          strokeWidth="2.5"
+        />
+        <path
+          d="M2 16 A14 14 0 0 1 30 16 Z"
+          fill="#dc2626"
+          stroke="#0f172a"
+          strokeWidth="2.5"
+        />
+        <line
+          x1="2"
+          y1="16"
+          x2="30"
+          y2="16"
+          stroke="#0f172a"
+          strokeWidth="2.5"
+        />
+        <circle
+          cx="16"
+          cy="16"
+          r="4.5"
+          fill="#ffffff"
+          stroke="#0f172a"
+          strokeWidth="2.5"
+        />
+      </svg>
+    )
+  }
+  return (
+    <img
+      src={trainerSpriteUrl(slug)}
+      alt={alt}
+      width={size}
+      height={size}
+      className={cls}
+      onError={() => setFailedSlug(slug)}
+    />
+  )
+}
+
+function TrainerBadge({ side }) {
+  return (
+    <div className={styles.trainerBadge}>
+      <TrainerSprite slug={side.spriteSlug} alt={side.name} size={68} />
+      <div className={styles.trainerBadgeText}>
+        <strong className={styles.trainerName}>{side.name}</strong>
+        {side.title && (
+          <span className={styles.trainerTitle}>{side.title}</span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// VS intro overlay; click/tap or Enter/Space skips it
+function VsIntro({ intro, speed, onSkip, t }) {
+  return (
+    <button
+      type="button"
+      className={styles.vsIntro}
+      style={{ '--intro-scale': speed === '2x' ? 0.5 : 1 }}
+      onClick={onSkip}
+      aria-label={t.battle.skipIntro}
+    >
+      <span className={`${styles.vsSide} ${styles.vsSideP1}`}>
+        <TrainerSprite slug={intro.p1.spriteSlug} alt="" size={80} />
+        <span className={styles.vsName}>{intro.p1.name}</span>
+      </span>
+      <span className={styles.vsText} aria-hidden="true">
+        {t.battle.vsLabel}
+      </span>
+      <span className={`${styles.vsSide} ${styles.vsSideP2}`}>
+        <TrainerSprite slug={intro.p2.spriteSlug} alt="" size={80} />
+        <span className={styles.vsName}>{intro.p2.name}</span>
+      </span>
+    </button>
+  )
+}
+
+function TrainerOptions({ lang, t }) {
+  const labels = {
+    champions: t.battle.championsGroup,
+    rivals: t.battle.rivalsGroup,
+    elite: t.battle.eliteGroup,
+    gym: t.battle.gymGroup,
+  }
+  return TRAINER_GROUPS.map((group) => (
+    <optgroup key={group.id} label={labels[group.id]}>
+      {group.trainers.map((tr) => (
+        <option key={tr.id} value={tr.id}>
+          {tr.names[lang] || tr.names.en}
+        </option>
+      ))}
+    </optgroup>
+  ))
 }
 
 function ImpactSparkSvg() {
@@ -476,6 +610,10 @@ export default function BattleArena({ t, lang, teams, onReset }) {
         displayName: preset.names[lang] || preset.names.en,
       })
     }
+    for (const tr of TRAINER_GROUPS.flatMap((g) => g.trainers)) {
+      const name = tr.names[lang] || tr.names.en
+      map.set(tr.id, { ...tr, name, displayName: name })
+    }
     return map
   }, [usableSavedTeams, lang])
 
@@ -493,11 +631,14 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   const [battleState, setBattleState] = useState(null)
   const [gimmickOn, setGimmickOn] = useState(false)
   const [inspectedMove, setInspectedMove] = useState(null)
+  const [avatar, setAvatar] = useState(readAvatar)
+  const [intro, setIntro] = useState(null)
 
   const sessionRef = useRef(null)
   const logEndRef = useRef(null)
   const mountedRef = useRef(true)
   const startTokenRef = useRef(0)
+  const introTimerRef = useRef(null)
 
   const resolvedP1Id = allTeamMap.has(p1Id) ? p1Id : defaultP1Id
   const resolvedP2Id = allTeamMap.has(p2Id) ? p2Id : defaultP2Id
@@ -510,6 +651,7 @@ export default function BattleArena({ t, lang, teams, onReset }) {
     return () => {
       mountedRef.current = false
       startTokenRef.current += 1
+      clearTimeout(introTimerRef.current)
       sessionRef.current?.destroy()
       sessionRef.current = null
     }
@@ -518,6 +660,11 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   // Sync live speed changes into the active playback queue (flushes immediately on Instant)
   useEffect(() => {
     sessionRef.current?.setSpeed(speed)
+  }, [speed])
+
+  // Switching to Instant mid-intro skips the VS screen and starts right away
+  useEffect(() => {
+    if (speed === 'instant' && introTimerRef.current) finishIntro()
   }, [speed])
 
   // Auto-scroll battle log to newest line
@@ -569,7 +716,21 @@ export default function BattleArena({ t, lang, teams, onReset }) {
         onStateChange: (snapshot) => setBattleState(snapshot),
       })
       sessionRef.current = session
-      session.start()
+      clearTimeout(introTimerRef.current)
+      if (speed === 'instant') {
+        setIntro(null)
+        session.start()
+      } else {
+        // Hold the first send-outs until the VS intro has played
+        setIntro({
+          p1: trainerSide(selectedP1, true),
+          p2: trainerSide(selectedP2, false),
+        })
+        introTimerRef.current = setTimeout(
+          () => finishIntro(session),
+          speed === '2x' ? INTRO_MS / 2 : INTRO_MS,
+        )
+      }
     } finally {
       if (mountedRef.current && token === startTokenRef.current) {
         setLoadingSim(false)
@@ -577,8 +738,43 @@ export default function BattleArena({ t, lang, teams, onReset }) {
     }
   }
 
+  function finishIntro(session = sessionRef.current) {
+    clearTimeout(introTimerRef.current)
+    introTimerRef.current = null
+    setIntro(null)
+    if (session && session === sessionRef.current) session.start()
+  }
+
+  function handleAvatar(next) {
+    setAvatar(next)
+    try {
+      window.localStorage.setItem(AVATAR_STORAGE_KEY, next)
+    } catch {
+      // Storage blocked: keep the choice for this session only
+    }
+  }
+
+  // Trainer portrait + labels for one side (iconic trainer, or player avatar / opposite rival)
+  function trainerSide(team, isPlayer) {
+    if (team?.trainer) {
+      return {
+        spriteSlug: team.spriteSlug,
+        name: team.names[lang] || team.names.en,
+        title: team.title[lang] || team.title.en,
+      }
+    }
+    const gender = isPlayer ? avatar : avatar === 'male' ? 'female' : 'male'
+    return {
+      spriteSlug: AVATAR_SPRITES[gender],
+      name: isPlayer ? t.battle.trainerLabel : t.battle.rivalLabel,
+      title: team?.displayName || '',
+    }
+  }
+
   function handleNewSetup() {
     startTokenRef.current += 1
+    clearTimeout(introTimerRef.current)
+    setIntro(null)
     sessionRef.current?.destroy()
     sessionRef.current = null
     setBattleState(null)
@@ -648,7 +844,23 @@ export default function BattleArena({ t, lang, teams, onReset }) {
       />
 
       <section className={`${hw.lcd} ${styles.screen}`}>
-        {!battleState ? (
+        {!battleState && intro ? (
+          // Session is created but held until the VS intro finishes
+          <div className={styles.arena}>
+            <div className={`${styles.stage} ${styles.stageIntro}`}>
+              <VsIntro
+                intro={intro}
+                speed={speed}
+                onSkip={() => finishIntro()}
+                t={t}
+              />
+              <div className={styles.stageLane}>
+                <div className={styles.oppRow} />
+                <div className={styles.playerRow} />
+              </div>
+            </div>
+          </div>
+        ) : !battleState ? (
           <div className={styles.setup}>
             <h2 className={styles.setupHeading}>{t.battle.setupTitle}</h2>
 
@@ -681,7 +893,37 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                       </option>
                     ))}
                   </optgroup>
+                  <TrainerOptions lang={lang} t={t} />
                 </select>
+                <TrainerBadge
+                  side={trainerSide(selectedP1, true)}
+                  lang={lang}
+                  t={t}
+                />
+                {!selectedP1?.trainer && (
+                  <div
+                    className={styles.avatarToggle}
+                    role="group"
+                    aria-label={t.battle.trainerLabel}
+                  >
+                    <span className={styles.fieldLabel}>
+                      {t.battle.trainerLabel}
+                    </span>
+                    {['male', 'female'].map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        className={styles.segBtn}
+                        aria-pressed={avatar === g}
+                        onClick={() => handleAvatar(g)}
+                      >
+                        {g === 'male'
+                          ? t.battle.avatarMale
+                          : t.battle.avatarFemale}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <TeamPreviewStrip
                   team={selectedP1}
                   format={format}
@@ -720,7 +962,13 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                       ))}
                     </optgroup>
                   )}
+                  <TrainerOptions lang={lang} t={t} />
                 </select>
+                <TrainerBadge
+                  side={trainerSide(selectedP2, false)}
+                  lang={lang}
+                  t={t}
+                />
                 <TeamPreviewStrip
                   team={selectedP2}
                   format={format}
@@ -842,6 +1090,14 @@ export default function BattleArena({ t, lang, teams, onReset }) {
             </div>
 
             <div className={styles.stage}>
+              {intro && (
+                <VsIntro
+                  intro={intro}
+                  speed={speed}
+                  onSkip={() => finishIntro()}
+                  t={t}
+                />
+              )}
               <div className={styles.stageLane}>
                 {showSpecialBeam && (
                   <div
@@ -927,7 +1183,23 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                 }`}
                 role="status"
               >
-                <div>
+                <TrainerSprite
+                  slug={
+                    (battleState.winner === 'p2'
+                      ? trainerSide(selectedP2, false)
+                      : trainerSide(selectedP1, true)
+                    ).spriteSlug
+                  }
+                  alt={
+                    (battleState.winner === 'p2'
+                      ? trainerSide(selectedP2, false)
+                      : trainerSide(selectedP1, true)
+                    ).name
+                  }
+                  size={64}
+                  className={styles.resultSprite}
+                />
+                <div className={styles.resultText}>
                   <strong className={styles.resultTitle}>
                     {battleState.winner === 'p1'
                       ? t.battle.victory
