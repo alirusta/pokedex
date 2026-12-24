@@ -1826,6 +1826,16 @@
   color: #78350f;
 }
 
+.itemPillActive {
+  border-color: #0f172a;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.14);
+}
+
+.itemPillLocked.itemPillActive {
+  border-color: #92400e;
+  box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.22);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .itemPill:hover {
     border-color: #0f172a;
@@ -1844,6 +1854,7 @@
 }
 
 .itemInfoBar {
+  width: 100%;
   max-width: 680px;
   margin: 0.5rem auto 0;
   padding: 0.5rem 0.65rem;
@@ -1851,7 +1862,13 @@
   background: #f8fafc;
   border: 1px solid #cbd5e1;
   display: grid;
+  justify-items: center;
   gap: 0.2rem;
+  text-align: center;
+}
+
+.itemInfoBar .moveInfoHead {
+  justify-content: center;
 }
 
 .lockChip {

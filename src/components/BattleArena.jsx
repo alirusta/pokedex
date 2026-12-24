@@ -537,14 +537,10 @@ function CombatantHud({
         <div className={styles.itemRow}>
           <button
             type="button"
-            className={`${styles.itemPill} ${choiceLocked ? styles.itemPillLocked : ''}`}
+            className={`${styles.itemPill} ${choiceLocked ? styles.itemPillLocked : ''} ${itemOpen ? styles.itemPillActive : ''}`}
             aria-expanded={itemOpen}
             aria-label={`${t.battle.heldItem}: ${mon.item.name}${choiceLocked ? ` (${t.battle.choiceLocked})` : ''}`}
-            onMouseEnter={() => onItemInfo(isPlayer ? 'p1' : 'p2', 'hover')}
-            onMouseLeave={() => onItemInfo(null, 'hover')}
-            onFocus={() => onItemInfo(isPlayer ? 'p1' : 'p2', 'hover')}
-            onBlur={() => onItemInfo(null, 'hover')}
-            onClick={() => onItemInfo(isPlayer ? 'p1' : 'p2', 'tap')}
+            onClick={() => onItemInfo(isPlayer ? 'p1' : 'p2')}
           >
             <span aria-hidden="true">{choiceLocked ? '🔒' : '◈'}</span>
             <span className={styles.itemName}>{mon.item.name}</span>
@@ -795,7 +791,6 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   const [randomP2, setRandomP2] = useState(null)
   const [randomBusy, setRandomBusy] = useState({ p1: false, p2: false })
   // Held-item info: hover/focus wins over a tapped pill
-  const [itemHover, setItemHover] = useState(null)
   const [itemPinned, setItemPinned] = useState(null)
 
   const sessionRef = useRef(null)
@@ -910,7 +905,6 @@ export default function BattleArena({ t, lang, teams, onReset }) {
     sessionRef.current = null
     setGimmickOn(false)
     setInspectedMove(null)
-    setItemHover(null)
     setItemPinned(null)
     setLoadingSim(true)
     try {
@@ -995,7 +989,6 @@ export default function BattleArena({ t, lang, teams, onReset }) {
     clearTimeout(introTimerRef.current)
     introTimerRef.current = null
     setIntro(null)
-    setItemHover(null)
     setItemPinned(null)
     sessionRef.current?.destroy()
     sessionRef.current = null
@@ -1048,16 +1041,12 @@ export default function BattleArena({ t, lang, teams, onReset }) {
 
   const activeInspectedIdx =
     inspectedMove?.requestId === requestId ? inspectedMove.idx : null
-  const shownItemSide = itemHover ?? itemPinned
+  const shownItemSide = itemPinned
   const shownItemMon =
     shownItemSide === 'p1' ? p1Active : shownItemSide === 'p2' ? p2Active : null
   const shownItem = shownItemMon?.item ?? null
 
-  function handleItemInfo(side, kind) {
-    if (kind === 'hover') {
-      setItemHover(side)
-      return
-    }
+  function handleItemInfo(side) {
     setItemPinned((prev) => (prev === side ? null : side))
   }
 
