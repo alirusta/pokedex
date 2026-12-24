@@ -70,6 +70,9 @@ export function exportTeamToShowdown(team) {
       if (member.gmax) {
         lines.push('Gigantamax: Yes')
       }
+      if (member.shiny) {
+        lines.push('Shiny: Yes')
+      }
       for (const moveSlug of member.moves) {
         lines.push(`- ${formatSlug(moveSlug)}`)
       }
@@ -164,6 +167,7 @@ export function parseShowdownTeam(rawText) {
     let abilitySlug = null
     let level = 50
     let gmax = false
+    let shiny = false
     const moves = []
 
     for (let i = 1; i < lines.length; i += 1) {
@@ -173,6 +177,12 @@ export function parseShowdownTeam(rawText) {
         if (val) abilitySlug = val
       } else if (/^level:/i.test(line)) {
         level = clampLevel(line.slice(line.indexOf(':') + 1).trim())
+      } else if (/^shiny:/i.test(line)) {
+        const val = line
+          .slice(line.indexOf(':') + 1)
+          .trim()
+          .toLowerCase()
+        shiny = val === 'yes' || val === 'true' || val === '1'
       } else if (/^gigantamax:/i.test(line)) {
         const val = line
           .slice(line.indexOf(':') + 1)
@@ -188,7 +198,7 @@ export function parseShowdownTeam(rawText) {
           moves.push(moveSlug)
         }
       }
-      // Safely ignore EVs:, IVs:, Nature, Shiny:, Tera Type:, Happiness:, etc.
+      // Safely ignore EVs:, IVs:, Nature, Tera Type:, Happiness:, etc.
     }
 
     const member = createMember(resolvedSlug, {
@@ -197,6 +207,7 @@ export function parseShowdownTeam(rawText) {
       item,
       moves,
       gmax,
+      shiny,
     })
     if (member) {
       members.push(member)
@@ -243,6 +254,7 @@ export function encodeTeamParam(team) {
       if (m.item) compact.i = m.item
       if (m.moves?.length) compact.mv = m.moves.slice(0, MAX_MOVES)
       if (m.gmax) compact.g = 1
+      if (m.shiny) compact.sh = 1
       return compact
     }),
   }
@@ -273,6 +285,7 @@ export function decodeTeamParam(encoded) {
         item: typeof m?.i === 'string' ? m.i : '',
         moves: Array.isArray(m?.mv) ? m.mv : [],
         gmax: Boolean(m?.g),
+        shiny: Boolean(m?.sh),
       })),
     }
     return sanitizeTeam(rawTeam)

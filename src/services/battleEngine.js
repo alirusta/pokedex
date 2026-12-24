@@ -59,6 +59,8 @@ const FALLBACK_STAB_MOVES = {
 
 function resolveSimSpecies(dex, member) {
   const candidates = []
+  // Random teams carry the exact Showdown species (e.g. Tauros-Paldea-Blaze)
+  if (member.simSpecies) candidates.push(member.simSpecies)
   if (member.formSlug) candidates.push(member.formSlug)
   if (member.slug) candidates.push(member.slug)
   const entry = getSpeciesById(member.speciesId)
@@ -136,6 +138,21 @@ export function memberToPokemonSet(dex, member) {
     evs,
     ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
     gigantamax: Boolean(member.gmax),
+    shiny: Boolean(member.shiny),
+  }
+}
+
+const CHOICE_ITEMS = new Set(['choiceband', 'choicescarf', 'choicespecs'])
+
+function itemInfo(dex, itemId) {
+  if (!itemId) return null
+  const it = dex.items.get(itemId)
+  if (!it?.exists) return null
+  return {
+    id: it.id,
+    name: it.name,
+    shortDesc: it.shortDesc || it.desc || '',
+    isChoice: CHOICE_ITEMS.has(it.id),
   }
 }
 
@@ -171,6 +188,7 @@ function applySpeciesForm(mon, dex, speciesName) {
   const changed = sp.name !== mon.speciesName
   mon.speciesName = sp.name
   mon.types = (sp.types ?? mon.types ?? ['Normal']).map((t) => t.toLowerCase())
+  mon.showdownSlug = toShowdownSpriteSlug(sp)
   if (!sp.forme) {
     mon.spriteSlug = null
   } else if (changed || !mon.spriteId || mon.spriteId === mon.dexNum) {
@@ -190,6 +208,8 @@ function makeMonState(dex, member, set) {
     dexNum,
     spriteId,
     spriteSlug: null,
+    showdownSlug: toShowdownSpriteSlug(sp),
+    shiny: Boolean(set.shiny),
     slug: entry?.slug || member.slug || sp.id,
     level: set.level,
     hp: 100,
@@ -199,7 +219,7 @@ function makeMonState(dex, member, set) {
     fainted: false,
     active: false,
     types: (sp.types ?? ['Normal']).map((t) => t.toLowerCase()),
-    item: set.item,
+    item: itemInfo(dex, set.item),
     ability: set.ability,
   }
 }
@@ -326,6 +346,7 @@ export class BattleSession {
       waitingForPlayer: false,
       lastHit: null,
       activeBeat: null,
+      choiceLocked: false,
       log: [],
     }
 
@@ -550,6 +571,7 @@ export class BattleSession {
         if (sp?.exists) {
           applySpeciesForm(target, this.dex, sp.name)
         }
+        target.item = itemInfo(this.dex, p.item)
         return target
       })
       .filter(Boolean)
@@ -559,6 +581,31 @@ export class BattleSession {
       const activeIdx = reordered.findIndex((m) => m.active)
       if (activeIdx >= 0) side.activeIndex = activeIdx
     }
+  }
+
+  // Choice lock: holding a Choice item and the request disables every other usable move
+  _updateChoiceLock(req) {
+    const moves = req.active?.[0]?.moves
+    const side = this.state.sides.p1
+    const active = side.pokemon.find((m) => m.active)
+    let locked = false
+    if (moves?.length > 1 && active?.item?.isChoice && !req.forceSwitch) {
+      const open = moves.filter((m) => !m.disabled)
+      locked = open.length >= 1 && open.length < moves.length
+    }
+    this.state.choiceLocked = locked
+  }
+
+  _monFromIdent(ident) {
+    const { side, name } = parseIdent(ident)
+    const sideObj = this.state.sides[side]
+    if (!sideObj) return null
+    const clean = name.toLowerCase()
+    return (
+      sideObj.pokemon.find((m) => m.speciesName.toLowerCase() === clean) ||
+      sideObj.pokemon[sideObj.activeIndex] ||
+      null
+    )
   }
 
   _findMonIndex(sideId, speciesOrNick) {
@@ -590,6 +637,7 @@ export class BattleSession {
 
       this._flushPendingCallouts()
       this._syncSideFromRequest(sideId, req.side)
+      if (sideId === 'p1') this._updateChoiceLock(req)
 
       if (req.teamPreview) {
         this.stream.write(`>${sideId} default\n`)
@@ -830,6 +878,12 @@ export class BattleSession {
         },
         BEAT_MS.callout,
       )
+      return
+    }
+
+    if (cmd === '-item' || cmd === '-enditem') {
+      const mon = this._monFromIdent(parts[2])
+      if (mon) mon.item = cmd === '-item' ? itemInfo(this.dex, parts[3]) : null
       return
     }
 

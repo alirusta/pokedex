@@ -146,6 +146,7 @@ export function useTeams(defaultTeamName, initialSharedTeam = null) {
           next.trainingPlan = normalizeTrainingPlan(patch.trainingPlan)
         }
         if ('notes' in patch) next.notes = normalizeNotes(patch.notes)
+        if ('shiny' in patch) next.shiny = Boolean(patch.shiny)
         if ('gmax' in patch) {
           const effectiveSlug = m.formSlug || m.slug
           next.gmax = isGmaxEligible(effectiveSlug) && Boolean(patch.gmax)
