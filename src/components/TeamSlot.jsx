@@ -11,6 +11,7 @@ import { getEntryBySlug } from '../services/pokemonSearch'
 import { MAX_MOVES, clampLevel, spriteUrl } from '../services/teams'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import { TypeIcon } from './TypeIcon'
+import { CompetitiveStats } from './CompetitiveStats'
 import styles from './TeamLab.module.css'
 
 /**
@@ -408,6 +409,7 @@ export function TeamSlot({
           </span>
         ) : null}
       </button>
+      <CompetitiveStats member={member} info={info} t={t} onUpdate={onUpdate} />
     </li>
   )
 }

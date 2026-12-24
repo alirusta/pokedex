@@ -127,8 +127,18 @@ export function memberToPokemonSet(dex, member) {
     }
   }
 
-  return {
-    name: '',
+  const ivs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }
+  if (member.ivs) {
+    for (const stat of Object.keys(ivs)) {
+      const value = Number(member.ivs[stat])
+      if (Number.isFinite(value)) {
+        ivs[stat] = Math.min(31, Math.max(0, Math.round(value)))
+      }
+    }
+  }
+
+  const set = {
+    name: member.nickname || '',
     species: species.name,
     item,
     ability,
@@ -136,10 +146,24 @@ export function memberToPokemonSet(dex, member) {
     level,
     nature: nature?.exists ? nature.name : 'Serious',
     evs,
-    ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+    ivs,
     gigantamax: Boolean(member.gmax),
     shiny: Boolean(member.shiny),
   }
+  if (member.gender === 'M' || member.gender === 'F') set.gender = member.gender
+  const happiness = Number(member.happiness)
+  if (
+    member.happiness !== null &&
+    member.happiness !== undefined &&
+    Number.isFinite(happiness)
+  ) {
+    set.happiness = Math.min(255, Math.max(0, Math.round(happiness)))
+  }
+  if (member.teraType) {
+    const tera = dex.types.get(member.teraType)
+    if (tera?.exists) set.teraType = tera.name
+  }
+  return set
 }
 
 const CHOICE_ITEMS = new Set(['choiceband', 'choicescarf', 'choicespecs'])

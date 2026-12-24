@@ -7,9 +7,16 @@ import {
 } from './pokemonSearch'
 import {
   MAX_MOVES,
+  STAT_KEYS,
   TEAM_SIZE,
+  capEvTotal,
   clampLevel,
   createMember,
+  makeId,
+  normalizeGender,
+  normalizeHappiness,
+  normalizeNature,
+  normalizeTeraType,
   sanitizeTeam,
 } from './teams'
 
@@ -51,6 +58,24 @@ function formatShowdownSpecies(member) {
 /**
  * Exports a team into Pokémon Showdown-compatible paste format.
  */
+const STAT_LABELS = {
+  hp: 'HP',
+  atk: 'Atk',
+  def: 'Def',
+  spa: 'SpA',
+  spd: 'SpD',
+  spe: 'Spe',
+}
+
+function formatSpread(spread, fallback) {
+  return STAT_KEYS.filter((k) => (spread[k] ?? fallback) !== fallback)
+    .map((k) => (spread[k] ?? fallback) + ' ' + STAT_LABELS[k])
+    .join(' / ')
+}
+
+/**
+ * Exports a team into Pokémon Showdown-compatible paste format.
+ */
 export function exportTeamToShowdown(team) {
   if (!team || !Array.isArray(team.members) || !team.members.length) return ''
 
@@ -58,14 +83,21 @@ export function exportTeamToShowdown(team) {
     .map((member) => {
       const lines = []
       const speciesName = formatShowdownSpecies(member)
+      const nickname = String(member.nickname ?? '').trim()
+      const gender = normalizeGender(member.gender)
+      let head =
+        nickname && nickname !== speciesName
+          ? nickname + ' (' + speciesName + ')'
+          : speciesName
+      if (gender) head += ' (' + gender + ')'
       const item = String(member.item ?? '').trim()
-      lines.push(item ? `${speciesName} @ ${item}` : speciesName)
+      lines.push(item ? head + ' @ ' + item : head)
 
       if (member.abilitySlug) {
-        lines.push(`Ability: ${formatSlug(member.abilitySlug)}`)
+        lines.push('Ability: ' + formatSlug(member.abilitySlug))
       }
       if (member.level) {
-        lines.push(`Level: ${clampLevel(member.level)}`)
+        lines.push('Level: ' + clampLevel(member.level))
       }
       if (member.gmax) {
         lines.push('Gigantamax: Yes')
@@ -73,11 +105,42 @@ export function exportTeamToShowdown(team) {
       if (member.shiny) {
         lines.push('Shiny: Yes')
       }
+      if (member.teraType) {
+        lines.push('Tera Type: ' + formatSlug(member.teraType))
+      }
+      if (member.evs) {
+        // Keep an explicit all-zero spread so it round-trips as 0 EVs, not unset
+        lines.push('EVs: ' + (formatSpread(member.evs, 0) || '0 HP'))
+      }
+      if (member.nature) {
+        lines.push(member.nature + ' Nature')
+      }
+      if (member.ivs) {
+        const ivs = formatSpread(member.ivs, 31)
+        if (ivs) lines.push('IVs: ' + ivs)
+      }
+      const happiness = normalizeHappiness(member.happiness)
+      if (happiness !== null && happiness !== 255) {
+        lines.push('Happiness: ' + happiness)
+      }
       for (const moveSlug of member.moves) {
-        lines.push(`- ${formatSlug(moveSlug)}`)
+        lines.push('- ' + formatSlug(moveSlug))
       }
       return lines.join('\n')
     })
+    .join('\n\n')
+}
+
+/**
+ * Exports every team as one Showdown box backup (=== Team Name === headers).
+ */
+export function exportAllTeamsToShowdown(teams) {
+  return (teams ?? [])
+    .map((team) => {
+      const body = exportTeamToShowdown(team)
+      return body ? '=== ' + team.name + ' ===\n\n' + body : ''
+    })
+    .filter(Boolean)
     .join('\n\n')
 }
 
@@ -125,12 +188,38 @@ function parseFirstLine(line) {
       : ''
 
   // Strip trailing gender marker (M) or (F) before checking Nickname (Species)
+  const genderMatch = leftRaw.match(/\s*\(([mf])\)\s*$/i)
+  const gender = genderMatch ? genderMatch[1].toUpperCase() : null
   const noGender = leftRaw.replace(/\s*\([mf]\)\s*$/i, '').trim()
 
-  const parenMatch = noGender.match(/\(([^()]+)\)\s*$/)
-  const speciesText = parenMatch ? parenMatch[1].trim() : noGender
+  const parenMatch = noGender.match(/^(.*?)\s*\(([^()]+)\)\s*$/)
+  const speciesText = parenMatch ? parenMatch[2].trim() : noGender
+  const nickname = parenMatch ? parenMatch[1].trim() : ''
 
-  return { speciesText, item }
+  return { speciesText, item, gender, nickname }
+}
+
+const STAT_ALIASES = {
+  hp: 'hp',
+  atk: 'atk',
+  def: 'def',
+  spa: 'spa',
+  spatk: 'spa',
+  spd: 'spd',
+  spdef: 'spd',
+  spe: 'spe',
+}
+
+// "252 Atk / 4 SpD / 252 Spe" -> { atk: 252, spd: 4, spe: 252 } (unlisted stats omitted)
+function parseSpread(text) {
+  const out = {}
+  for (const part of String(text).split('/')) {
+    const m = part.trim().match(/^(\d+)\s+([a-z.\s]+)$/i)
+    if (!m) continue
+    const key = STAT_ALIASES[m[2].toLowerCase().replace(/[^a-z]/g, '')]
+    if (key) out[key] = Number(m[1])
+  }
+  return out
 }
 
 /**
@@ -157,7 +246,12 @@ export function parseShowdownTeam(rawText) {
       .filter(Boolean)
     if (!lines.length) continue
 
-    const { speciesText, item } = parseFirstLine(lines[0])
+    const {
+      speciesText,
+      item,
+      gender: headGender,
+      nickname,
+    } = parseFirstLine(lines[0])
     const resolvedSlug = resolveShowdownSpecies(speciesText)
     if (!resolvedSlug) {
       skipped += 1
@@ -168,6 +262,12 @@ export function parseShowdownTeam(rawText) {
     let level = 50
     let gmax = false
     let shiny = false
+    let nature = null
+    let evs = null
+    let ivs = null
+    let gender = null
+    let happiness = null
+    let teraType = null
     const moves = []
 
     for (let i = 1; i < lines.length; i += 1) {
@@ -197,8 +297,21 @@ export function parseShowdownTeam(rawText) {
         if (moveSlug && !moves.includes(moveSlug) && moves.length < MAX_MOVES) {
           moves.push(moveSlug)
         }
+      } else if (/^evs:/i.test(line)) {
+        evs = parseSpread(line.slice(line.indexOf(':') + 1))
+      } else if (/^ivs:/i.test(line)) {
+        const parsed = parseSpread(line.slice(line.indexOf(':') + 1))
+        ivs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31, ...parsed }
+      } else if (/^tera type:/i.test(line)) {
+        teraType = normalizeTeraType(line.slice(line.indexOf(':') + 1))
+      } else if (/^happiness:/i.test(line)) {
+        happiness = normalizeHappiness(line.slice(line.indexOf(':') + 1).trim())
+      } else if (/^gender:/i.test(line)) {
+        gender = normalizeGender(line.slice(line.indexOf(':') + 1))
+      } else if (/\sNature$/i.test(line)) {
+        nature = normalizeNature(line.replace(/\sNature$/i, '')) ?? nature
       }
-      // Safely ignore EVs:, IVs:, Nature, Tera Type:, Happiness:, etc.
+      // Safely ignore unknown trailing lines (Shiny Type, Hidden Power, etc.)
     }
 
     const member = createMember(resolvedSlug, {
@@ -208,6 +321,13 @@ export function parseShowdownTeam(rawText) {
       moves,
       gmax,
       shiny,
+      nature,
+      evs: capEvTotal(evs),
+      ivs,
+      gender: headGender ?? gender,
+      happiness,
+      teraType,
+      nickname,
     })
     if (member) {
       members.push(member)
@@ -217,6 +337,104 @@ export function parseShowdownTeam(rawText) {
   }
 
   return { members, skipped }
+}
+
+const MULTI_HEADER = /^===\s*(?:\[[^\]]+\]\s*)?(.+?)\s*===\s*$/
+
+/**
+ * Parses a Showdown box/backup paste with === [format] Team Name === headers.
+ * Without headers it falls back to a single team (isMulti: false).
+ */
+export function parseShowdownMultiTeam(rawText) {
+  const text = String(rawText ?? '')
+  const lines = text.split(/\r?\n/)
+  if (!lines.some((l) => MULTI_HEADER.test(l.trim()))) {
+    const single = parseShowdownTeam(text)
+    return {
+      teams: single.members.length
+        ? [{ name: '', members: single.members, skipped: single.skipped }]
+        : [],
+      totalSkipped: single.skipped,
+      isMulti: false,
+    }
+  }
+
+  const sections = []
+  let current = null
+  for (const line of lines) {
+    const header = line.trim().match(MULTI_HEADER)
+    if (header) {
+      current = { name: header[1].trim().slice(0, 40), body: [] }
+      sections.push(current)
+    } else if (current) {
+      current.body.push(line)
+    }
+  }
+
+  const teams = []
+  let totalSkipped = 0
+  for (const section of sections) {
+    const { members, skipped } = parseShowdownTeam(section.body.join('\n'))
+    totalSkipped += skipped
+    if (members.length) {
+      teams.push({ name: section.name || 'Team', members, skipped })
+    }
+  }
+  return { teams, totalSkipped, isMulti: true }
+}
+
+export const BACKUP_FORMAT = 'grand-pokedex-teams-backup'
+
+/**
+ * Full JSON backup of every saved team (including local training plans/notes).
+ */
+export function exportAllTeamsBackup(teamsState) {
+  return JSON.stringify(
+    {
+      format: BACKUP_FORMAT,
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      activeId: teamsState?.activeId ?? null,
+      teams: teamsState?.teams ?? [],
+    },
+    null,
+    2,
+  )
+}
+
+/**
+ * Validates and sanitizes a JSON backup. Returns { teams, skipped, activeIndex }
+ * or { error: 'invalid' | 'format' | 'empty' }. Team ids are regenerated.
+ */
+export function parseTeamsBackupJson(rawText) {
+  let data
+  try {
+    data = JSON.parse(String(rawText ?? ''))
+  } catch {
+    return { error: 'invalid' }
+  }
+  if (!data || typeof data !== 'object' || data.format !== BACKUP_FORMAT) {
+    return { error: 'format' }
+  }
+  if (!Array.isArray(data.teams) || !data.teams.length) {
+    return { error: 'empty' }
+  }
+  const teams = []
+  let skipped = 0
+  let activeIndex = 0
+  for (const raw of data.teams) {
+    const team = sanitizeTeam(raw)
+    if (!team) {
+      skipped += 1
+      continue
+    }
+    if (raw.id && raw.id === data.activeId) activeIndex = teams.length
+    team.id = makeId()
+    team.members = team.members.map((m) => ({ ...m, uid: makeId() }))
+    teams.push(team)
+  }
+  if (!teams.length) return { error: 'empty' }
+  return { teams, skipped, activeIndex }
 }
 
 function bytesToBase64Url(bytes) {
@@ -255,6 +473,15 @@ export function encodeTeamParam(team) {
       if (m.moves?.length) compact.mv = m.moves.slice(0, MAX_MOVES)
       if (m.gmax) compact.g = 1
       if (m.shiny) compact.sh = 1
+      if (m.nature) compact.n = m.nature
+      if (m.evs) compact.ev = STAT_KEYS.map((k) => m.evs[k] ?? 0)
+      if (m.ivs) compact.iv = STAT_KEYS.map((k) => m.ivs[k] ?? 31)
+      if (m.gender) compact.gn = m.gender
+      if (m.happiness !== null && m.happiness !== undefined) {
+        compact.ha = m.happiness
+      }
+      if (m.teraType) compact.tt = m.teraType
+      if (m.nickname) compact.nn = m.nickname
       return compact
     }),
   }
@@ -262,11 +489,20 @@ export function encodeTeamParam(team) {
   return bytesToBase64Url(bytes)
 }
 
+function spreadFromArray(arr) {
+  if (!Array.isArray(arr)) return null
+  const out = {}
+  STAT_KEYS.forEach((k, i) => {
+    out[k] = arr[i]
+  })
+  return out
+}
+
 /**
  * Decodes and sanitizes a ?team= base64url parameter. Returns null if invalid.
  */
 export function decodeTeamParam(encoded) {
-  if (!encoded || typeof encoded !== 'string' || encoded.length > 8192) {
+  if (!encoded || typeof encoded !== 'string' || encoded.length > 16384) {
     return null
   }
   try {
@@ -286,6 +522,13 @@ export function decodeTeamParam(encoded) {
         moves: Array.isArray(m?.mv) ? m.mv : [],
         gmax: Boolean(m?.g),
         shiny: Boolean(m?.sh),
+        nature: typeof m?.n === 'string' ? m.n : null,
+        evs: spreadFromArray(m?.ev),
+        ivs: spreadFromArray(m?.iv),
+        gender: typeof m?.gn === 'string' ? m.gn : null,
+        happiness: typeof m?.ha === 'number' ? m.ha : null,
+        teraType: typeof m?.tt === 'string' ? m.tt : null,
+        nickname: typeof m?.nn === 'string' ? m.nn : '',
       })),
     }
     return sanitizeTeam(rawTeam)
@@ -304,6 +547,11 @@ export function buildTeamShareUrl(team) {
  * Compares two teams by name and member configuration (ignoring random IDs/UIDs)
  * so reopening the same share link avoids duplicate spam.
  */
+function spreadMatch(a, b) {
+  if (!a || !b) return !a && !b
+  return STAT_KEYS.every((k) => a[k] === b[k])
+}
+
 export function teamsMatch(a, b) {
   if (!a || !b) return false
   if (a.name !== b.name) return false
@@ -321,7 +569,15 @@ export function teamsMatch(a, b) {
       (ma.item || '') !== (mb.item || '') ||
       Boolean(ma.gmax) !== Boolean(mb.gmax) ||
       ma.moves.length !== mb.moves.length ||
-      ma.moves.some((mv, idx) => mv !== mb.moves[idx])
+      ma.moves.some((mv, idx) => mv !== mb.moves[idx]) ||
+      Boolean(ma.shiny) !== Boolean(mb.shiny) ||
+      (ma.nature ?? null) !== (mb.nature ?? null) ||
+      (ma.gender ?? null) !== (mb.gender ?? null) ||
+      (ma.happiness ?? null) !== (mb.happiness ?? null) ||
+      (ma.teraType ?? null) !== (mb.teraType ?? null) ||
+      (ma.nickname || '') !== (mb.nickname || '') ||
+      !spreadMatch(ma.evs, mb.evs) ||
+      !spreadMatch(ma.ivs, mb.ivs)
     ) {
       return false
     }

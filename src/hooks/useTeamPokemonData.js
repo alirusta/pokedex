@@ -33,6 +33,7 @@ export function useTeamPokemonData(members) {
             cries: p.cries ?? null,
             evolutionChainUrl: p.evolutionChainUrl ?? null,
             abilities: p.abilities ?? [],
+            stats: p.stats ?? [],
             moves: p.moves ?? [],
           },
         }))

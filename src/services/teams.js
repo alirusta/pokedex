@@ -4,7 +4,9 @@ import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
 
 /*
  * Team schema v1 (shaped so it maps cleanly onto @pkmn/sim sets later):
- * { id, name, members: [{ uid, slug, speciesId, spriteId, formSlug, abilitySlug, level, item, moves, gmax, shiny, trainingPlan, notes }] }
+ * { id, name, members: [{ uid, slug, speciesId, spriteId, formSlug, abilitySlug, level, item, moves, gmax, shiny, trainingPlan, notes,
+ *   nature, evs, ivs, gender, happiness, teraType, nickname }] }
+ * Competitive fields are optional: null (or '' nickname) means unset / game default.
  * trainingPlan/notes are local-only (never in share URLs or Showdown export).
  * slug = base species slug, formSlug = variety slug or null, moves = up to 4 unique move slugs.
  */
@@ -14,6 +16,133 @@ export const MAX_TRAINING_STEPS = 25
 export const MAX_NOTES = 500
 export const TRAINING_KINDS = ['evolution', 'tm', 'levelMove', 'item', 'custom']
 const MAX_STEP_LABEL = 120
+
+export const STAT_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe']
+export const EV_MAX_PER_STAT = 252
+export const EV_MAX_TOTAL = 508
+export const IV_MAX = 31
+export const MAX_NICKNAME = 16
+
+// The 25 natures: [name, boosted stat, lowered stat] (null/null = neutral)
+export const NATURES = [
+  ['Hardy', null, null],
+  ['Lonely', 'atk', 'def'],
+  ['Brave', 'atk', 'spe'],
+  ['Adamant', 'atk', 'spa'],
+  ['Naughty', 'atk', 'spd'],
+  ['Bold', 'def', 'atk'],
+  ['Docile', null, null],
+  ['Relaxed', 'def', 'spe'],
+  ['Impish', 'def', 'spa'],
+  ['Lax', 'def', 'spd'],
+  ['Timid', 'spe', 'atk'],
+  ['Hasty', 'spe', 'def'],
+  ['Serious', null, null],
+  ['Jolly', 'spe', 'spa'],
+  ['Naive', 'spe', 'spd'],
+  ['Modest', 'spa', 'atk'],
+  ['Mild', 'spa', 'def'],
+  ['Quiet', 'spa', 'spe'],
+  ['Bashful', null, null],
+  ['Rash', 'spa', 'spd'],
+  ['Calm', 'spd', 'atk'],
+  ['Gentle', 'spd', 'def'],
+  ['Sassy', 'spd', 'spe'],
+  ['Careful', 'spd', 'spa'],
+  ['Quirky', null, null],
+].map(([name, plus, minus]) => ({ name, plus, minus }))
+
+export const TERA_TYPES = [
+  'normal',
+  'fire',
+  'water',
+  'electric',
+  'grass',
+  'ice',
+  'fighting',
+  'poison',
+  'ground',
+  'flying',
+  'psychic',
+  'bug',
+  'rock',
+  'ghost',
+  'dragon',
+  'dark',
+  'steel',
+  'fairy',
+  'stellar',
+]
+
+export function normalizeNature(raw) {
+  if (typeof raw !== 'string') return null
+  const key = raw.trim().toLowerCase()
+  return NATURES.find((n) => n.name.toLowerCase() === key)?.name ?? null
+}
+
+function clampInt(value, max, fallback) {
+  if (value === '' || value === null || value === undefined) return fallback
+  const num = Math.round(Number(value))
+  return Number.isFinite(num) ? Math.min(max, Math.max(0, num)) : fallback
+}
+
+// Returns null when omitted so legacy teams keep the Battle Arena defaults
+function normalizeSpread(raw, max, missing) {
+  if (!raw || typeof raw !== 'object') return null
+  const out = {}
+  for (const key of STAT_KEYS) out[key] = clampInt(raw[key], max, missing)
+  return out
+}
+
+// EVs: per-stat 0-252. Totals above 508 are kept so the editor can warn.
+export function normalizeEvs(raw) {
+  return normalizeSpread(raw, EV_MAX_PER_STAT, 0)
+}
+
+// Imported spreads: trim a total above 508 from the end of the stat order
+export function capEvTotal(evs) {
+  if (!evs) return evs
+  for (const k of STAT_KEYS) evs[k] = evs[k] ?? 0
+  let excess = STAT_KEYS.reduce((sum, k) => sum + evs[k], 0) - EV_MAX_TOTAL
+  for (let i = STAT_KEYS.length - 1; i >= 0 && excess > 0; i -= 1) {
+    const cut = Math.min(excess, evs[STAT_KEYS[i]])
+    evs[STAT_KEYS[i]] -= cut
+    excess -= cut
+  }
+  return evs
+}
+
+export const normalizeIvs = (raw) => normalizeSpread(raw, IV_MAX, IV_MAX)
+
+export function normalizeGender(raw) {
+  const g = typeof raw === 'string' ? raw.trim().toUpperCase() : ''
+  return g === 'M' || g === 'F' ? g : null
+}
+
+export function normalizeHappiness(raw) {
+  if (raw === '' || raw === null || raw === undefined) return null
+  const num = Math.round(Number(raw))
+  return Number.isFinite(num) ? Math.min(255, Math.max(0, num)) : null
+}
+
+export function normalizeTeraType(raw) {
+  const key = typeof raw === 'string' ? raw.trim().toLowerCase() : ''
+  return TERA_TYPES.includes(key) ? key : null
+}
+
+export function normalizeNickname(raw) {
+  return typeof raw === 'string' ? raw.trim().slice(0, MAX_NICKNAME) : ''
+}
+
+// Gen 3+ stat formula; natureMod is 1.1, 0.9 or 1
+export function calcStatPreview(
+  base,
+  { iv = 31, ev = 0, level = 50, natureMod = 1, isHp = false } = {},
+) {
+  const core = Math.floor(((2 * base + iv + Math.floor(ev / 4)) * level) / 100)
+  if (isHp) return base === 1 ? 1 : core + level + 10
+  return Math.floor((core + 5) * natureMod)
+}
 const TEAMS_KEY = 'pokedex_teams_v1'
 const FAVORITES_KEY = 'pokedex_favorites_v1'
 
@@ -103,6 +232,13 @@ export function createMember(
     shiny = false,
     trainingPlan = [],
     notes = '',
+    nature = null,
+    evs = null,
+    ivs = null,
+    gender = null,
+    happiness = null,
+    teraType = null,
+    nickname = '',
   } = {},
 ) {
   const battleForm = resolveBattleForm(anySlug)
@@ -146,6 +282,13 @@ export function createMember(
     shiny: Boolean(shiny),
     trainingPlan: normalizeTrainingPlan(trainingPlan),
     notes: normalizeNotes(notes),
+    nature: normalizeNature(nature),
+    evs: normalizeEvs(evs),
+    ivs: normalizeIvs(ivs),
+    gender: normalizeGender(gender),
+    happiness: normalizeHappiness(happiness),
+    teraType: normalizeTeraType(teraType),
+    nickname: normalizeNickname(nickname),
   }
 }
 
