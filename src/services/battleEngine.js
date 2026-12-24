@@ -787,6 +787,8 @@ export class BattleSession {
           targetSide: this.lastMoveTargetSide,
           moveName,
           moveType,
+          moveId: moveData?.id || '',
+          basePower: moveData?.basePower || 0,
           category,
           isSelfTarget,
           nonce: this.beatCounter,

@@ -1,6 +1,8 @@
 // Handcrafted retro SFX for the Battle Arena. Everything fails silently when
 // Web Audio or Audio elements are missing (headless / blocked autoplay).
 
+import { IMPACT_RECIPES, buildMoveRecipe } from './battleSfxRecipes'
+
 let ctx = null
 let sfxBus = null
 let masterBus = null
@@ -17,9 +19,17 @@ export function getBattleAudioContext() {
     comp.ratio.value = 6
     comp.connect(ctx.destination)
     masterBus = comp
+    // SFX get their own tuned compressor so music keeps its original bus
+    const sfxComp = ctx.createDynamicsCompressor()
+    sfxComp.threshold.value = -12
+    sfxComp.knee.value = 12
+    sfxComp.ratio.value = 6
+    sfxComp.attack.value = 0.003
+    sfxComp.release.value = 0.15
+    sfxComp.connect(ctx.destination)
     sfxBus = ctx.createGain()
-    sfxBus.gain.value = 0.35
-    sfxBus.connect(comp)
+    sfxBus.gain.value = 0.76
+    sfxBus.connect(sfxComp)
   } catch {
     ctx = null
   }
@@ -59,61 +69,10 @@ const t = (freq, at, dur, type = 'square', gain = 0.5, to) => [
   to,
 ]
 
+// End stingers keep their old loudness after the SFX bus was raised for moves
+const STING_TRIM = 0.35 / 0.76
+
 const SFX = {
-  ballThrow: [
-    t(900, 0, 0.12, 'square', 0.4, 300),
-    t(1400, 0.12, 0.06, 'triangle', 0.4),
-  ],
-  ballRecall: [t(300, 0, 0.16, 'square', 0.4, 1100)],
-  transform: [
-    t(523, 0, 0.1, 'triangle', 0.5),
-    t(659, 0.07, 0.1, 'triangle', 0.5),
-    t(784, 0.14, 0.1, 'triangle', 0.5),
-    t(1047, 0.21, 0.22, 'square', 0.35),
-    t(1568, 0.21, 0.22, 'triangle', 0.25),
-  ],
-  hitNormal: [t(220, 0, 0.12, 'square', 0.55, 90), ['noise', 0, 0.09, 0.5]],
-  hitSuper: [
-    t(260, 0, 0.2, 'square', 0.6, 60),
-    ['noise', 0, 0.18, 0.7],
-    t(130, 0.02, 0.18, 'triangle', 0.5, 50),
-  ],
-  hitResisted: [
-    t(420, 0, 0.08, 'triangle', 0.4, 300),
-    ['noise', 0, 0.04, 0.25],
-  ],
-  crit: [t(2093, 0, 0.06, 'square', 0.35), t(2637, 0.05, 0.12, 'square', 0.35)],
-  miss: [t(1200, 0, 0.18, 'sine', 0.4, 500)],
-  immune: [t(330, 0, 0.07, 'square', 0.35), t(262, 0.08, 0.12, 'square', 0.35)],
-  fail: [t(196, 0, 0.18, 'sawtooth', 0.3, 150)],
-  heal: [
-    t(784, 0, 0.07, 'triangle', 0.5),
-    t(988, 0.06, 0.07, 'triangle', 0.5),
-    t(1319, 0.12, 0.14, 'triangle', 0.5),
-  ],
-  statUp: [t(659, 0, 0.06, 'square', 0.3), t(880, 0.06, 0.09, 'square', 0.3)],
-  statDown: [t(587, 0, 0.06, 'square', 0.3), t(440, 0.06, 0.09, 'square', 0.3)],
-  brn: [t(300, 0, 0.22, 'sawtooth', 0.3, 180), ['noise', 0, 0.2, 0.25]],
-  par: [
-    t(1800, 0, 0.04, 'square', 0.35),
-    t(1500, 0.06, 0.04, 'square', 0.35),
-    t(1900, 0.12, 0.06, 'square', 0.35),
-  ],
-  psn: [
-    t(500, 0, 0.1, 'sine', 0.45, 250),
-    t(460, 0.11, 0.1, 'sine', 0.45, 230),
-  ],
-  frz: [
-    t(2400, 0, 0.08, 'triangle', 0.4),
-    t(2800, 0.07, 0.08, 'triangle', 0.4),
-    t(3200, 0.14, 0.1, 'triangle', 0.35),
-  ],
-  slp: [
-    t(520, 0, 0.1, 'sine', 0.4),
-    t(440, 0.1, 0.1, 'sine', 0.4),
-    t(370, 0.2, 0.12, 'sine', 0.35),
-  ],
-  statusDefault: [t(600, 0, 0.14, 'square', 0.3, 480)],
   victoryFanfare: [
     t(523, 0, 0.12),
     t(523, 0.14, 0.12),
@@ -142,7 +101,7 @@ const SFX = {
   ],
 }
 
-// Subtle per-type flavor on the move beat
+// Kept for hasMoveTypeRecipe; move playback now uses archetype recipes
 export const MOVE_TYPE_RECIPES = {
   normal: [t(660, 0, 0.08, 'square', 0.22)],
   fire: [['noise', 0, 0.16, 0.22], t(500, 0, 0.16, 'sawtooth', 0.18, 900)],
@@ -220,7 +179,7 @@ function getNoise(ctx) {
   return src
 }
 
-function playRecipe(recipe) {
+function playRecipe(recipe, trim = 1) {
   const ctx = getBattleAudioContext()
   const bus = getSfxBus()
   if (!ctx || !bus || !recipe || ctx.state !== 'running') return
@@ -228,7 +187,9 @@ function playRecipe(recipe) {
     const now = ctx.currentTime + 0.01
     for (const n of recipe) {
       const isNoise = n[0] === 'noise'
-      const [at, dur, gain] = isNoise ? [n[1], n[2], n[3]] : [n[1], n[2], n[4]]
+      const [at, dur, gain] = isNoise
+        ? [n[1], n[2], n[3] * trim]
+        : [n[1], n[2], n[4] * trim]
       const env = ctx.createGain()
       const start = now + at
       env.gain.setValueAtTime(0.0001, start)
@@ -254,15 +215,202 @@ function playRecipe(recipe) {
   }
 }
 
+// ---------- upgraded synth primitives ----------
+
+let sfxWhite = null
+let sfxBrown = null
+let pulseWaves = null
+let driveCurve = null
+
+function makeNoise(ctx, brown) {
+  const buf = ctx.createBuffer(
+    1,
+    Math.floor(ctx.sampleRate * 1.4),
+    ctx.sampleRate,
+  )
+  const data = buf.getChannelData(0)
+  let last = 0
+  for (let i = 0; i < data.length; i++) {
+    const w = Math.random() * 2 - 1
+    if (brown) {
+      last = (last + 0.02 * w) / 1.02
+      data[i] = Math.max(-1, Math.min(1, last * 3.5))
+    } else {
+      data[i] = w
+    }
+  }
+  return buf
+}
+
+function sfxNoiseBuffer(ctx, color) {
+  if (color === 'brown') {
+    if (!sfxBrown || sfxBrown.sampleRate !== ctx.sampleRate)
+      sfxBrown = makeNoise(ctx, true)
+    return sfxBrown
+  }
+  if (!sfxWhite || sfxWhite.sampleRate !== ctx.sampleRate)
+    sfxWhite = makeNoise(ctx, false)
+  return sfxWhite
+}
+
+// Game Boy pulse waves (12.5% / 25% duty), built once per context
+function pulseWave(ctx, duty) {
+  if (!pulseWaves || pulseWaves.ctx !== ctx) {
+    const make = (d) => {
+      const n = 32
+      const real = new Float32Array(n)
+      const imag = new Float32Array(n)
+      for (let k = 1; k < n; k++)
+        imag[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * d)
+      return ctx.createPeriodicWave(real, imag)
+    }
+    pulseWaves = { ctx, p12: make(0.125), p25: make(0.25) }
+  }
+  return pulseWaves[duty]
+}
+
+function drive(ctx) {
+  if (!driveCurve) {
+    const n = 512
+    driveCurve = new Float32Array(n)
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / (n - 1) - 1
+      driveCurve[i] = Math.tanh(x * 2) / Math.tanh(2)
+    }
+  }
+  const shaper = ctx.createWaveShaper()
+  shaper.curve = driveCurve
+  return shaper
+}
+
+function startSource(node, start, end) {
+  node.start(start)
+  node.stop(end)
+  track(node)
+}
+
+function playLayers(layers) {
+  const ctx = getBattleAudioContext()
+  const bus = getSfxBus()
+  if (!ctx || !bus || !layers?.length || ctx.state !== 'running') return
+  try {
+    const now = ctx.currentTime + 0.01
+    for (const l of layers) {
+      const start = now + (l.at ?? 0)
+      const dur = Math.max(0.02, l.dur)
+      const end = start + dur
+      const peak = l.g ?? 0.3
+
+      // Envelope: fast attack -> body -> release tail
+      const env = ctx.createGain()
+      const attack = Math.min(0.006, dur * 0.2)
+      env.gain.setValueAtTime(0.0001, start)
+      env.gain.linearRampToValueAtTime(peak, start + attack)
+      if (l.swell) {
+        env.gain.linearRampToValueAtTime(peak, start + dur * 0.5)
+        env.gain.linearRampToValueAtTime(peak * 0.7, start + dur * 0.8)
+      } else {
+        // Explicit sustain point so linearRampToValueAtTime(end) never cancels a setTargetAtTime curve
+        env.gain.linearRampToValueAtTime(peak * 0.68, start + dur * 0.62)
+      }
+      env.gain.linearRampToValueAtTime(0.0001, end)
+      env.connect(bus)
+
+      let head = env
+      if (l.trem) {
+        const tg = ctx.createGain()
+        tg.gain.value = 1 - l.trem.depth / 2
+        const lfo = ctx.createOscillator()
+        lfo.frequency.value = l.trem.rate
+        const depth = ctx.createGain()
+        depth.gain.value = l.trem.depth / 2
+        lfo.connect(depth).connect(tg.gain)
+        tg.connect(head)
+        head = tg
+        startSource(lfo, start, end + 0.02)
+      }
+      if (l.filter) {
+        const [type, f0, f1, q] = l.filter
+        const bq = ctx.createBiquadFilter()
+        bq.type = type
+        bq.Q.value = q ?? 1
+        bq.frequency.setValueAtTime(Math.max(20, f0), start)
+        if (f1 && f1 !== f0) {
+          if (l.sweepPeak) {
+            bq.frequency.exponentialRampToValueAtTime(
+              Math.max(20, f1 * 1.6),
+              start + dur * l.sweepPeak,
+            )
+          }
+          bq.frequency.exponentialRampToValueAtTime(Math.max(20, f1), end)
+        }
+        bq.connect(head)
+        head = bq
+      }
+      if (l.drive) {
+        const sh = drive(ctx)
+        sh.connect(head)
+        head = sh
+      }
+
+      let node
+      if (l.src === 'noise') {
+        node = ctx.createBufferSource()
+        node.buffer = sfxNoiseBuffer(ctx, l.color)
+      } else {
+        node = ctx.createOscillator()
+        if (l.wave === 'p12' || l.wave === 'p25')
+          node.setPeriodicWave(pulseWave(ctx, l.wave))
+        else node.type = l.wave ?? 'square'
+        const f = Math.max(20, l.f ?? 440)
+        node.frequency.setValueAtTime(f, start)
+        if (l.f2)
+          node.frequency.exponentialRampToValueAtTime(Math.max(20, l.f2), end)
+        if (l.vib) {
+          const lfo = ctx.createOscillator()
+          lfo.frequency.value = l.vib.rate
+          const depth = ctx.createGain()
+          depth.gain.value = l.vib.depth
+          lfo.connect(depth).connect(node.frequency)
+          startSource(lfo, start, end + 0.02)
+        }
+        if (l.fm) {
+          const mod = ctx.createOscillator()
+          mod.frequency.setValueAtTime(f * l.fm.ratio, start)
+          if (l.f2)
+            mod.frequency.exponentialRampToValueAtTime(
+              Math.max(20, l.f2 * l.fm.ratio),
+              end,
+            )
+          const depth = ctx.createGain()
+          depth.gain.setValueAtTime(l.fm.depth, start)
+          if (l.fm.depth2)
+            depth.gain.exponentialRampToValueAtTime(l.fm.depth2, end)
+          mod.connect(depth).connect(node.frequency)
+          startSource(mod, start, end + 0.02)
+        }
+      }
+      node.connect(head)
+      startSource(node, start, end + 0.02)
+    }
+  } catch {
+    // Synth unavailable: stay silent
+  }
+}
+
 export function playSfx(name) {
-  playRecipe(SFX[name])
+  if (IMPACT_RECIPES[name]) playLayers(IMPACT_RECIPES[name]())
+  else playRecipe(SFX[name], STING_TRIM)
+}
+
+export function playMoveSfx(beat) {
+  const recipe = buildMoveRecipe(beat)
+  playLayers(recipe.layers)
+  return recipe.cue
 }
 
 export function playMoveTypeSfx(type) {
-  playRecipe(
-    MOVE_TYPE_RECIPES[String(type ?? '').toLowerCase()] ??
-      MOVE_TYPE_RECIPES.normal,
-  )
+  return playMoveSfx({ moveType: type, category: 'Special', basePower: 75 })
 }
 
 export function stopCry() {
@@ -342,8 +490,7 @@ export function playBattleBeatCue(beat, state) {
       playBattleCry(activeDexNum(state, beat.side))
       break
     case 'move':
-      cues.push(`type:${beat.moveType}`)
-      playMoveTypeSfx(beat.moveType)
+      cues.push(playMoveSfx(beat))
       break
     case 'damage': {
       if (!beat.tookDamage) break
