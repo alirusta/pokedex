@@ -194,6 +194,9 @@ export function App() {
                 lang={lang}
                 teams={store.teams}
                 onReset={handleResetToPokedex}
+                isMuted={isMuted}
+                onToggleMute={toggleMute}
+                isActive={mode === 'battleArena'}
               />
             </Suspense>
           </div>

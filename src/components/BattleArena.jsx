@@ -14,6 +14,17 @@ import {
   TRAINER_GROUPS,
   trainerSpriteUrl,
 } from '../services/battleTrainers'
+import {
+  playBattleBeatCue,
+  playSfx,
+  stopBattleSfx,
+  unlockBattleAudio,
+} from '../services/battleAudio'
+import {
+  setMusicEnabled,
+  startBattleMusic,
+  stopBattleMusic,
+} from '../services/battleMusic'
 import { RotomChassisTop } from './RotomHardware'
 import { TypeIcon } from './TypeIcon'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
@@ -737,7 +748,25 @@ function BattleSprite({
   )
 }
 
-export default function BattleArena({ t, lang, teams, onReset }) {
+const MUSIC_STORAGE_KEY = 'pokedex_battle_music_v1'
+
+function readMusicOn() {
+  try {
+    return window.localStorage.getItem(MUSIC_STORAGE_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+export default function BattleArena({
+  t,
+  lang,
+  teams,
+  onReset,
+  isMuted = false,
+  onToggleMute,
+  isActive = true,
+}) {
   const chassisRef = useRef(null)
   useBezelLight(chassisRef)
 
@@ -792,12 +821,19 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   const [randomBusy, setRandomBusy] = useState({ p1: false, p2: false })
   // Held-item info: hover/focus wins over a tapped pill
   const [itemPinned, setItemPinned] = useState(null)
+  const [musicOn, setMusicOn] = useState(readMusicOn)
+  const [pageHidden, setPageHidden] = useState(
+    () => typeof document !== 'undefined' && document.hidden,
+  )
 
   const sessionRef = useRef(null)
   const logEndRef = useRef(null)
   const mountedRef = useRef(true)
   const startTokenRef = useRef(0)
   const introTimerRef = useRef(null)
+  const lastPlayedNonceRef = useRef(0)
+  const fanfarePlayedRef = useRef(false)
+  const musicThemeRef = useRef(undefined)
 
   const resolvedP1Id = allTeamMap.has(p1Id) ? p1Id : defaultP1Id
   const resolvedP2Id = allTeamMap.has(p2Id) ? p2Id : defaultP2Id
@@ -854,8 +890,68 @@ export default function BattleArena({ t, lang, teams, onReset }) {
       clearTimeout(introTimerRef.current)
       sessionRef.current?.destroy()
       sessionRef.current = null
+      stopBattleMusic()
+      stopBattleSfx()
     }
   }, [])
+
+  useEffect(() => {
+    const onVisibility = () => setPageHidden(document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
+  useEffect(() => {
+    setMusicEnabled(musicOn)
+  }, [musicOn])
+
+  // Stop everything when leaving the Battle Arena tab or hiding the page
+  useEffect(() => {
+    if (!isActive || pageHidden) {
+      stopBattleMusic()
+      stopBattleSfx()
+    }
+  }, [isActive, pageHidden])
+
+  useEffect(() => {
+    if (isMuted) stopBattleSfx()
+  }, [isMuted])
+
+  const audioLive = isActive && !pageHidden
+  const battleRunning =
+    Boolean(intro) || (Boolean(battleState) && battleState.status !== 'ended')
+
+  // BGM loops while a battle (or its VS intro) is live; restarts when returning to the tab
+  useEffect(() => {
+    if (musicOn && battleRunning && audioLive && speed !== 'instant') {
+      startBattleMusic(musicThemeRef.current)
+    } else {
+      stopBattleMusic()
+    }
+  }, [musicOn, battleRunning, audioLive, speed])
+
+  // One cue per beat nonce, so re-renders never replay a sound
+  const activeBeatNonce = battleState?.activeBeat?.nonce ?? 0
+  useEffect(() => {
+    const beat = battleState?.activeBeat
+    if (!beat?.nonce || beat.nonce === lastPlayedNonceRef.current) return
+    lastPlayedNonceRef.current = beat.nonce
+    if (isMuted || !audioLive || speed === 'instant') return
+    playBattleBeatCue(beat, battleState)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeBeatNonce])
+
+  // End sting once per finished battle (draw counts as no win for the player)
+  const battleEnded = battleState?.status === 'ended'
+  useEffect(() => {
+    if (!battleEnded || fanfarePlayedRef.current) return
+    fanfarePlayedRef.current = true
+    stopBattleMusic()
+    stopBattleSfx()
+    if (isMuted || !audioLive) return
+    playSfx(battleState.winner === 'p1' ? 'victoryFanfare' : 'defeatSting')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [battleEnded])
 
   // Sync live speed changes into the active playback queue (flushes immediately on Instant)
   useEffect(() => {
@@ -900,6 +996,12 @@ export default function BattleArena({ t, lang, teams, onReset }) {
 
   async function startBattle() {
     if (!selectedP1 || !selectedP2) return
+    // Unlock Web Audio inside the click gesture; BGM theme follows the opponent
+    unlockBattleAudio()
+    stopBattleSfx()
+    musicThemeRef.current = selectedP2.tier
+    lastPlayedNonceRef.current = 0
+    fanfarePlayedRef.current = false
     const token = ++startTokenRef.current
     sessionRef.current?.destroy()
     sessionRef.current = null
@@ -985,6 +1087,8 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   }
 
   function handleNewSetup() {
+    stopBattleMusic()
+    stopBattleSfx()
     startTokenRef.current += 1
     clearTimeout(introTimerRef.current)
     introTimerRef.current = null
@@ -995,6 +1099,16 @@ export default function BattleArena({ t, lang, teams, onReset }) {
     setBattleState(null)
     setGimmickOn(false)
     setInspectedMove(null)
+  }
+
+  function handleToggleMusic() {
+    const next = !musicOn
+    setMusicOn(next)
+    try {
+      window.localStorage.setItem(MUSIC_STORAGE_KEY, String(next))
+    } catch {
+      // Storage blocked: keep the choice for this session only
+    }
   }
 
   function handleMove(index) {
@@ -1316,6 +1430,26 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                     </button>
                   ))}
                 </div>
+
+                <button
+                  type="button"
+                  className={`${styles.toolBtn} ${!isMuted ? styles.toolBtnActive : ''}`}
+                  aria-pressed={!isMuted}
+                  aria-label={t.battle.sfxAria}
+                  onClick={onToggleMute}
+                >
+                  {t.battle.sfxShort}
+                </button>
+
+                <button
+                  type="button"
+                  className={`${styles.toolBtn} ${musicOn ? styles.toolBtnActive : ''}`}
+                  aria-pressed={musicOn}
+                  aria-label={t.battle.musicAria}
+                  onClick={handleToggleMusic}
+                >
+                  {t.battle.musicShort}
+                </button>
 
                 <button
                   type="button"
