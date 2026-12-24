@@ -24,15 +24,35 @@ import styles from './BattleArena.module.css'
 const AUTO_DELAY_MS = { '1x': 260, '2x': 120, instant: 0 }
 
 const INTRO_MS = 1000
+const P2_AVATAR_STORAGE_KEY = 'pokedex_trainer_avatar_p2_v1'
 
-function readAvatar() {
+function readAvatar(key, fallback = 'male') {
   try {
-    return window.localStorage.getItem(AVATAR_STORAGE_KEY) === 'female'
-      ? 'female'
-      : 'male'
+    const val = window.localStorage.getItem(key)
+    if (val === 'male' || val === 'female') return val
+    return fallback
   } catch {
-    return 'male'
+    return fallback
   }
+}
+
+function AvatarToggle({ label, value, onChange, t }) {
+  return (
+    <div className={styles.avatarToggle} role="group" aria-label={label}>
+      <span className={styles.fieldLabel}>{label}</span>
+      {['male', 'female'].map((g) => (
+        <button
+          key={g}
+          type="button"
+          className={styles.segBtn}
+          aria-pressed={value === g}
+          onClick={() => onChange(g)}
+        >
+          {g === 'male' ? t.battle.avatarMale : t.battle.avatarFemale}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 function hpColorClass(pct) {
@@ -293,6 +313,44 @@ function formatLogEntry(entry, lang, t) {
   }
 }
 
+function PreviewSprite({ spriteId, speciesId, shiny, alt }) {
+  const [fallback, setFallback] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const imgRef = useRef(null)
+  const src = fallback
+    ? frontSpriteUrl(speciesId)
+    : frontSpriteUrl(spriteId, shiny)
+
+  useEffect(() => {
+    const img = imgRef.current
+    if (img?.complete && img.naturalWidth > 0) setLoaded(true)
+  }, [src])
+
+  return (
+    <>
+      {!loaded && <span className={styles.previewSpinner} aria-hidden="true" />}
+      <img
+        ref={imgRef}
+        src={src}
+        alt={alt}
+        width="40"
+        height="40"
+        loading="lazy"
+        className={loaded ? undefined : styles.previewImgHidden}
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          if (!fallback) {
+            setFallback(true)
+            setLoaded(false)
+          } else {
+            setLoaded(false)
+          }
+        }}
+      />
+    </>
+  )
+}
+
 function TeamPreviewStrip({
   team,
   format,
@@ -334,16 +392,12 @@ function TeamPreviewStrip({
                   aria-label={m.shiny ? `${label} (${t.shinyLabel})` : label}
                   onClick={() => onSelectFighter(idx)}
                 >
-                  <img
-                    src={frontSpriteUrl(id, m.shiny)}
+                  <PreviewSprite
+                    key={`${id}-${m.shiny ? 1 : 0}`}
+                    spriteId={id}
+                    speciesId={m.speciesId}
+                    shiny={m.shiny}
                     alt=""
-                    width="40"
-                    height="40"
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null
-                      e.currentTarget.src = frontSpriteUrl(m.speciesId)
-                    }}
                   />
                   {m.shiny && (
                     <span className={styles.shinyMark} aria-hidden="true">
@@ -353,16 +407,12 @@ function TeamPreviewStrip({
                 </button>
               ) : (
                 <>
-                  <img
-                    src={frontSpriteUrl(id, m.shiny)}
+                  <PreviewSprite
+                    key={`${id}-${m.shiny ? 1 : 0}`}
+                    spriteId={id}
+                    speciesId={m.speciesId}
+                    shiny={m.shiny}
                     alt={label}
-                    width="40"
-                    height="40"
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null
-                      e.currentTarget.src = frontSpriteUrl(m.speciesId)
-                    }}
                   />
                   {m.shiny && (
                     <span
@@ -733,7 +783,13 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   const [battleState, setBattleState] = useState(null)
   const [gimmickOn, setGimmickOn] = useState(false)
   const [inspectedMove, setInspectedMove] = useState(null)
-  const [avatar, setAvatar] = useState(readAvatar)
+  const [avatar, setAvatar] = useState(() => readAvatar(AVATAR_STORAGE_KEY))
+  const [p2Avatar, setP2Avatar] = useState(() =>
+    readAvatar(
+      P2_AVATAR_STORAGE_KEY,
+      readAvatar(AVATAR_STORAGE_KEY) === 'male' ? 'female' : 'male',
+    ),
+  )
   const [intro, setIntro] = useState(null)
   const [randomP1, setRandomP1] = useState(null)
   const [randomP2, setRandomP2] = useState(null)
@@ -906,16 +962,18 @@ export default function BattleArena({ t, lang, teams, onReset }) {
     if (session && session === sessionRef.current) session.start()
   }
 
-  function handleAvatar(next) {
-    setAvatar(next)
+  function handleAvatar(side, next) {
+    const key = side === 'p1' ? AVATAR_STORAGE_KEY : P2_AVATAR_STORAGE_KEY
+    if (side === 'p1') setAvatar(next)
+    else setP2Avatar(next)
     try {
-      window.localStorage.setItem(AVATAR_STORAGE_KEY, next)
+      window.localStorage.setItem(key, next)
     } catch {
       // Storage blocked: keep the choice for this session only
     }
   }
 
-  // Trainer portrait + labels for one side (iconic trainer, or player avatar / opposite rival)
+  // Trainer portrait + labels for one side (iconic trainer, or chosen avatar)
   function trainerSide(team, isPlayer) {
     if (team?.trainer) {
       return {
@@ -924,7 +982,7 @@ export default function BattleArena({ t, lang, teams, onReset }) {
         title: team.title[lang] || team.title.en,
       }
     }
-    const gender = isPlayer ? avatar : avatar === 'male' ? 'female' : 'male'
+    const gender = isPlayer ? avatar : p2Avatar
     return {
       spriteSlug: AVATAR_SPRITES[gender],
       name: isPlayer ? t.battle.trainerLabel : t.battle.rivalLabel,
@@ -1089,28 +1147,12 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                   t={t}
                 />
                 {!selectedP1?.trainer && (
-                  <div
-                    className={styles.avatarToggle}
-                    role="group"
-                    aria-label={t.battle.trainerLabel}
-                  >
-                    <span className={styles.fieldLabel}>
-                      {t.battle.trainerLabel}
-                    </span>
-                    {['male', 'female'].map((g) => (
-                      <button
-                        key={g}
-                        type="button"
-                        className={styles.segBtn}
-                        aria-pressed={avatar === g}
-                        onClick={() => handleAvatar(g)}
-                      >
-                        {g === 'male'
-                          ? t.battle.avatarMale
-                          : t.battle.avatarFemale}
-                      </button>
-                    ))}
-                  </div>
+                  <AvatarToggle
+                    label={t.battle.trainerLabel}
+                    value={avatar}
+                    onChange={(g) => handleAvatar('p1', g)}
+                    t={t}
+                  />
                 )}
                 <TeamPreviewStrip
                   team={selectedP1}
@@ -1168,6 +1210,14 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                   onRoll={(mode) => rollRandom('p2', mode)}
                   t={t}
                 />
+                {!selectedP2?.trainer && (
+                  <AvatarToggle
+                    label={t.battle.rivalLabel}
+                    value={p2Avatar}
+                    onChange={(g) => handleAvatar('p2', g)}
+                    t={t}
+                  />
+                )}
                 <TeamPreviewStrip
                   team={selectedP2}
                   format={format}
