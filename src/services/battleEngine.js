@@ -116,6 +116,15 @@ export function memberToPokemonSet(dex, member) {
 
   const level = Math.min(100, Math.max(1, Number(member.level) || 50))
 
+  // Iconic trainers bring their own nature/EVs; Team Lab members keep the defaults
+  const nature = dex.natures.get(member.nature)
+  const evs = { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 }
+  if (member.evs) {
+    for (const stat of Object.keys(evs)) {
+      evs[stat] = Math.min(252, Math.max(0, Number(member.evs[stat]) || 0))
+    }
+  }
+
   return {
     name: '',
     species: species.name,
@@ -123,8 +132,8 @@ export function memberToPokemonSet(dex, member) {
     ability,
     moves,
     level,
-    nature: 'Serious',
-    evs: { hp: 85, atk: 85, def: 85, spa: 85, spd: 85, spe: 85 },
+    nature: nature?.exists ? nature.name : 'Serious',
+    evs,
     ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
     gigantamax: Boolean(member.gmax),
   }

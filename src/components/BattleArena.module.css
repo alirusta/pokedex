@@ -268,6 +268,10 @@
   overflow: hidden;
 }
 
+.stageIntro {
+  min-height: clamp(150px, 30vw, 230px);
+}
+
 .stageLane {
   position: relative;
   max-width: 680px;
@@ -1500,5 +1504,183 @@
   .statusAura,
   .statusHaze {
     display: none;
+  }
+}
+
+/* Iconic trainers: pixel portraits */
+.trainerSprite {
+  flex: 0 0 auto;
+  object-fit: contain;
+  object-position: bottom center;
+  image-rendering: pixelated;
+}
+
+.trainerBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.3rem 0.5rem;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+
+.trainerBadgeText {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.trainerName {
+  font-size: 0.9rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.trainerTitle {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.avatarToggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.avatarToggle .fieldLabel {
+  margin-right: 0.2rem;
+}
+
+/* VS intro overlay */
+.vsIntro {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 3vw, 1.5rem);
+  padding: 0.5rem;
+  border: 0;
+  cursor: pointer;
+  color: #f8fafc;
+  background: linear-gradient(110deg, #1d4ed8 0%, #1e293b 50%, #b91c1c 100%);
+  animation: vsIntroOut calc(1000ms * var(--intro-scale, 1)) ease forwards;
+}
+
+.vsSide {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  max-width: 40%;
+}
+
+.vsSide .trainerSprite {
+  width: clamp(56px, 16vw, 80px);
+  height: clamp(56px, 16vw, 80px);
+}
+
+.vsSideP1 {
+  animation: vsSlideLeft calc(1000ms * var(--intro-scale, 1))
+    cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vsSideP2 {
+  animation: vsSlideRight calc(1000ms * var(--intro-scale, 1))
+    cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vsName {
+  font-size: clamp(0.7rem, 2.4vw, 0.9rem);
+  font-weight: 800;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.vsText {
+  font-size: clamp(1.3rem, 5vw, 2.2rem);
+  font-weight: 900;
+  font-style: italic;
+  color: #fde047;
+  text-shadow: 2px 2px 0 #0f172a;
+}
+
+@keyframes vsSlideLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-60%);
+  }
+  30%,
+  80% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+@keyframes vsSlideRight {
+  0% {
+    opacity: 0;
+    transform: translateX(60%);
+  }
+  30%,
+  80% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+@keyframes vsIntroOut {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Result banner trainer */
+.resultSprite {
+  width: 64px;
+  height: 64px;
+}
+
+.resultText {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vsSideP1,
+  .vsSideP2 {
+    animation: none;
+  }
+
+  .vsIntro {
+    animation: vsIntroFade calc(1000ms * var(--intro-scale, 1)) ease forwards;
+  }
+}
+
+@keyframes vsIntroFade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
