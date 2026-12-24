@@ -50,6 +50,7 @@ export function App() {
   const [teamNotice, setTeamNotice] = useState(() =>
     initialTeamShare ? { kind: initialTeamShare.kind } : null,
   )
+  const [searchResetKey, setSearchResetKey] = useState(0)
 
   // Rotom flash + cry only on Search and Random, never Prev/Next
   // Shiny face lasts ~1.2 s so even instant cached results show it
@@ -138,6 +139,7 @@ export function App() {
   // Closing hides the Close button, so move keyboard focus back to the search field
   function handleClose() {
     close()
+    setSearchResetKey((k) => k + 1)
     const url = new URL(window.location.href)
     if (url.searchParams.has('pokemon')) {
       url.searchParams.delete('pokemon')
@@ -221,6 +223,7 @@ export function App() {
             onRandom={handleRandom}
             searchSlot={
               <SearchBar
+                key={searchResetKey}
                 lang={lang}
                 t={t}
                 isLoading={isLoading}
