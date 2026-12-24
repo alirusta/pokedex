@@ -4,16 +4,17 @@ const SPRITE_BASE =
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
 const SHOWDOWN_SPRITE_BASE = 'https://play.pokemonshowdown.com/sprites'
 
-export function frontSpriteUrl(dexId) {
-  return `${SPRITE_BASE}/${dexId}.png`
+export function frontSpriteUrl(dexId, shiny = false) {
+  return `${SPRITE_BASE}/${shiny ? 'shiny/' : ''}${dexId}.png`
 }
 
-export function backSpriteUrl(dexId) {
-  return `${SPRITE_BASE}/back/${dexId}.png`
+export function backSpriteUrl(dexId, shiny = false) {
+  return `${SPRITE_BASE}/back/${shiny ? 'shiny/' : ''}${dexId}.png`
 }
 
-export function showdownSpriteUrl(spriteSlug, back = false) {
-  return `${SHOWDOWN_SPRITE_BASE}/${back ? 'gen5-back' : 'gen5'}/${spriteSlug}.png`
+export function showdownSpriteUrl(spriteSlug, back = false, shiny = false) {
+  const dir = `gen5${back ? '-back' : ''}${shiny ? '-shiny' : ''}`
+  return `${SHOWDOWN_SPRITE_BASE}/${dir}/${spriteSlug}.png`
 }
 
 // Resolves a localized Pokémon name from pokemonIndex.json, preferring exact form slugs

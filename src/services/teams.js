@@ -4,7 +4,7 @@ import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
 
 /*
  * Team schema v1 (shaped so it maps cleanly onto @pkmn/sim sets later):
- * { id, name, members: [{ uid, slug, speciesId, spriteId, formSlug, abilitySlug, level, item, moves, gmax, trainingPlan, notes }] }
+ * { id, name, members: [{ uid, slug, speciesId, spriteId, formSlug, abilitySlug, level, item, moves, gmax, shiny, trainingPlan, notes }] }
  * trainingPlan/notes are local-only (never in share URLs or Showdown export).
  * slug = base species slug, formSlug = variety slug or null, moves = up to 4 unique move slugs.
  */
@@ -100,6 +100,7 @@ export function createMember(
     moves = [],
     spriteId = null,
     gmax = false,
+    shiny = false,
     trainingPlan = [],
     notes = '',
   } = {},
@@ -142,6 +143,7 @@ export function createMember(
     item: nextItem,
     moves: nextMoves,
     gmax: nextGmax,
+    shiny: Boolean(shiny),
     trainingPlan: normalizeTrainingPlan(trainingPlan),
     notes: normalizeNotes(notes),
   }

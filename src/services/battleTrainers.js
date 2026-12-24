@@ -972,7 +972,7 @@ export const TRAINER_GROUPS = [
           [
             'banette',
             'insomnia',
-            'Banettite',
+            'Spell Tag',
             ['shadow-claw', 'shadow-sneak', 'knock-off', 'swords-dance'],
             'Adamant',
             PHYS,

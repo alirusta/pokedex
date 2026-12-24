@@ -290,8 +290,37 @@ export function isMemberAvailableInEdition(member, edition) {
  * Picks the authentic edition sprite when available, falling back cleanly
  * to HOME / Official Artwork / front_default with the right pixel rendering mode.
  */
-export function resolveEditionSprite(info, edition, fallbackUrl) {
+export function resolveEditionSprite(
+  info,
+  edition,
+  fallbackUrl,
+  shiny = false,
+) {
   const versions = info?.status === 'ok' ? (info.versions ?? []) : []
+  if (shiny) {
+    // Same preference order as the normal sprite, but shiny variants; fall back to normal art
+    const shinyOf = (v) => v.sprites?.frontShiny
+    if (edition?.spriteVersionIds) {
+      for (const verId of edition.spriteVersionIds) {
+        const match = versions.find((v) => v.id === verId && shinyOf(v))
+        if (match) return { src: shinyOf(match), pixelated: !match.isHighRes }
+      }
+    }
+    if (
+      versions.length > 0 &&
+      (!edition || edition.id === DEFAULT_EDITION || edition.gen >= 8)
+    ) {
+      const home = versions.find((v) => v.id === 'other/home' && shinyOf(v))
+      if (home) return { src: shinyOf(home), pixelated: false }
+      const art = versions.find(
+        (v) => v.id === 'other/official-artwork' && shinyOf(v),
+      )
+      if (art) return { src: shinyOf(art), pixelated: false }
+    }
+    const any = versions.find((v) => shinyOf(v))
+    if (any) return { src: shinyOf(any), pixelated: !any.isHighRes }
+    // No shiny art available: fall back to the normal sprite
+  }
 
   if (edition?.spriteVersionIds) {
     for (const verId of edition.spriteVersionIds) {

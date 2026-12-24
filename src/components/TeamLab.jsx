@@ -210,6 +210,7 @@ export function TeamLab({
         trainingInfo,
         activeEdition,
         spriteUrl(trainingMember.spriteId ?? trainingMember.speciesId),
+        Boolean(trainingMember.shiny),
       )
     : null
 

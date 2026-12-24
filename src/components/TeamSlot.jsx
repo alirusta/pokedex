@@ -44,6 +44,7 @@ export function TeamSlot({
     info,
     edition,
     spriteUrl(member.spriteId ?? member.speciesId),
+    Boolean(member.shiny),
   )
   const hasCry = Boolean(info?.cries?.latest || info?.cries?.legacy)
 
@@ -128,6 +129,20 @@ export function TeamSlot({
           ) : null}
           <button
             type="button"
+            className={
+              member.shiny
+                ? `${styles.miniBtn} ${styles.shinyActive}`
+                : styles.miniBtn
+            }
+            aria-pressed={Boolean(member.shiny)}
+            aria-label={`${t.shinyToggleAria}: ${name}`}
+            title={t.shinyLabel}
+            onClick={() => onUpdate(member.uid, { shiny: !member.shiny })}
+          >
+            <span aria-hidden="true">✨</span>
+          </button>
+          <button
+            type="button"
             className={styles.miniBtn}
             disabled={index === 0}
             onClick={() => onMove(member.uid, -1)}
@@ -186,6 +201,11 @@ export function TeamSlot({
         <div className={styles.slotIdentity}>
           <div className={styles.nameRow}>
             <span className={styles.name}>{name}</span>
+            {member.shiny ? (
+              <span className={styles.shinyBadge} title={t.shinyActive}>
+                <span aria-hidden="true">✨</span> {t.shinyLabel}
+              </span>
+            ) : null}
             {battleBadgeKey ? (
               <span className={styles.battleBadge}>
                 {t.lab.badges[battleBadgeKey]}

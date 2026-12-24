@@ -1386,3 +1386,31 @@
     height: 20px;
   }
 }
+
+/* Shiny toggle + badge, matching the Pokédex card's sparkle look */
+.shinyActive {
+  background: #fef08a;
+  border-color: #ca8a04;
+  color: #713f12;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shinyActive:hover:not(:disabled) {
+    background: #fde047;
+    border-color: #a16207;
+  }
+}
+
+.shinyBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid #ca8a04;
+  background: #fef9c3;
+  color: #713f12;
+  font-size: 0.64rem;
+  font-weight: 800;
+  white-space: nowrap;
+}

@@ -145,7 +145,7 @@ function TrainerBadge({ side }) {
   )
 }
 
-// VS intro overlay; click/tap or Enter/Space skips it
+// VS intro overlay; click/tap, Enter/Space or Escape skips it
 function VsIntro({ intro, speed, onSkip, t }) {
   return (
     <button
@@ -158,6 +158,9 @@ function VsIntro({ intro, speed, onSkip, t }) {
       <span className={`${styles.vsSide} ${styles.vsSideP1}`}>
         <TrainerSprite slug={intro.p1.spriteSlug} alt="" size={80} />
         <span className={styles.vsName}>{intro.p1.name}</span>
+        {intro.p1.title && (
+          <span className={styles.vsTitle}>{intro.p1.title}</span>
+        )}
       </span>
       <span className={styles.vsText} aria-hidden="true">
         {t.battle.vsLabel}
@@ -165,8 +168,47 @@ function VsIntro({ intro, speed, onSkip, t }) {
       <span className={`${styles.vsSide} ${styles.vsSideP2}`}>
         <TrainerSprite slug={intro.p2.spriteSlug} alt="" size={80} />
         <span className={styles.vsName}>{intro.p2.name}</span>
+        {intro.p2.title && (
+          <span className={styles.vsTitle}>{intro.p2.title}</span>
+        )}
       </span>
     </button>
+  )
+}
+
+function RandomizePanel({ side, current, busy, onRoll, t }) {
+  return (
+    <div
+      className={styles.randomRow}
+      role="group"
+      aria-label={`${t.battle.randomize} ${side}`}
+    >
+      <span className={styles.fieldLabel}>{t.battle.randomize}</span>
+      <div className={styles.randomBtns}>
+        {['mayhem', 'optimized', 'legendaries'].map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            className={styles.segBtn}
+            aria-pressed={current?.mode === mode}
+            disabled={busy}
+            onClick={() => onRoll(mode)}
+          >
+            {t.battle.randomModes[mode]}
+          </button>
+        ))}
+        <button
+          type="button"
+          className={`${styles.segBtn} ${styles.rerollBtn}`}
+          disabled={!current || busy}
+          onClick={() => onRoll(current.mode)}
+          aria-label={t.battle.reroll}
+          title={t.battle.reroll}
+        >
+          <span aria-hidden="true">🎲</span> {t.battle.reroll}
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -289,11 +331,11 @@ function TeamPreviewStrip({
                   type="button"
                   className={styles.previewBtn}
                   aria-pressed={isSelected}
-                  aria-label={label}
+                  aria-label={m.shiny ? `${label} (${t.shinyLabel})` : label}
                   onClick={() => onSelectFighter(idx)}
                 >
                   <img
-                    src={frontSpriteUrl(id)}
+                    src={frontSpriteUrl(id, m.shiny)}
                     alt=""
                     width="40"
                     height="40"
@@ -303,19 +345,35 @@ function TeamPreviewStrip({
                       e.currentTarget.src = frontSpriteUrl(m.speciesId)
                     }}
                   />
+                  {m.shiny && (
+                    <span className={styles.shinyMark} aria-hidden="true">
+                      ✨
+                    </span>
+                  )}
                 </button>
               ) : (
-                <img
-                  src={frontSpriteUrl(id)}
-                  alt={label}
-                  width="40"
-                  height="40"
-                  loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null
-                    e.currentTarget.src = frontSpriteUrl(m.speciesId)
-                  }}
-                />
+                <>
+                  <img
+                    src={frontSpriteUrl(id, m.shiny)}
+                    alt={label}
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null
+                      e.currentTarget.src = frontSpriteUrl(m.speciesId)
+                    }}
+                  />
+                  {m.shiny && (
+                    <span
+                      className={styles.shinyMark}
+                      role="img"
+                      aria-label={t.shinyLabel}
+                    >
+                      ✨
+                    </span>
+                  )}
+                </>
               )}
             </li>
           )
@@ -347,7 +405,16 @@ function PokeballDots({ pokemon }) {
   )
 }
 
-function CombatantHud({ mon, pokemon, isPlayer, lang, t }) {
+function CombatantHud({
+  mon,
+  pokemon,
+  isPlayer,
+  choiceLocked,
+  itemOpen,
+  onItemInfo,
+  lang,
+  t,
+}) {
   if (!mon) return null
   const displayName = getLocalizedSpeciesName(mon.dexNum, mon.speciesName, lang)
   const statusCode = mon.status?.toLowerCase()
@@ -367,6 +434,16 @@ function CombatantHud({ mon, pokemon, isPlayer, lang, t }) {
             {isPlayer ? t.battle.sideYou : t.battle.sideFoe}
           </span>
           <strong className={styles.monName}>{displayName}</strong>
+          {mon.shiny && (
+            <span
+              className={styles.shinyBadge}
+              title={t.shinyLabel}
+              aria-label={t.shinyLabel}
+              role="img"
+            >
+              ✨
+            </span>
+          )}
         </span>
         <span className={styles.monLevel}>Lv.{mon.level}</span>
       </div>
@@ -406,6 +483,24 @@ function CombatantHud({ mon, pokemon, isPlayer, lang, t }) {
           style={{ width: `${mon.hpPct}%` }}
         />
       </div>
+      {mon.item && (
+        <div className={styles.itemRow}>
+          <button
+            type="button"
+            className={`${styles.itemPill} ${choiceLocked ? styles.itemPillLocked : ''}`}
+            aria-expanded={itemOpen}
+            aria-label={`${t.battle.heldItem}: ${mon.item.name}${choiceLocked ? ` (${t.battle.choiceLocked})` : ''}`}
+            onMouseEnter={() => onItemInfo(isPlayer ? 'p1' : 'p2', 'hover')}
+            onMouseLeave={() => onItemInfo(null, 'hover')}
+            onFocus={() => onItemInfo(isPlayer ? 'p1' : 'p2', 'hover')}
+            onBlur={() => onItemInfo(null, 'hover')}
+            onClick={() => onItemInfo(isPlayer ? 'p1' : 'p2', 'tap')}
+          >
+            <span aria-hidden="true">{choiceLocked ? '🔒' : '◈'}</span>
+            <span className={styles.itemName}>{mon.item.name}</span>
+          </button>
+        </div>
+      )}
       <div className={styles.hudBottom}>
         <PokeballDots pokemon={pokemon} />
         <span className={styles.hpText}>
@@ -428,12 +523,14 @@ function BattleSprite({
   lang,
   t,
 }) {
-  const [useFallback, setUseFallback] = useState(false)
-  const spriteKey = `${mon?.spriteSlug || mon?.spriteId}-${back}`
+  // Fallback steps: 0 shiny Showdown -> 1 normal Showdown -> 2 PokeAPI -> 3 PokeAPI base dex sprite
+  const [step, setStep] = useState(0)
+  const shiny = Boolean(mon?.shiny)
+  const spriteKey = `${mon?.spriteSlug || mon?.showdownSlug || mon?.spriteId}-${back}-${shiny}`
   const [prevKey, setPrevKey] = useState(spriteKey)
   if (spriteKey !== prevKey) {
     setPrevKey(spriteKey)
-    setUseFallback(false)
+    setStep(0)
   }
 
   if (!mon) return null
@@ -446,11 +543,21 @@ function BattleSprite({
     )
   }
   const name = getLocalizedSpeciesName(mon.dexNum, mon.speciesName, lang)
-  const src = mon.spriteSlug
-    ? showdownSpriteUrl(mon.spriteSlug, back && !useFallback)
-    : back && !useFallback
-      ? backSpriteUrl(mon.spriteId || mon.dexNum)
-      : frontSpriteUrl(mon.spriteId || mon.dexNum)
+  const pokeId = mon.spriteId || mon.dexNum
+  const candidates = []
+  if (shiny && mon.showdownSlug) {
+    candidates.push(showdownSpriteUrl(mon.showdownSlug, back, true))
+  }
+  if (mon.spriteSlug) {
+    candidates.push(showdownSpriteUrl(mon.spriteSlug, back))
+  } else if (shiny && mon.showdownSlug) {
+    candidates.push(showdownSpriteUrl(mon.showdownSlug, back))
+  }
+  candidates.push(
+    back ? backSpriteUrl(pokeId, shiny) : frontSpriteUrl(pokeId, shiny),
+  )
+  candidates.push(frontSpriteUrl(mon.dexNum))
+  const src = candidates[Math.min(step, candidates.length - 1)]
 
   const beat = !instant ? activeBeat : null
   const moveColor = beat?.moveType
@@ -521,13 +628,8 @@ function BattleSprite({
         className={styles.spriteImg}
         width="112"
         height="112"
-        onError={(e) => {
-          if (back && !useFallback) {
-            setUseFallback(true)
-          } else if (mon.spriteSlug || mon.spriteId !== mon.dexNum) {
-            e.currentTarget.onerror = null
-            e.currentTarget.src = frontSpriteUrl(mon.dexNum)
-          }
+        onError={() => {
+          setStep((v) => Math.min(v + 1, candidates.length - 1))
         }}
       />
 
@@ -633,6 +735,12 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   const [inspectedMove, setInspectedMove] = useState(null)
   const [avatar, setAvatar] = useState(readAvatar)
   const [intro, setIntro] = useState(null)
+  const [randomP1, setRandomP1] = useState(null)
+  const [randomP2, setRandomP2] = useState(null)
+  const [randomBusy, setRandomBusy] = useState({ p1: false, p2: false })
+  // Held-item info: hover/focus wins over a tapped pill
+  const [itemHover, setItemHover] = useState(null)
+  const [itemPinned, setItemPinned] = useState(null)
 
   const sessionRef = useRef(null)
   const logEndRef = useRef(null)
@@ -642,8 +750,49 @@ export default function BattleArena({ t, lang, teams, onReset }) {
 
   const resolvedP1Id = allTeamMap.has(p1Id) ? p1Id : defaultP1Id
   const resolvedP2Id = allTeamMap.has(p2Id) ? p2Id : defaultP2Id
-  const selectedP1 = allTeamMap.get(resolvedP1Id)
-  const selectedP2 = allTeamMap.get(resolvedP2Id)
+  const selectedP1 = randomP1
+    ? randomTeamView('p1', randomP1)
+    : allTeamMap.get(resolvedP1Id)
+  const selectedP2 = randomP2
+    ? randomTeamView('p2', randomP2)
+    : allTeamMap.get(resolvedP2Id)
+
+  function randomTeamView(side, rnd) {
+    if (!rnd) return null
+    const label = t.battle.randomTeam
+    const modeLabel = t.battle.randomModes[rnd.mode]
+    const arch = rnd.archetypeNames
+      ? rnd.archetypeNames[lang] || rnd.archetypeNames.en
+      : null
+    return {
+      id: `random:${side}`,
+      random: true,
+      displayName: `${label} · ${arch || modeLabel}`,
+      members: rnd.members,
+    }
+  }
+
+  async function rollRandom(side, mode) {
+    setRandomBusy((b) => ({ ...b, [side]: true }))
+    try {
+      const { generateRandomTeam } =
+        await import('../services/battleRandomizer')
+      const other = side === 'p1' ? randomP2 : randomP1
+      const team = await generateRandomTeam(mode, other)
+      if (!mountedRef.current) return
+      if (side === 'p1') {
+        setRandomP1(team)
+        setP1FighterIndex(0)
+      } else {
+        setRandomP2(team)
+        setP2FighterIndex(0)
+      }
+    } catch {
+      // Keep the existing preview team if the lazy randomizer fails to load
+    } finally {
+      if (mountedRef.current) setRandomBusy((b) => ({ ...b, [side]: false }))
+    }
+  }
 
   // Clean up battle stream and playback timers on unmount
   useEffect(() => {
@@ -661,6 +810,16 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   useEffect(() => {
     sessionRef.current?.setSpeed(speed)
   }, [speed])
+
+  // Escape skips the VS intro
+  useEffect(() => {
+    if (!intro) return undefined
+    const onKey = (e) => {
+      if (e.key === 'Escape') finishIntro()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [intro])
 
   // Switching to Instant mid-intro skips the VS screen and starts right away
   useEffect(() => {
@@ -695,6 +854,8 @@ export default function BattleArena({ t, lang, teams, onReset }) {
     sessionRef.current = null
     setGimmickOn(false)
     setInspectedMove(null)
+    setItemHover(null)
+    setItemPinned(null)
     setLoadingSim(true)
     try {
       const sim = await loadSim()
@@ -774,7 +935,10 @@ export default function BattleArena({ t, lang, teams, onReset }) {
   function handleNewSetup() {
     startTokenRef.current += 1
     clearTimeout(introTimerRef.current)
+    introTimerRef.current = null
     setIntro(null)
+    setItemHover(null)
+    setItemPinned(null)
     sessionRef.current?.destroy()
     sessionRef.current = null
     setBattleState(null)
@@ -826,6 +990,19 @@ export default function BattleArena({ t, lang, teams, onReset }) {
 
   const activeInspectedIdx =
     inspectedMove?.requestId === requestId ? inspectedMove.idx : null
+  const shownItemSide = itemHover ?? itemPinned
+  const shownItemMon =
+    shownItemSide === 'p1' ? p1Active : shownItemSide === 'p2' ? p2Active : null
+  const shownItem = shownItemMon?.item ?? null
+
+  function handleItemInfo(side, kind) {
+    if (kind === 'hover') {
+      setItemHover(side)
+      return
+    }
+    setItemPinned((prev) => (prev === side ? null : side))
+  }
+
   const inspectedMoveData =
     activeInspectedIdx !== null
       ? (activeReq?.moves?.[activeInspectedIdx] ?? null)
@@ -871,12 +1048,16 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                 </label>
                 <select
                   id="battle-p1-team"
-                  value={resolvedP1Id}
+                  value={randomP1 ? 'random:p1' : resolvedP1Id}
                   onChange={(e) => {
+                    setRandomP1(null)
                     setP1Id(e.target.value)
                     setP1FighterIndex(0)
                   }}
                 >
+                  {randomP1 && (
+                    <option value="random:p1">{selectedP1.displayName}</option>
+                  )}
                   {usableSavedTeams.length > 0 && (
                     <optgroup label={t.battle.savedTeamsGroup}>
                       {usableSavedTeams.map((tm) => (
@@ -898,6 +1079,13 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                 <TrainerBadge
                   side={trainerSide(selectedP1, true)}
                   lang={lang}
+                  t={t}
+                />
+                <RandomizePanel
+                  side="P1"
+                  current={randomP1}
+                  busy={randomBusy.p1}
+                  onRoll={(mode) => rollRandom('p1', mode)}
                   t={t}
                 />
                 {!selectedP1?.trainer && (
@@ -940,12 +1128,16 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                 </label>
                 <select
                   id="battle-p2-team"
-                  value={resolvedP2Id}
+                  value={randomP2 ? 'random:p2' : resolvedP2Id}
                   onChange={(e) => {
+                    setRandomP2(null)
                     setP2Id(e.target.value)
                     setP2FighterIndex(0)
                   }}
                 >
+                  {randomP2 && (
+                    <option value="random:p2">{selectedP2.displayName}</option>
+                  )}
                   <optgroup label={t.battle.starterTeamsGroup}>
                     {STARTER_TEAMS.map((preset) => (
                       <option key={preset.id} value={preset.id}>
@@ -967,6 +1159,13 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                 <TrainerBadge
                   side={trainerSide(selectedP2, false)}
                   lang={lang}
+                  t={t}
+                />
+                <RandomizePanel
+                  side="P2"
+                  current={randomP2}
+                  busy={randomBusy.p2}
+                  onRoll={(mode) => rollRandom('p2', mode)}
                   t={t}
                 />
                 <TeamPreviewStrip
@@ -1135,6 +1334,9 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                     mon={p2Active}
                     pokemon={p2Side.pokemon}
                     isPlayer={false}
+                    choiceLocked={false}
+                    itemOpen={shownItemSide === 'p2'}
+                    onItemInfo={handleItemInfo}
                     lang={lang}
                     t={t}
                   />
@@ -1165,6 +1367,9 @@ export default function BattleArena({ t, lang, teams, onReset }) {
                     mon={p1Active}
                     pokemon={p1Side.pokemon}
                     isPlayer={true}
+                    choiceLocked={Boolean(battleState.choiceLocked)}
+                    itemOpen={shownItemSide === 'p1'}
+                    onItemInfo={handleItemInfo}
                     lang={lang}
                     t={t}
                   />
@@ -1172,7 +1377,36 @@ export default function BattleArena({ t, lang, teams, onReset }) {
               </div>
             </div>
 
-            {battleState.status === 'ended' && (
+            {shownItem && !intro && (
+              <div className={styles.itemInfoBar} aria-live="polite">
+                <div className={styles.moveInfoHead}>
+                  <strong className={styles.moveInfoName}>
+                    <span
+                      className={`${styles.sideTag} ${shownItemSide === 'p1' ? styles.sideTagYou : styles.sideTagFoe}`}
+                    >
+                      {shownItemSide === 'p1'
+                        ? t.battle.sideYou
+                        : t.battle.sideFoe}
+                    </span>{' '}
+                    {t.battle.heldItem}: {shownItem.name}
+                  </strong>
+                  {shownItemSide === 'p1' && battleState.choiceLocked && (
+                    <span className={styles.moveInfoChips}>
+                      <span
+                        className={`${styles.moveInfoChip} ${styles.lockChip}`}
+                      >
+                        🔒 {t.battle.choiceLocked}
+                      </span>
+                    </span>
+                  )}
+                </div>
+                <p className={styles.moveInfoDesc}>
+                  {shownItem.shortDesc || '—'}
+                </p>
+              </div>
+            )}
+
+            {battleState.status === 'ended' && !intro && (
               <div
                 className={`${styles.resultBanner} ${
                   battleState.winner === 'p1'
