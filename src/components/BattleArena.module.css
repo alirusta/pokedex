@@ -1893,3 +1893,61 @@
   color: #e2e8f0;
   overflow-wrap: anywhere;
 }
+
+/* Trainer Card entry, earned mini-badges and victory badge award */
+.setupHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.trainerCardBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 2px solid #d4a72c;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #1e293b, #450a0a);
+  color: #fef3c7;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+}
+
+.trainerCardCount {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(252, 211, 77, 0.2);
+  color: #fde68a;
+}
+
+.earnedBadge {
+  display: inline-flex;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.badgeAward {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid #d4a72c;
+}
+
+.badgeAwardText {
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+@media (pointer: coarse) {
+  .trainerCardBtn {
+    min-height: 40px;
+  }
+}
