@@ -492,6 +492,9 @@ export function TeamLab({
             t={t}
             onImportNew={(name, members) => store.addTeam(name, members)}
             onReplaceCurrent={(members) => store.replaceActiveMembers(members)}
+            teams={teams}
+            onImportTeams={store.importTeams}
+            onReplaceAllTeams={store.replaceAllTeams}
             onClose={() => setShareOpen(false)}
           />
         ) : null}

@@ -1414,3 +1414,247 @@
   font-weight: 800;
   white-space: nowrap;
 }
+
+/* Competitive stats editor (Team Lab slot) */
+.compStats {
+  border-top: 1px dashed #cbd5e1;
+  padding-top: 0.35rem;
+  min-width: 0;
+}
+
+.compStats > summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--dex-screen-ink);
+  padding: 0.2rem 0;
+}
+
+.compStats[open] > summary {
+  margin-bottom: 0.35rem;
+}
+
+.compRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+  min-width: 0;
+}
+
+.compField {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.compField select,
+.compField input,
+.statCell input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.3rem 0.35rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: inherit;
+  font-size: 0.78rem;
+}
+
+.genderGroup {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.genderBtn,
+.compMiniBtn {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.genderBtn {
+  flex: 1;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.3rem;
+}
+
+.genderActive {
+  background: var(--dex-screen-ink);
+  border-color: var(--dex-screen-ink);
+  color: #ffffff;
+}
+
+.compMiniBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.compHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+.compHead .fieldLabel {
+  margin-right: auto;
+}
+
+.evCounter,
+.evCounterOver {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--dex-screen-muted);
+}
+
+.evCounterOver {
+  color: #b91c1c;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.2rem;
+  margin-top: 0.25rem;
+  min-width: 0;
+}
+
+.statCell {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--dex-screen-muted);
+}
+
+.statCell input {
+  padding: 0.25rem 0.1rem;
+  text-align: center;
+}
+
+.compQuick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.3rem;
+}
+
+.compWarn {
+  margin: 0.25rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.statPreview {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.2rem;
+  margin-top: 0.4rem;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.statPreview small {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--dex-screen-muted);
+}
+
+/* Import dialog: upload, detected summary, guide */
+.uploadRow {
+  justify-content: flex-start;
+}
+
+.hiddenFile {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.detectedSummary {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.shareActions .confirmText {
+  align-self: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.importGuide {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.importGuide summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.importGuide ol {
+  margin: 0.35rem 0 0.2rem;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .genderBtn:hover,
+  .compMiniBtn:hover:not(:disabled) {
+    border-color: var(--dex-screen-ink);
+  }
+}
+
+@media (pointer: coarse) {
+  .compStats > summary,
+  .importGuide summary {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+  }
+
+  .genderBtn,
+  .compMiniBtn,
+  .compField select,
+  .compField input,
+  .statCell input {
+    min-height: 40px;
+  }
+}
+
+/* Hide number spinners so 3-digit EVs/IVs fit the 6-column grid at 320px */
+.statCell input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.statCell input::-webkit-inner-spin-button,
+.statCell input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}

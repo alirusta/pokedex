@@ -19,6 +19,13 @@ import {
   saveTeamsState,
   normalizeNotes,
   normalizeTrainingPlan,
+  normalizeNature,
+  normalizeEvs,
+  normalizeIvs,
+  normalizeGender,
+  normalizeHappiness,
+  normalizeTeraType,
+  normalizeNickname,
 } from '../services/teams'
 
 function resolveActiveId(state) {
@@ -147,6 +154,19 @@ export function useTeams(defaultTeamName, initialSharedTeam = null) {
         }
         if ('notes' in patch) next.notes = normalizeNotes(patch.notes)
         if ('shiny' in patch) next.shiny = Boolean(patch.shiny)
+        if ('nature' in patch) next.nature = normalizeNature(patch.nature)
+        if ('evs' in patch) next.evs = normalizeEvs(patch.evs)
+        if ('ivs' in patch) next.ivs = normalizeIvs(patch.ivs)
+        if ('gender' in patch) next.gender = normalizeGender(patch.gender)
+        if ('happiness' in patch) {
+          next.happiness = normalizeHappiness(patch.happiness)
+        }
+        if ('teraType' in patch) {
+          next.teraType = normalizeTeraType(patch.teraType)
+        }
+        if ('nickname' in patch) {
+          next.nickname = normalizeNickname(patch.nickname)
+        }
         if ('gmax' in patch) {
           const effectiveSlug = m.formSlug || m.slug
           next.gmax = isGmaxEligible(effectiveSlug) && Boolean(patch.gmax)
@@ -192,6 +212,33 @@ export function useTeams(defaultTeamName, initialSharedTeam = null) {
     }))
   }
 
+  // Adds imported teams as new teams (fresh ids); the last one becomes active
+  function importTeams(newTeams) {
+    const created = newTeams.map((team) =>
+      createTeam(team.name, team.members, team.edition),
+    )
+    if (!created.length) return
+    setState((s) => ({
+      teams: [...s.teams, ...created],
+      activeId: created[created.length - 1].id,
+    }))
+  }
+
+  // Replaces every saved team with the imported ones
+  function replaceAllTeams(newTeams, activeIndex = 0) {
+    const created = newTeams.map((team) =>
+      createTeam(team.name, team.members, team.edition),
+    )
+    if (!created.length) return
+    const idx =
+      Number.isInteger(activeIndex) &&
+      activeIndex >= 0 &&
+      activeIndex < created.length
+        ? activeIndex
+        : 0
+    setState({ teams: created, activeId: created[idx].id })
+  }
+
   function replaceActiveMembers(members) {
     updateActive((team) => ({ ...team, members }))
   }
@@ -228,6 +275,8 @@ export function useTeams(defaultTeamName, initialSharedTeam = null) {
     addTeam,
     setTeamEdition,
     replaceActiveMembers,
+    importTeams,
+    replaceAllTeams,
     renameTeam,
     deleteTeam,
   }
