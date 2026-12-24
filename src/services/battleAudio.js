@@ -310,7 +310,8 @@ function playLayers(layers) {
         env.gain.linearRampToValueAtTime(peak, start + dur * 0.5)
         env.gain.linearRampToValueAtTime(peak * 0.7, start + dur * 0.8)
       } else {
-        env.gain.setTargetAtTime(peak * 0.65, start + attack, dur * 0.35)
+        // Explicit sustain point so linearRampToValueAtTime(end) never cancels a setTargetAtTime curve
+        env.gain.linearRampToValueAtTime(peak * 0.68, start + dur * 0.62)
       }
       env.gain.linearRampToValueAtTime(0.0001, end)
       env.connect(bus)

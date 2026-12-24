@@ -28,68 +28,70 @@ const list = (s) => new Set(s.split(' '))
 
 const MOVES = {
   'flame-jet': list(
-    'ember flamethrower fireblast eruption blastburn overheat heatwave firepunch firefang flamewheel flareblitz sacredfire lavaplume flamespin flamecharge fierywrath pyroball burningjealousy bitterblade armorcannon torchsong mysticalfire inferno firepledge searingshot blueflare vcreate fusionflare magmastorm incinerate firelash',
+    'ember flamethrower fireblast eruption blastburn overheat heatwave firepunch firefang flamewheel flareblitz sacredfire lavaplume firespin flamecharge fierywrath pyroball burningjealousy bitterblade armorcannon torchsong mysticalfire inferno firepledge searingshot blueflare vcreate fusionflare magmastorm incinerate firelash',
   ),
   'water-squirt': list(
-    'watergun bubble bubblebeam waterpulse brine aquajet watershuriken lifedew soak',
+    'watergun bubble bubblebeam waterpulse brine aquajet watershuriken soak',
   ),
   'water-surge': list(
     'hydropump surf muddywater scald waterfall aquatail liquidation originpulse waterspout hydrocannon dive wavecrash sparklingaria surgingstrikes waterpledge razorshell clamp whirlpool',
   ),
   'electric-zap': list(
-    'thundershock spark thunderfang nuzzle electroball chargebeam volswitch shockwave electroweb thunderwave zapcannon wildcharge discharge voltswitch plasmafists boltstrike fusionbolt zingzap thunderpunch',
+    'thundershock spark thunderfang nuzzle electroball chargebeam shockwave electroweb voltswitch zingzap thunderpunch',
   ),
-  'thunder-strike': list('thunderbolt thunder'),
+  'thunder-strike': list(
+    'thunderbolt thunder volttackle wildcharge discharge zapcannon plasmafists boltstrike fusionbolt',
+  ),
   'beam-charge': list(
-    'hyperbeam solarbeam icebeam moonblast flashcannon dragonpulse aurorabeam signalbeam psychoboost prismaticlaser steelbeam triattack chargebeam terablast doomdesire dynamaxcannon photongeyser lusterpurge mistball originpulse freezedry',
+    'hyperbeam solarbeam icebeam moonblast flashcannon dragonpulse aurorabeam signalbeam psychoboost prismaticlaser steelbeam triattack terablast doomdesire dynamaxcannon photongeyser lusterpurge mistball',
   ),
   'quake-rumble': list(
     'earthquake earthpower bulldoze magnitude fissure precipiceblades drillrun dig thousandarrows thousandwaves highhorsepower sandtomb boneclub bonemerang',
   ),
   'slash-cut': list(
-    'scratch slash cut nightslash xscissor leafblade airslash sacredsword psychocut razorleaf furycutter crosschop aerialace shadowclaw dragonclaw metalclaw crosspoison slash aquacutter bitterblade kowtowcleave ceaselessedge stoneaxe',
+    'scratch slash cut nightslash xscissor leafblade airslash sacredsword psychocut razorleaf furycutter crosschop aerialace shadowclaw dragonclaw metalclaw crosspoison aquacutter kowtowcleave ceaselessedge stoneaxe',
   ),
   'heavy-slam': list(
-    'tackle bodyslam gigaimpact takedown doubleedge slam megapunch hammerarm woodhammer headcharge headbutt stompingtantrum closecombat superpower outrage thrash explosion selfdestruct hypervoice bodyslam skullbash strength pound quickattack extremespeed facade return frustration bodyslam ironhead playrough highjumpkick megakick seismic toss seismictoss submission',
+    'tackle bodyslam gigaimpact takedown doubleedge slam megapunch hammerarm woodhammer headcharge headbutt stompingtantrum closecombat superpower thrash explosion selfdestruct hypervoice skullbash strength pound quickattack extremespeed facade return frustration playrough highjumpkick megakick seismictoss submission',
   ),
   'multi-hit': list(
-    'doubleslap cometpunch furyswipes pinmissile bulletseed rockblast iciclespear tailslap bonerush doublekick dualchop armthrust furyattack spikecannon barrage twineedle doublehit geargrind scaleshot tripleaxel populationbomb tachyoncutter watershuriken doubleironbash surgingstrikes triplekick bonemerang',
+    'doubleslap cometpunch furyswipes pinmissile bulletseed rockblast iciclespear tailslap bonerush doublekick dualchop armthrust furyattack spikecannon barrage twineedle doublehit geargrind scaleshot tripleaxel populationbomb tachyoncutter doubleironbash triplekick',
   ),
   'wind-storm': list(
-    'gust hurricane whirlwind tailwind twister icywind bleakwindstorm springtidestorm sandsearstorm wildboltstorm airslash aeroblast air cutter aircutter heatwave ominouswind silverwind',
+    'gust hurricane twister icywind bleakwindstorm springtidestorm sandsearstorm wildboltstorm aeroblast aircutter ominouswind silverwind',
   ),
   'ice-crystal': list(
-    'powdersnow blizzard iciclecrash avalanche icepunch iceshard icywind freezedry icefang iciclespear glaciate sheercold auroraveil hail snowscape',
+    'powdersnow blizzard iciclecrash avalanche icepunch iceshard freezedry icefang glaciate sheercold',
   ),
   'rock-crash': list(
-    'rockslide stoneedge rockthrow rocktomb powergem ancientpower rockblast smackdown diamondstorm accelerock rockwrecker headsmash meteorbeam saltcure',
+    'rockslide stoneedge rockthrow rocktomb powergem ancientpower smackdown diamondstorm accelerock rockwrecker headsmash meteorbeam saltcure',
   ),
   'psychic-warp': list(
-    'psychic psybeam psyshock extrasensory zenheadbutt storedpower futuresight expandingforce psystrike psychocut confusion dreameater lumina crash luminacrash',
+    'psychic psybeam psyshock extrasensory zenheadbutt storedpower futuresight expandingforce psystrike confusion dreameater luminacrash',
   ),
   'shadow-ghost': list(
-    'shadowball hex nightshade phantomforce shadowforce astonish lick spite curse confuseray destinybond omninouswind ominouswind poltergeist astralbarrage moongeistbeam spectrealthief spectraltheif',
+    'shadowball hex nightshade phantomforce shadowforce astonish lick spite destinybond poltergeist astralbarrage moongeistbeam spectralthief',
   ),
   'dragon-roar': list(
-    'dracometeor outrage dragonrush dragonbreath dragonrage dragonpulse dragonclaw twister clangingscales clangoroussoulbreak roaring break breakingswipe breaking swipe',
+    'dracometeor outrage dragonrush dragonbreath dragonrage clangingscales clangoroussoulblaze breakingswipe roaroftime spacialrend',
   ),
   'metallic-clang': list(
-    'ironhead irontail metalsound steelwing smartstrike meteormash gyroball heavyslam irondefense metalburst anchorshot geargrind kingsshield',
+    'ironhead irontail steelwing smartstrike meteormash gyroball heavyslam metalburst anchorshot',
   ),
   'nature-bloom': list(
-    'gigadrain megadrain absorb leechlife drainpunch drainingkiss hornleech oblivionwing paraboliccharge energyball leafstorm petalblizzard seedbomb solarblade magicalleaf synthesis leechseed strengthsap spore stunspore sleeppowder poisonpowder cottonspore aromatherapy grassyglide',
+    'gigadrain megadrain absorb leechlife drainpunch drainingkiss hornleech oblivionwing paraboliccharge energyball leafstorm petalblizzard seedbomb solarblade magicalleaf grassyglide',
   ),
   'poison-sludge': list(
-    'sludgebomb sludge sludgewave poisonjab gunkshot acidspray venomdrench acid toxic poisonfang poisontail crosspoison clearsmog smog belch mortalspin',
+    'sludgebomb sludge sludgewave poisonjab gunkshot acidspray venomdrench acid poisonfang poisontail clearsmog smog belch mortalspin',
   ),
   'status-shield': list(
     'protect detect substitute kingsshield spikyshield banefulbunker wideguard quickguard craftyshield matblock endure magiccoat snatch',
   ),
   'status-buff': list(
-    'swordsdance dragondance calmmind nastyplot bulkup agility rockpolish quiverdance shellsmash growth workup coil honeclaws irondefense acidarmor barrier amnesia cosmicpower defendorder harden withdraw recover roost synthesis moonlight morningsun softboiled slackoff rest bellydrum geomancy tailglow charge focusenergy stockpile reflect lightscreen auroraveil safeguard wish aromatherapy healbell refresh batonpass minimize doubleteam',
+    'swordsdance dragondance calmmind nastyplot bulkup agility rockpolish quiverdance shellsmash growth workup coil honeclaws irondefense acidarmor barrier amnesia cosmicpower defendorder harden withdraw recover roost synthesis moonlight morningsun softboiled slackoff rest bellydrum geomancy tailglow charge focusenergy stockpile reflect lightscreen auroraveil safeguard wish aromatherapy healbell refresh batonpass minimize doubleteam lifedew strengthsap clangoroussoul tailwind',
   ),
   'status-debuff': list(
-    'growl leer tailwhip screech charm faketears metalsound scaryface stringshot sandattack smokescreen flash sweetscent tickle willowisp thunderwave toxic poisonpowder stunspore sleeppowder hypnosis spore stealthrock spikes toxicspikes stickyweb taunt torment encore disable swagger flatter confuseray haze defog knockoff trick switcheroo roar whirlwind',
+    'growl leer tailwhip screech charm faketears metalsound scaryface stringshot sandattack smokescreen flash sweetscent tickle willowisp thunderwave toxic poisonpowder stunspore sleeppowder hypnosis spore stealthrock spikes toxicspikes stickyweb taunt torment encore disable swagger flatter confuseray haze defog knockoff trick switcheroo roar whirlwind curse hail snowscape',
   ),
 }
 
@@ -175,19 +177,15 @@ const A = {
   'flame-jet'(d, tier, k) {
     const L = [
       noise({
-        f: low(700, tier),
-        f2: low(1800, tier) * (1 + k),
         dur: d,
         g: lvl(0.55, tier),
-        filter: ['bandpass', 0, 0, 1.2],
+        filter: ['bandpass', low(700, tier), low(1800, tier) * (1 + k), 1.2],
         drive: true,
       }),
       noise({
-        f: 300,
-        f2: 120,
         dur: d * 0.9,
         g: lvl(0.35, tier),
-        filter: ['lowpass', 0, 0, 0.8],
+        filter: ['lowpass', 300, 120, 0.8],
         color: 'brown',
       }),
       osc({
@@ -199,8 +197,6 @@ const A = {
         drive: true,
       }),
     ]
-    L[0].filter = ['bandpass', L[0].f, L[0].f2, 1.2]
-    L[1].filter = ['lowpass', 300, 120, 0.8]
     if (tier !== 'calm')
       L.push(
         ...cracks(
