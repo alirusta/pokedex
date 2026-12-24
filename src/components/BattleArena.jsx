@@ -1101,8 +1101,14 @@ export default function BattleArena({
     setInspectedMove(null)
   }
 
+  function handleToggleSfx() {
+    if (isMuted) unlockBattleAudio()
+    onToggleMute?.()
+  }
+
   function handleToggleMusic() {
     const next = !musicOn
+    if (next) unlockBattleAudio()
     setMusicOn(next)
     try {
       window.localStorage.setItem(MUSIC_STORAGE_KEY, String(next))
@@ -1436,7 +1442,7 @@ export default function BattleArena({
                   className={`${styles.toolBtn} ${!isMuted ? styles.toolBtnActive : ''}`}
                   aria-pressed={!isMuted}
                   aria-label={t.battle.sfxAria}
-                  onClick={onToggleMute}
+                  onClick={handleToggleSfx}
                 >
                   {t.battle.sfxShort}
                 </button>

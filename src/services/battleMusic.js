@@ -1,4 +1,8 @@
-import { getBattleAudioContext, getMasterBus } from './battleAudio'
+import {
+  getBattleAudioContext,
+  getMasterBus,
+  getNoiseBuffer,
+} from './battleAudio'
 
 // Original 4-channel Game Boy style loops (lead, harmony, triangle bass, noise drums).
 // Patterns are 32 sixteenth-note steps; '.' = rest, '-' = hold the previous note.
@@ -62,10 +66,11 @@ export function resolveMusicTheme(tier) {
 }
 
 const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
-function noteFreq(name) {
-  const m = /^([A-G])(#?)(\d)$/.exec(name)
+export function noteFreq(name) {
+  const m = /^([A-G])([#b]?)(\d)$/.exec(name)
   if (!m) return 0
-  const midi = (Number(m[3]) + 1) * 12 + SEMI[m[1]] + (m[2] ? 1 : 0)
+  const accidental = m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0
+  const midi = (Number(m[3]) + 1) * 12 + SEMI[m[1]] + accidental
   return 440 * 2 ** ((midi - 69) / 12)
 }
 
@@ -81,7 +86,8 @@ function playNote(ctx, type, freq, at, dur, gain) {
   const env = ctx.createGain()
   osc.type = type
   osc.frequency.value = freq
-  env.gain.setValueAtTime(gain, at)
+  env.gain.setValueAtTime(0.0001, at)
+  env.gain.linearRampToValueAtTime(gain, at + 0.004)
   env.gain.exponentialRampToValueAtTime(0.0001, at + dur)
   osc.connect(env)
   env.connect(musicGain)
@@ -94,17 +100,15 @@ function playNote(ctx, type, freq, at, dur, gain) {
 function playDrum(ctx, kind, at) {
   if (kind === '.') return
   const src = ctx.createBufferSource()
-  const len = Math.floor(ctx.sampleRate * 0.2)
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate)
-  const data = buf.getChannelData(0)
-  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1
-  src.buffer = buf
+  src.buffer = getNoiseBuffer(ctx)
   const filter = ctx.createBiquadFilter()
   const env = ctx.createGain()
   const dur = kind === 'k' ? 0.1 : kind === 's' ? 0.12 : 0.035
+  const peak = kind === 'h' ? 0.25 : 0.7
   filter.type = kind === 'k' ? 'lowpass' : 'highpass'
   filter.frequency.value = kind === 'k' ? 180 : kind === 's' ? 1200 : 6000
-  env.gain.setValueAtTime(kind === 'h' ? 0.25 : 0.7, at)
+  env.gain.setValueAtTime(0.0001, at)
+  env.gain.linearRampToValueAtTime(peak, at + 0.003)
   env.gain.exponentialRampToValueAtTime(0.0001, at + dur)
   src.connect(filter)
   filter.connect(env)
