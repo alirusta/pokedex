@@ -20,11 +20,7 @@ import {
   stopBattleSfx,
   unlockBattleAudio,
 } from '../services/battleAudio'
-import {
-  setMusicEnabled,
-  startBattleMusic,
-  stopBattleMusic,
-} from '../services/battleMusic'
+import { setMusicEnabled, stopBattleMusic } from '../services/battleMusic'
 import { RotomChassisTop } from './RotomHardware'
 import { TypeIcon } from './TypeIcon'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
@@ -246,6 +242,7 @@ function RandomizePanel({ side, current, busy, onRoll, t }) {
 function TrainerOptions({ lang, t }) {
   const labels = {
     champions: t.battle.championsGroup,
+    worldChampions: t.battle.worldChampionsGroup,
     rivals: t.battle.rivalsGroup,
     elite: t.battle.eliteGroup,
     gym: t.battle.gymGroup,
@@ -748,16 +745,6 @@ function BattleSprite({
   )
 }
 
-const MUSIC_STORAGE_KEY = 'pokedex_battle_music_v1'
-
-function readMusicOn() {
-  try {
-    return window.localStorage.getItem(MUSIC_STORAGE_KEY) === 'true'
-  } catch {
-    return false
-  }
-}
-
 export default function BattleArena({
   t,
   lang,
@@ -821,7 +808,6 @@ export default function BattleArena({
   const [randomBusy, setRandomBusy] = useState({ p1: false, p2: false })
   // Held-item info: hover/focus wins over a tapped pill
   const [itemPinned, setItemPinned] = useState(null)
-  const [musicOn, setMusicOn] = useState(readMusicOn)
   const [pageHidden, setPageHidden] = useState(
     () => typeof document !== 'undefined' && document.hidden,
   )
@@ -833,7 +819,6 @@ export default function BattleArena({
   const introTimerRef = useRef(null)
   const lastPlayedNonceRef = useRef(0)
   const fanfarePlayedRef = useRef(false)
-  const musicThemeRef = useRef(undefined)
 
   const resolvedP1Id = allTeamMap.has(p1Id) ? p1Id : defaultP1Id
   const resolvedP2Id = allTeamMap.has(p2Id) ? p2Id : defaultP2Id
@@ -901,9 +886,11 @@ export default function BattleArena({
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
+  // Music stays off until audio files are ready, whatever the stored preference says
   useEffect(() => {
-    setMusicEnabled(musicOn)
-  }, [musicOn])
+    setMusicEnabled(false)
+    stopBattleMusic()
+  }, [])
 
   // Stop everything when leaving the Battle Arena tab or hiding the page
   useEffect(() => {
@@ -918,18 +905,6 @@ export default function BattleArena({
   }, [isMuted])
 
   const audioLive = isActive && !pageHidden
-  const battleRunning =
-    Boolean(intro) || (Boolean(battleState) && battleState.status !== 'ended')
-
-  // BGM loops while a battle (or its VS intro) is live; restarts when returning to the tab
-  useEffect(() => {
-    if (musicOn && battleRunning && audioLive && speed !== 'instant') {
-      startBattleMusic(musicThemeRef.current)
-    } else {
-      stopBattleMusic()
-    }
-  }, [musicOn, battleRunning, audioLive, speed])
-
   // One cue per beat nonce, so re-renders never replay a sound
   const activeBeatNonce = battleState?.activeBeat?.nonce ?? 0
   useEffect(() => {
@@ -996,10 +971,9 @@ export default function BattleArena({
 
   async function startBattle() {
     if (!selectedP1 || !selectedP2) return
-    // Unlock Web Audio inside the click gesture; BGM theme follows the opponent
+    // Unlock Web Audio inside the click gesture
     unlockBattleAudio()
     stopBattleSfx()
-    musicThemeRef.current = selectedP2.tier
     lastPlayedNonceRef.current = 0
     fanfarePlayedRef.current = false
     const token = ++startTokenRef.current
@@ -1086,6 +1060,9 @@ export default function BattleArena({
     }
   }
 
+  // Music is disabled for now; keep the handler inert so nothing can start playback
+  function handleToggleMusic() {}
+
   function handleNewSetup() {
     stopBattleMusic()
     stopBattleSfx()
@@ -1104,17 +1081,6 @@ export default function BattleArena({
   function handleToggleSfx() {
     if (isMuted) unlockBattleAudio()
     onToggleMute?.()
-  }
-
-  function handleToggleMusic() {
-    const next = !musicOn
-    if (next) unlockBattleAudio()
-    setMusicOn(next)
-    try {
-      window.localStorage.setItem(MUSIC_STORAGE_KEY, String(next))
-    } catch {
-      // Storage blocked: keep the choice for this session only
-    }
   }
 
   function handleMove(index) {
@@ -1449,9 +1415,12 @@ export default function BattleArena({
 
                 <button
                   type="button"
-                  className={`${styles.toolBtn} ${musicOn ? styles.toolBtnActive : ''}`}
-                  aria-pressed={musicOn}
-                  aria-label={t.battle.musicAria}
+                  className={styles.toolBtn}
+                  disabled
+                  aria-disabled="true"
+                  aria-pressed={false}
+                  aria-label={t.battle.musicComingSoon}
+                  title={t.battle.musicComingSoon}
                   onClick={handleToggleMusic}
                 >
                   {t.battle.musicShort}

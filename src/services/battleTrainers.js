@@ -17,8 +17,13 @@ const BULKY_PHYS = { hp: 252, atk: 252, spd: 4 }
 const BULKY_SPEC = { hp: 252, spa: 252, spd: 4 }
 const WALL = { hp: 252, def: 252, spd: 4 }
 
-// Compact member: [slug, ability, item, moves, nature, evs]
-function mon(trainerId, index, [slug, abilitySlug, item, moves, nature, evs]) {
+// Compact member: [slug, ability, item, moves, nature, evs, opts?]
+// opts may carry ivs, teraType and gender ('M' / 'F')
+function mon(
+  trainerId,
+  index,
+  [slug, abilitySlug, item, moves, nature, evs, opts = {}],
+) {
   const entry = getEntryBySlug(slug)
   const base = getSpeciesById(entry.id)
   return {
@@ -34,15 +39,18 @@ function mon(trainerId, index, [slug, abilitySlug, item, moves, nature, evs]) {
     gmax: false,
     nature,
     evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0, ...evs },
+    ...(opts.ivs ? { ivs: { ...opts.ivs } } : {}),
+    ...(opts.teraType ? { teraType: opts.teraType } : {}),
+    ...(opts.gender ? { gender: opts.gender } : {}),
   }
 }
 
 function trainer(def, members) {
   return {
     ...def,
-    id: `trainer:${def.spriteSlug}`,
+    id: `trainer:${def.id || def.spriteSlug}`,
     trainer: true,
-    members: members.map((m, i) => mon(def.spriteSlug, i, m)),
+    members: members.map((m, i) => mon(def.id || def.spriteSlug, i, m)),
   }
 }
 
@@ -544,6 +552,451 @@ export const TRAINER_GROUPS = [
             ['pyro-ball', 'high-jump-kick', 'u-turn', 'sucker-punch'],
             'Jolly',
             PHYS,
+          ],
+        ],
+      ),
+    ],
+  },
+  {
+    id: 'worldChampions',
+    trainers: [
+      // 2026 Worlds (pokepast.es/bcbcfdf55cb17952): EVs converted from Pokémon
+      // Champions Stat Points to legal Lv 50 SV EVs (508 total)
+      trainer(
+        {
+          id: 'takuma',
+          spriteSlug: 'kieran-champion',
+          tier: 'champion',
+          names: {
+            en: 'Takuma Yamazaki',
+            de: 'Takuma Yamazaki',
+            ja: 'Takuma Yamazaki',
+          },
+          title: {
+            en: '2026 Worlds Winner · VGC build · Singles',
+            de: 'Weltmeister 2026 · VGC-Build · Einzel',
+            ja: '2026 世界王者・VGC構成・シングル',
+          },
+        },
+        [
+          [
+            'dragonite',
+            'multiscale',
+            'Dragoninite',
+            ['dragon-pulse', 'heat-wave', 'extreme-speed', 'protect'],
+            'Modest',
+            { hp: 4, spa: 252, spe: 252 },
+            { gender: 'F' },
+          ],
+          [
+            'sneasler',
+            'poison-touch',
+            'Focus Sash',
+            ['close-combat', 'dire-claw', 'fake-out', 'feint'],
+            'Jolly',
+            { hp: 4, atk: 252, spe: 252 },
+            { gender: 'M' },
+          ],
+          [
+            'basculegion-male',
+            'adaptability',
+            'Life Orb',
+            ['wave-crash', 'last-respects', 'aqua-jet', 'protect'],
+            'Adamant',
+            { hp: 28, atk: 140, def: 28, spd: 116, spe: 196 },
+            { gender: 'M' },
+          ],
+          [
+            'kingambit',
+            'defiant',
+            'Chople Berry',
+            ['sucker-punch', 'kowtow-cleave', 'low-kick', 'iron-head'],
+            'Adamant',
+            { hp: 252, atk: 116, spd: 140 },
+            { gender: 'M' },
+          ],
+          [
+            'garchomp',
+            'rough-skin',
+            'Choice Scarf',
+            ['dragon-claw', 'stomping-tantrum', 'earthquake', 'rock-slide'],
+            'Adamant',
+            { hp: 72, atk: 156, def: 68, spe: 212 },
+            { gender: 'F' },
+          ],
+          [
+            'floette-eternal',
+            'flower-veil',
+            'Floettite',
+            ['moonblast', 'dazzling-gleam', 'light-of-ruin', 'protect'],
+            'Timid',
+            { hp: 24, def: 60, spa: 252, spe: 172 },
+            { gender: 'F' },
+          ],
+        ],
+      ),
+      // 2025 Worlds (limitlessvgc.com/tournaments/399/teams): EVs are competitive
+      // defaults since open team sheets omit them
+      trainer(
+        {
+          id: 'giovanni-cischke',
+          spriteSlug: 'drayton',
+          tier: 'champion',
+          names: {
+            en: 'Giovanni Cischke',
+            de: 'Giovanni Cischke',
+            ja: 'Giovanni Cischke',
+          },
+          title: {
+            en: '2025 Worlds Winner · VGC build · Singles',
+            de: 'Weltmeister 2025 · VGC-Build · Einzel',
+            ja: '2025 世界王者・VGC構成・シングル',
+          },
+        },
+        [
+          [
+            'lunala',
+            'shadow-shield',
+            'Power Herb',
+            ['moongeist-beam', 'meteor-beam', 'wide-guard', 'trick-room'],
+            'Modest',
+            { hp: 252, spa: 252, spe: 4 },
+            { teraType: 'Water' },
+          ],
+          [
+            'koraidon',
+            'orichalcum-pulse',
+            'Life Orb',
+            ['close-combat', 'flare-blitz', 'flame-charge', 'protect'],
+            'Jolly',
+            { hp: 4, atk: 252, spe: 252 },
+            { teraType: 'Fire' },
+          ],
+          [
+            'chi-yu',
+            'beads-of-ruin',
+            'Choice Scarf',
+            ['dark-pulse', 'overheat', 'heat-wave', 'snarl'],
+            'Modest',
+            { hp: 4, spa: 252, spe: 252 },
+            { teraType: 'Ghost' },
+          ],
+          [
+            'flutter-mane',
+            'protosynthesis',
+            'Focus Sash',
+            ['shadow-ball', 'moonblast', 'icy-wind', 'protect'],
+            'Timid',
+            { hp: 4, spa: 252, spe: 252 },
+            { ivs: { atk: 0 }, teraType: 'Stellar' },
+          ],
+          [
+            'brute-bonnet',
+            'protosynthesis',
+            'Sitrus Berry',
+            ['spore', 'rage-powder', 'sucker-punch', 'seed-bomb'],
+            'Impish',
+            { hp: 252, def: 124, spd: 132 },
+            { teraType: 'Water' },
+          ],
+          [
+            'ursaluna',
+            'guts',
+            'Flame Orb',
+            ['facade', 'headlong-rush', 'earthquake', 'protect'],
+            'Adamant',
+            { hp: 252, atk: 252, spd: 4 },
+            { teraType: 'Ghost' },
+          ],
+        ],
+      ),
+      // 2024 Worlds: moves/Tera from pokepast.es/05b4f2d7e8654a9d, exact EVs/natures/IVs
+      // from the Victory Road Worlds report
+      trainer(
+        {
+          id: 'luca-ceribelli',
+          spriteSlug: 'wallace',
+          tier: 'champion',
+          names: {
+            en: 'Luca Ceribelli',
+            de: 'Luca Ceribelli',
+            ja: 'Luca Ceribelli',
+          },
+          title: {
+            en: '2024 Worlds Winner · VGC build · Singles',
+            de: 'Weltmeister 2024 · VGC-Build · Einzel',
+            ja: '2024 世界王者・VGC構成・シングル',
+          },
+        },
+        [
+          [
+            'miraidon',
+            'hadron-engine',
+            'Choice Specs',
+            ['electro-drift', 'draco-meteor', 'dazzling-gleam', 'volt-switch'],
+            'Modest',
+            { hp: 44, def: 4, spa: 244, spd: 12, spe: 204 },
+            { teraType: 'Fairy' },
+          ],
+          [
+            'ogerpon-hearthflame-mask',
+            'mold-breaker',
+            'Hearthflame Mask',
+            ['spiky-shield', 'ivy-cudgel', 'wood-hammer', 'follow-me'],
+            'Adamant',
+            { hp: 188, atk: 76, def: 52, spd: 4, spe: 188 },
+            { gender: 'F', teraType: 'Fire' },
+          ],
+          [
+            'urshifu-rapid-strike',
+            'unseen-fist',
+            'Focus Sash',
+            ['detect', 'surging-strikes', 'close-combat', 'aqua-jet'],
+            'Adamant',
+            { atk: 252, spd: 4, spe: 252 },
+            { teraType: 'Water' },
+          ],
+          [
+            'iron-hands',
+            'quark-drive',
+            'Assault Vest',
+            ['drain-punch', 'wild-charge', 'fake-out', 'low-kick'],
+            'Brave',
+            { hp: 76, atk: 180, def: 12, spd: 236 },
+            { ivs: { spe: 0 }, teraType: 'Bug' },
+          ],
+          [
+            'whimsicott',
+            'prankster',
+            'Covert Cloak',
+            ['moonblast', 'encore', 'light-screen', 'tailwind'],
+            'Timid',
+            { hp: 236, spd: 164, spe: 108 },
+            { ivs: { atk: 0 }, teraType: 'Dark' },
+          ],
+          [
+            'farigiraf',
+            'armor-tail',
+            'Electric Seed',
+            ['psychic-noise', 'foul-play', 'helping-hand', 'trick-room'],
+            'Bold',
+            { hp: 204, def: 164, spa: 4, spd: 108, spe: 28 },
+            { ivs: { atk: 6 }, teraType: 'Water' },
+          ],
+        ],
+      ),
+      // 2023 Worlds (limitlessvgc.com/teams/950): EVs are competitive defaults
+      // since open team sheets omit them
+      trainer(
+        {
+          id: 'shohei-kimura',
+          spriteSlug: 'volkner',
+          tier: 'champion',
+          names: {
+            en: 'Shohei Kimura',
+            de: 'Shohei Kimura',
+            ja: 'Shohei Kimura',
+          },
+          title: {
+            en: '2023 Worlds Winner · VGC build · Singles',
+            de: 'Weltmeister 2023 · VGC-Build · Einzel',
+            ja: '2023 世界王者・VGC構成・シングル',
+          },
+        },
+        [
+          [
+            'landorus-therian',
+            'intimidate',
+            'Safety Goggles',
+            ['stomping-tantrum', 'tera-blast', 'u-turn', 'protect'],
+            'Adamant',
+            { hp: 4, atk: 252, spe: 252 },
+            { teraType: 'Flying' },
+          ],
+          [
+            'urshifu-rapid-strike',
+            'unseen-fist',
+            'Mystic Water',
+            ['surging-strikes', 'aqua-jet', 'protect', 'taunt'],
+            'Adamant',
+            { hp: 4, atk: 252, spe: 252 },
+            { teraType: 'Water' },
+          ],
+          [
+            'flutter-mane',
+            'protosynthesis',
+            'Choice Specs',
+            ['shadow-ball', 'dazzling-gleam', 'moonblast', 'energy-ball'],
+            'Timid',
+            { hp: 4, spa: 252, spe: 252 },
+            { ivs: { atk: 0 }, teraType: 'Grass' },
+          ],
+          [
+            'chien-pao',
+            'sword-of-ruin',
+            'Focus Sash',
+            ['icicle-crash', 'sacred-sword', 'sucker-punch', 'protect'],
+            'Adamant',
+            { hp: 4, atk: 252, spe: 252 },
+            { teraType: 'Ghost' },
+          ],
+          [
+            'amoonguss',
+            'regenerator',
+            'Sitrus Berry',
+            ['pollen-puff', 'spore', 'rage-powder', 'protect'],
+            'Bold',
+            { hp: 252, def: 156, spd: 100 },
+            { ivs: { atk: 0 }, teraType: 'Water' },
+          ],
+          [
+            'iron-hands',
+            'quark-drive',
+            'Assault Vest',
+            ['wild-charge', 'volt-switch', 'drain-punch', 'fake-out'],
+            'Adamant',
+            { hp: 76, atk: 180, def: 12, spd: 236, spe: 4 },
+            { teraType: 'Water' },
+          ],
+        ],
+      ),
+      // 2025 SV OU #1 (Smogon RMT #3775692): exact EVs/IVs/natures/Tera/moves
+      trainer(
+        {
+          id: 'sanesa8724',
+          spriteSlug: 'colress',
+          tier: 'champion',
+          names: { en: 'Sanesa8724', de: 'Sanesa8724', ja: 'Sanesa8724' },
+          title: {
+            en: '2025 SV OU #1 Peak (2084 Elo) · Singles',
+            de: 'SV OU Platz 1 2025 (2084 Elo) · Einzel',
+            ja: '2025 SV OU 1位 (2084 Elo)・シングル',
+          },
+        },
+        [
+          [
+            'gholdengo',
+            'good-as-gold',
+            'Metal Coat',
+            ['nasty-plot', 'shadow-ball', 'make-it-rain', 'recover'],
+            'Modest',
+            { hp: 108, spa: 252, spe: 148 },
+            { ivs: { atk: 0 }, teraType: 'Steel' },
+          ],
+          [
+            'pecharunt',
+            'poison-puppeteer',
+            'Air Balloon',
+            ['malignant-chain', 'shadow-ball', 'recover', 'parting-shot'],
+            'Timid',
+            { hp: 252, spa: 4, spe: 252 },
+            { ivs: { atk: 0 }, teraType: 'Ghost' },
+          ],
+          [
+            'zamazenta',
+            'dauntless-shield',
+            'Leftovers',
+            ['iron-defense', 'body-press', 'crunch', 'heavy-slam'],
+            'Jolly',
+            { hp: 128, def: 228, spe: 152 },
+            { teraType: 'Fire' },
+          ],
+          [
+            'iron-treads',
+            'quark-drive',
+            'Leftovers',
+            ['rapid-spin', 'earthquake', 'knock-off', 'stealth-rock'],
+            'Jolly',
+            { hp: 252, spd: 144, spe: 112 },
+            { teraType: 'Dark' },
+          ],
+          [
+            'dragonite',
+            'multiscale',
+            'Heavy-Duty Boots',
+            ['dragon-tail', 'extreme-speed', 'earthquake', 'roost'],
+            'Adamant',
+            { hp: 252, atk: 240, spe: 16 },
+            { teraType: 'Normal' },
+          ],
+          [
+            'samurott-hisui',
+            'sharpness',
+            'Assault Vest',
+            ['ceaseless-edge', 'razor-shell', 'sucker-punch', 'knock-off'],
+            'Adamant',
+            { hp: 216, atk: 84, spd: 124, spe: 84 },
+            { teraType: 'Fire' },
+          ],
+        ],
+      ),
+      // 2026 SV OU #1 (pokepast.es/3134addc920498d0): exact EVs/IVs/natures/Tera/genders/moves
+      trainer(
+        {
+          id: 'steez-ibanez',
+          spriteSlug: 'crispin',
+          tier: 'champion',
+          names: { en: 'Steez Ibanez', de: 'Steez Ibanez', ja: 'Steez Ibanez' },
+          title: {
+            en: '2026 SV OU #1 Peak (2033 Elo) · Singles',
+            de: 'SV OU Platz 1 2026 (2033 Elo) · Einzel',
+            ja: '2026 SV OU 1位 (2033 Elo)・シングル',
+          },
+        },
+        [
+          [
+            'samurott-hisui',
+            'sharpness',
+            'Assault Vest',
+            ['ceaseless-edge', 'razor-shell', 'sucker-punch', 'knock-off'],
+            'Adamant',
+            { hp: 248, atk: 84, spd: 124, spe: 52 },
+            { teraType: 'Poison' },
+          ],
+          [
+            'zapdos',
+            'static',
+            'Heavy-Duty Boots',
+            ['volt-switch', 'hurricane', 'roost', 'thunder-wave'],
+            'Bold',
+            { hp: 248, def: 252, spe: 8 },
+            { ivs: { atk: 0 }, teraType: 'Steel' },
+          ],
+          [
+            'iron-treads',
+            'quark-drive',
+            'Leftovers',
+            ['stealth-rock', 'rapid-spin', 'earthquake', 'knock-off'],
+            'Jolly',
+            { atk: 252, spd: 4, spe: 252 },
+            { teraType: 'Ghost' },
+          ],
+          [
+            'ceruledge',
+            'weak-armor',
+            'Heavy-Duty Boots',
+            ['poltergeist', 'bitter-blade', 'shadow-sneak', 'swords-dance'],
+            'Adamant',
+            { hp: 232, atk: 252, def: 4, spe: 20 },
+            { gender: 'M', teraType: 'Fairy' },
+          ],
+          [
+            'gholdengo',
+            'good-as-gold',
+            'Air Balloon',
+            ['hex', 'thunder-wave', 'recover', 'focus-blast'],
+            'Bold',
+            { hp: 252, def: 196, spe: 60 },
+            { ivs: { atk: 0 }, teraType: 'Fairy' },
+          ],
+          [
+            'kingambit',
+            'supreme-overlord',
+            'Leftovers',
+            ['swords-dance', 'sucker-punch', 'low-kick', 'iron-head'],
+            'Jolly',
+            { atk: 252, def: 4, spe: 252 },
+            { gender: 'M', teraType: 'Fighting' },
           ],
         ],
       ),
