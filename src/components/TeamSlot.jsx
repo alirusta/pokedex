@@ -131,8 +131,8 @@ export function TeamSlot({
             type="button"
             className={
               member.shiny
-                ? `${styles.miniBtn} ${styles.shinyToggle} ${styles.shinyActive}`
-                : `${styles.miniBtn} ${styles.shinyToggle}`
+                ? `${styles.miniBtn} ${styles.shinyActive}`
+                : styles.miniBtn
             }
             aria-pressed={Boolean(member.shiny)}
             aria-label={`${t.shinyToggleAria}: ${name}`}

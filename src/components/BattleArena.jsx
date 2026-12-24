@@ -334,24 +334,22 @@ function TeamPreviewStrip({
                   aria-label={m.shiny ? `${label} (${t.shinyLabel})` : label}
                   onClick={() => onSelectFighter(idx)}
                 >
-                  <>
-                    <img
-                      src={frontSpriteUrl(id, m.shiny)}
-                      alt=""
-                      width="40"
-                      height="40"
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.onerror = null
-                        e.currentTarget.src = frontSpriteUrl(m.speciesId)
-                      }}
-                    />
-                    {m.shiny && (
-                      <span className={styles.shinyMark} aria-hidden="true">
-                        ✨
-                      </span>
-                    )}
-                  </>
+                  <img
+                    src={frontSpriteUrl(id, m.shiny)}
+                    alt=""
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null
+                      e.currentTarget.src = frontSpriteUrl(m.speciesId)
+                    }}
+                  />
+                  {m.shiny && (
+                    <span className={styles.shinyMark} aria-hidden="true">
+                      ✨
+                    </span>
+                  )}
                 </button>
               ) : (
                 <>
@@ -789,6 +787,8 @@ export default function BattleArena({ t, lang, teams, onReset }) {
         setRandomP2(team)
         setP2FighterIndex(0)
       }
+    } catch {
+      // Keep the existing preview team if the lazy randomizer fails to load
     } finally {
       if (mountedRef.current) setRandomBusy((b) => ({ ...b, [side]: false }))
     }
@@ -854,6 +854,8 @@ export default function BattleArena({ t, lang, teams, onReset }) {
     sessionRef.current = null
     setGimmickOn(false)
     setInspectedMove(null)
+    setItemHover(null)
+    setItemPinned(null)
     setLoadingSim(true)
     try {
       const sim = await loadSim()
@@ -1375,7 +1377,7 @@ export default function BattleArena({ t, lang, teams, onReset }) {
               </div>
             </div>
 
-            {shownItem && (
+            {shownItem && !intro && (
               <div className={styles.itemInfoBar} aria-live="polite">
                 <div className={styles.moveInfoHead}>
                   <strong className={styles.moveInfoName}>

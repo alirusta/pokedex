@@ -1,8 +1,6 @@
 import { loadSim } from './battleEngine'
 import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
 
-export const RANDOM_MODES = ['mayhem', 'optimized', 'legendaries']
-
 const STATS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe']
 const LEGEND_TAGS = ['Restricted Legendary', 'Sub-Legendary', 'Mythical']
 
@@ -294,7 +292,9 @@ async function generateMayhem(dex) {
   )
   chosen.forEach((sp, i) => {
     const gim = gimmickItemsFor(dex, sp)
-    if (i === gimmickIdx && Math.random() < 0.6) {
+    if (sp.requiredItem) {
+      sets[i].item = sp.requiredItem
+    } else if (i === gimmickIdx && Math.random() < 0.6) {
       const g = pick(gim)
       if (g === '__dragonascent__') {
         sets[i].item = pick(MAYHEM_ITEMS)
@@ -1468,7 +1468,8 @@ async function buildLegendMon(dex, sp) {
     const stab = sp.types.includes(m.type) ? 1.5 : 1
     const power = m.multihit ? m.basePower * 3 : m.basePower || 70
     const acc = m.accuracy === true ? 100 : m.accuracy
-    return power * stab * (acc / 100)
+    const recoil = m.recoil ? 0.7 : 1
+    return power * stab * (acc / 100) * recoil
   }
   // Skip recharge / charge / self-KO / crash moves so bosses keep attacking
   const usable = damaging.filter(
@@ -1517,8 +1518,9 @@ async function buildLegendMon(dex, sp) {
   const setup = SETUP_MOVES.find(
     (id) =>
       byId.has(id) &&
-      (id !== 'swordsdance' || physical) &&
-      (id !== 'nastyplot' || !physical),
+      (!['swordsdance', 'dragondance', 'bulkup'].includes(id) || physical) &&
+      (!['nastyplot', 'calmmind', 'quiverdance', 'geomancy'].includes(id) ||
+        !physical),
   )
   const support = SUPPORT_MOVES.find((id) => byId.has(id))
   const bulky = stats.hp + stats.def + stats.spd >= 280

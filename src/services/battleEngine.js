@@ -591,7 +591,7 @@ export class BattleSession {
     let locked = false
     if (moves?.length > 1 && active?.item?.isChoice && !req.forceSwitch) {
       const open = moves.filter((m) => !m.disabled)
-      locked = open.length >= 1 && open.length < moves.length
+      locked = open.length === 1 && open[0].id !== 'struggle'
     }
     this.state.choiceLocked = locked
   }
