@@ -34,6 +34,7 @@
 
 .teamPicker {
   display: grid;
+  align-content: start;
   gap: 0.45rem;
   min-width: 0;
   padding: 0.75rem;
@@ -78,6 +79,7 @@
 }
 
 .previewMon {
+  position: relative;
   width: 44px;
   height: 44px;
   border-radius: 8px;
@@ -119,6 +121,61 @@
   height: 38px;
   object-fit: contain;
   image-rendering: pixelated;
+  font-size: 0;
+  color: transparent;
+}
+
+.previewImgHidden {
+  opacity: 0;
+}
+
+.previewSpinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #94a3b8;
+  background: linear-gradient(
+    to bottom,
+    #ef4444 0 44%,
+    #334155 44% 56%,
+    #f8fafc 56% 100%
+  );
+  opacity: 0.55;
+  animation: previewPulse 0.9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.previewSpinner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f8fafc;
+  border: 1.5px solid #334155;
+}
+
+@keyframes previewPulse {
+  from {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 0.78;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .previewSpinner {
+    animation: none;
+    opacity: 0.5;
+  }
 }
 
 .fighterLabel {
