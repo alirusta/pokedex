@@ -21,6 +21,16 @@ import {
   unlockBattleAudio,
 } from '../services/battleAudio'
 import { setMusicEnabled, stopBattleMusic } from '../services/battleMusic'
+import {
+  BADGE_META,
+  countBadges,
+  loadTrainerCard,
+  recordBattleResult,
+  resetTrainerCard,
+  saveTrainerName,
+} from '../services/trainerCard'
+import { BadgeIcon } from './BadgeIcon'
+import { TrainerCardDialog } from './TrainerCardDialog'
 import { RotomChassisTop } from './RotomHardware'
 import { TypeIcon } from './TypeIcon'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
@@ -32,6 +42,7 @@ const AUTO_DELAY_MS = { '1x': 260, '2x': 120, instant: 0 }
 
 const INTRO_MS = 1000
 const P2_AVATAR_STORAGE_KEY = 'pokedex_trainer_avatar_p2_v1'
+const BADGE_TOTAL = Object.keys(BADGE_META).length
 
 function readAvatar(key, fallback = 'male') {
   try {
@@ -158,7 +169,7 @@ function TrainerSprite({ slug, alt, size = 68, className = '' }) {
   )
 }
 
-function TrainerBadge({ side }) {
+function TrainerBadge({ side, badgeId, badgeLabel }) {
   return (
     <div className={styles.trainerBadge}>
       <TrainerSprite slug={side.spriteSlug} alt={side.name} size={68} />
@@ -168,6 +179,16 @@ function TrainerBadge({ side }) {
           <span className={styles.trainerTitle}>{side.title}</span>
         )}
       </div>
+      {badgeId && (
+        <span
+          className={styles.earnedBadge}
+          role="img"
+          aria-label={badgeLabel}
+          title={badgeLabel}
+        >
+          <BadgeIcon trainerId={badgeId} size={22} />
+        </span>
+      )}
     </div>
   )
 }
@@ -239,7 +260,7 @@ function RandomizePanel({ side, current, busy, onRoll, t }) {
   )
 }
 
-function TrainerOptions({ lang, t }) {
+function TrainerOptions({ lang, t, defeated }) {
   const labels = {
     champions: t.battle.championsGroup,
     worldChampions: t.battle.worldChampionsGroup,
@@ -252,6 +273,7 @@ function TrainerOptions({ lang, t }) {
       {group.trainers.map((tr) => (
         <option key={tr.id} value={tr.id}>
           {tr.names[lang] || tr.names.en}
+          {defeated?.[tr.id.replace('trainer:', '')] ? ' ★' : ''}
         </option>
       ))}
     </optgroup>
@@ -808,6 +830,9 @@ export default function BattleArena({
   const [randomBusy, setRandomBusy] = useState({ p1: false, p2: false })
   // Held-item info: hover/focus wins over a tapped pill
   const [itemPinned, setItemPinned] = useState(null)
+  const [trainerCard, setTrainerCard] = useState(() => loadTrainerCard())
+  const [cardOpen, setCardOpen] = useState(null)
+  const [lastBadgeEvent, setLastBadgeEvent] = useState(null)
   const [pageHidden, setPageHidden] = useState(
     () => typeof document !== 'undefined' && document.hidden,
   )
@@ -819,6 +844,8 @@ export default function BattleArena({
   const introTimerRef = useRef(null)
   const lastPlayedNonceRef = useRef(0)
   const fanfarePlayedRef = useRef(false)
+  const battleMetaRef = useRef(null)
+  const recordedTokenRef = useRef(0)
 
   const resolvedP1Id = allTeamMap.has(p1Id) ? p1Id : defaultP1Id
   const resolvedP2Id = allTeamMap.has(p2Id) ? p2Id : defaultP2Id
@@ -928,6 +955,21 @@ export default function BattleArena({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [battleEnded])
 
+  // Record each finished battle once (StrictMode, speed changes and re-renders re-run this)
+  useEffect(() => {
+    const meta = battleMetaRef.current
+    if (!battleEnded || !meta || recordedTokenRef.current === meta.token) return
+    recordedTokenRef.current = meta.token
+    const { card, event } = recordBattleResult(loadTrainerCard(), {
+      winner: battleState.winner,
+      opponentTrainerId: meta.opponentTrainerId,
+      format: meta.format,
+    })
+    setTrainerCard(card)
+    setLastBadgeEvent(event)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [battleEnded])
+
   // Sync live speed changes into the active playback queue (flushes immediately on Instant)
   useEffect(() => {
     sessionRef.current?.setSpeed(speed)
@@ -977,6 +1019,14 @@ export default function BattleArena({
     lastPlayedNonceRef.current = 0
     fanfarePlayedRef.current = false
     const token = ++startTokenRef.current
+    battleMetaRef.current = {
+      token,
+      opponentTrainerId: selectedP2?.trainer
+        ? selectedP2.id.replace('trainer:', '')
+        : null,
+      format,
+    }
+    setLastBadgeEvent(null)
     sessionRef.current?.destroy()
     sessionRef.current = null
     setGimmickOn(false)
@@ -1060,6 +1110,18 @@ export default function BattleArena({
     }
   }
 
+  const earnedBadgeId = (team) => {
+    if (!team?.trainer) return null
+    const id = team.id.replace('trainer:', '')
+    return trainerCard.defeated[id] && BADGE_META[id] ? id : null
+  }
+  const earnedBadgeLabel = (team) => {
+    const id = earnedBadgeId(team)
+    return id
+      ? `${t.battle.trainerCard.earnedBadge}: ${t.battle.trainerCard.badges[id]}`
+      : undefined
+  }
+
   // Music is disabled for now; keep the handler inert so nothing can start playback
   function handleToggleMusic() {}
 
@@ -1076,6 +1138,7 @@ export default function BattleArena({
     setBattleState(null)
     setGimmickOn(false)
     setInspectedMove(null)
+    setLastBadgeEvent(null)
   }
 
   function handleToggleSfx() {
@@ -1172,7 +1235,20 @@ export default function BattleArena({
           </div>
         ) : !battleState ? (
           <div className={styles.setup}>
-            <h2 className={styles.setupHeading}>{t.battle.setupTitle}</h2>
+            <div className={styles.setupHeadRow}>
+              <h2 className={styles.setupHeading}>{t.battle.setupTitle}</h2>
+              <button
+                type="button"
+                className={styles.trainerCardBtn}
+                onClick={() => setCardOpen({ badgeId: null })}
+              >
+                <BadgeIcon trainerId="red" size={20} />
+                <span>{t.battle.trainerCard.button}</span>
+                <span className={styles.trainerCardCount}>
+                  {countBadges(trainerCard)} / {BADGE_TOTAL}
+                </span>
+              </button>
+            </div>
 
             <div className={styles.setupGrid}>
               <div className={styles.teamPicker}>
@@ -1211,8 +1287,8 @@ export default function BattleArena({
                 </select>
                 <TrainerBadge
                   side={trainerSide(selectedP1, true)}
-                  lang={lang}
-                  t={t}
+                  badgeId={earnedBadgeId(selectedP1)}
+                  badgeLabel={earnedBadgeLabel(selectedP1)}
                 />
                 <RandomizePanel
                   side="P1"
@@ -1271,12 +1347,16 @@ export default function BattleArena({
                       ))}
                     </optgroup>
                   )}
-                  <TrainerOptions lang={lang} t={t} />
+                  <TrainerOptions
+                    lang={lang}
+                    t={t}
+                    defeated={trainerCard.defeated}
+                  />
                 </select>
                 <TrainerBadge
                   side={trainerSide(selectedP2, false)}
-                  lang={lang}
-                  t={t}
+                  badgeId={earnedBadgeId(selectedP2)}
+                  badgeLabel={earnedBadgeLabel(selectedP2)}
                 />
                 <RandomizePanel
                   side="P2"
@@ -1597,6 +1677,37 @@ export default function BattleArena({
                         : t.battle.drawSub}
                   </p>
                 </div>
+                {battleState.winner === 'p1' && lastBadgeEvent && (
+                  <div className={styles.badgeAward}>
+                    <BadgeIcon trainerId={lastBadgeEvent.trainerId} size={36} />
+                    <span className={styles.badgeAwardText}>
+                      {lastBadgeEvent.isNew
+                        ? t.battle.trainerCard.badgeUnlocked.replace(
+                            '{name}',
+                            t.battle.trainerCard.badges[
+                              lastBadgeEvent.trainerId
+                            ],
+                          )
+                        : t.battle.trainerCard.badgeRepeat
+                            .replace(
+                              '{name}',
+                              t.battle.trainerCard.badges[
+                                lastBadgeEvent.trainerId
+                              ],
+                            )
+                            .replace('{count}', String(lastBadgeEvent.wins))}
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.toolBtn}
+                      onClick={() =>
+                        setCardOpen({ badgeId: lastBadgeEvent.trainerId })
+                      }
+                    >
+                      {t.battle.trainerCard.viewBadgeCase}
+                    </button>
+                  </div>
+                )}
                 <div className={styles.resultActions}>
                   <button
                     type="button"
@@ -1862,6 +1973,18 @@ export default function BattleArena({
           </div>
         )}
       </section>
+      {cardOpen && (
+        <TrainerCardDialog
+          card={trainerCard}
+          avatar={avatar}
+          lang={lang}
+          t={t}
+          initialBadgeId={cardOpen.badgeId}
+          onSaveName={(name) => setTrainerCard((c) => saveTrainerName(c, name))}
+          onReset={() => setTrainerCard((c) => resetTrainerCard(c))}
+          onClose={() => setCardOpen(null)}
+        />
+      )}
     </main>
   )
 }
