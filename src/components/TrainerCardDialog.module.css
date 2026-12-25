@@ -224,6 +224,68 @@
   font-weight: 700;
 }
 
+/* Backup / Restore */
+.backup {
+  display: grid;
+  gap: 0.45rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e2e8f0;
+  min-width: 0;
+}
+
+.backupNote,
+.backupOk,
+.backupError,
+.backupPreview {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #475569;
+}
+
+.backupOk,
+.backupError {
+  font-weight: 700;
+  color: #15803d;
+}
+
+.backupError {
+  color: #b91c1c;
+}
+
+.backupPreview ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.backupPreview p {
+  margin: 0.35rem 0;
+  font-weight: 700;
+}
+
+.backupActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.backupActions button {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+}
+
+.backupActions .confirmBtn {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
 /* Detail panel */
 .detail {
   display: flex;
@@ -391,6 +453,7 @@
 
   .smallBtn,
   .dangerBtn,
+  .backupActions button,
   .closeBtn {
     min-height: 40px;
   }

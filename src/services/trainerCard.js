@@ -3,6 +3,8 @@ import { LEGACY_KEYS, STORAGE_KEYS, readStorage } from './storageKeys'
 
 export const MAX_TRAINER_NAME = 20
 
+export const AVATAR_SPRITES = { male: 'ethan', female: 'lyra' }
+
 export const BADGE_GROUP_ORDER = [
   'gym',
   'elite',
@@ -132,11 +134,45 @@ function sanitize(raw) {
   return card
 }
 
-function persist(card) {
+export function saveTrainerCard(card) {
   try {
     window.localStorage.setItem(STORAGE_KEYS.trainerCard, JSON.stringify(card))
   } catch {
     // Storage blocked: keep the card for this session only
+  }
+}
+
+// A backup's card replaces the local one, so it must at least carry a valid record
+export function parseBackupTrainerCard(raw) {
+  const valid = ['wins', 'losses', 'draws'].every((key) => isCount(raw?.[key]))
+  return valid ? sanitize(raw) : null
+}
+
+// Returns only the sides holding a known avatar key, or null
+export function parseBackupAvatars(raw) {
+  const known = ['p1', 'p2']
+    .map((side) => [side, raw?.[side]])
+    .filter(([, value]) => Object.hasOwn(AVATAR_SPRITES, value))
+  return known.length ? Object.fromEntries(known) : null
+}
+
+const AVATAR_STORAGE = { p1: 'avatar', p2: 'avatarP2' }
+
+export function loadAvatars() {
+  const read = (side, fallback) => {
+    const name = AVATAR_STORAGE[side]
+    const value = readStorage(STORAGE_KEYS[name], LEGACY_KEYS[name])
+    return Object.hasOwn(AVATAR_SPRITES, value) ? value : fallback
+  }
+  const p1 = read('p1', 'male')
+  return { p1, p2: read('p2', p1 === 'male' ? 'female' : 'male') }
+}
+
+export function saveAvatar(side, value) {
+  try {
+    window.localStorage.setItem(STORAGE_KEYS[AVATAR_STORAGE[side]], value)
+  } catch {
+    // Storage blocked: keep the choice for this session only
   }
 }
 
@@ -156,7 +192,7 @@ export function saveTrainerName(card, name) {
       .trim()
       .slice(0, MAX_TRAINER_NAME),
   }
-  persist(next)
+  saveTrainerCard(next)
   return next
 }
 
@@ -195,14 +231,14 @@ export function recordBattleResult(
     next.draws += 1
     next.currentStreak = 0
   }
-  persist(next)
+  saveTrainerCard(next)
   return { card: next, event }
 }
 
 // Clears the record but keeps the trainer name
 export function resetTrainerCard(card) {
   const next = { ...emptyCard(), trainerName: card?.trainerName ?? '' }
-  persist(next)
+  saveTrainerCard(next)
   return next
 }
 

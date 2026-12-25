@@ -71,6 +71,22 @@ export function ModeSwitch({ mode, onChange, t }) {
   )
 }
 
+// Opens the Quick Guide
+export function GuideButton({ onClick, t }) {
+  return (
+    <button
+      type="button"
+      className={styles.guideBtn}
+      aria-haspopup="dialog"
+      aria-label={t.guide.open}
+      title={t.guide.open}
+      onClick={onClick}
+    >
+      ?
+    </button>
+  )
+}
+
 // Global EN / DE / JA switch, shared by Pokédex and Team Lab
 export function LangSwitch({ lang, onChange, t }) {
   return (

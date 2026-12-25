@@ -34,6 +34,7 @@ export function TeamLab({
   notice,
   onDismissNotice,
   onReset,
+  backup,
 }) {
   const chassisRef = useRef(null)
   useBezelLight(chassisRef)
@@ -488,6 +489,7 @@ export function TeamLab({
 
         {shareOpen ? (
           <TeamShareDialog
+            backup={backup}
             team={activeTeam}
             t={t}
             onImportNew={(name, members) => store.addTeam(name, members)}

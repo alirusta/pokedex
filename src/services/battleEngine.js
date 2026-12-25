@@ -379,6 +379,7 @@ export class BattleSession {
       lastHit: null,
       activeBeat: null,
       choiceLocked: false,
+      trickRoom: false,
       log: [],
     }
 
@@ -615,6 +616,21 @@ export class BattleSession {
     }
   }
 
+  // Speed as the sim sees it (stages, status, item, ability, Tailwind).
+  // Trick Room only reverses the order, so it is reported separately.
+  _updateSpeeds() {
+    const battle = this.stream.battle
+    if (!battle) return
+    for (const id of ['p1', 'p2']) {
+      const live = battle[id]?.active?.[0]
+      const mon = this.state.sides[id].pokemon.find((m) => m.active)
+      if (mon) {
+        mon.speed = live && !live.fainted ? live.getStat('spe') : null
+      }
+    }
+    this.state.trickRoom = Boolean(battle.field.pseudoWeather.trickroom)
+  }
+
   // Choice lock: holding a Choice item and the request disables every other usable move
   _updateChoiceLock(req) {
     const moves = req.active?.[0]?.moves
@@ -690,7 +706,8 @@ export class BattleSession {
         return
       }
 
-      // p1 request
+      // p1 request: the turn is fully resolved, so live Speeds are current
+      this._updateSpeeds()
       const enriched = enrichRequest(this.dex, req)
       this.latestP1Request = enriched
       this.state.request = enriched
@@ -765,7 +782,11 @@ export class BattleSession {
         mon.status = parsed.status
         mon.fainted = parsed.fainted
       }
-      if (mon) mon.recalled = false
+      // Unknown until the next request, rather than showing an old value
+      if (mon) {
+        mon.recalled = false
+        mon.speed = null
+      }
       this.hasSentOut[side] = true
       this._pushLog({
         kind: 'switch',

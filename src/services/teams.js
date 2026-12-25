@@ -340,8 +340,9 @@ export function loadTeamsState(defaultName) {
 export const saveTeamsState = (state) => writeJson(STORAGE_KEYS.teams, state)
 
 // Favorites: [{ slug, id, spriteId }] where slug may be a form slug
-export function loadFavorites() {
-  const saved = readJson('favorites')
+export const loadFavorites = () => sanitizeFavorites(readJson('favorites'))
+
+export function sanitizeFavorites(saved) {
   if (!Array.isArray(saved)) return []
   const seen = new Set()
   const list = []
