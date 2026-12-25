@@ -46,13 +46,61 @@ export function getMasterBus() {
   return masterBus
 }
 
-export function unlockBattleAudio() {
-  const c = getBattleAudioContext()
+// iOS routes Web Audio through the "ambient" session, which the Ring/Silent
+// switch mutes, while <audio> cries use "playback" and keep playing.
+function preferPlaybackSession() {
   try {
-    if (c && c.state === 'suspended') c.resume()?.catch?.(() => {})
+    const session = globalThis.navigator?.audioSession
+    if (session && session.type !== 'playback') session.type = 'playback'
+  } catch {
+    // Audio Session API missing or read-only: keep the default session
+  }
+}
+
+// iOS needs a sound started inside the tap before Web Audio counts as unlocked
+let gesturePrimed = false
+function primeWithSilentBuffer(c) {
+  if (gesturePrimed) return
+  gesturePrimed = true
+  try {
+    const src = c.createBufferSource()
+    src.buffer = c.createBuffer(1, 1, 22050)
+    src.connect(c.destination)
+    src.start(0)
+  } catch {
+    // Priming unsupported: resume() alone has to do
+  }
+}
+
+function resumeIfNeeded(c) {
+  // WebKit also uses 'interrupted' (after backgrounding, calls, Siri)
+  if (!c || c.state === 'running' || c.state === 'closed') return
+  try {
+    c.resume()?.catch?.(() => {})
   } catch {
     // Autoplay blocked: stay silent
   }
+}
+
+// Coming back from the background can leave the context 'interrupted'
+let watchingVisibility = false
+function watchVisibility() {
+  if (watchingVisibility || typeof document === 'undefined') return
+  watchingVisibility = true
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) resumeIfNeeded(ctx)
+  })
+}
+
+// Call synchronously inside a user gesture (click/tap)
+export function unlockBattleAudio() {
+  preferPlaybackSession()
+  const c = getBattleAudioContext()
+  if (c) {
+    primeWithSilentBuffer(c)
+    watchVisibility()
+  }
+  resumeIfNeeded(c)
   return c
 }
 
