@@ -378,11 +378,53 @@
   gap: 0.32rem;
 }
 
+/* HUD cards follow their sprite: hidden until its Pokéball opens, faded out on recall.
+   Space stays reserved (opacity only), so the stage never shifts. */
+.hudHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hudSendOut {
+  animation: hudReveal calc(280ms * var(--anim-scale, 1))
+    cubic-bezier(0.22, 1, 0.36, 1) calc(574ms * var(--anim-scale, 1)) both;
+}
+
+@keyframes hudReveal {
+  from {
+    opacity: 0;
+    transform: translateX(var(--hud-slide));
+    pointer-events: none;
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.hudRecall {
+  pointer-events: none;
+  animation: hudLeave calc(320ms * var(--anim-scale, 1)) ease-in forwards;
+}
+
+@keyframes hudLeave {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(var(--hud-slide));
+  }
+}
+
 .hudOpp {
+  --hud-slide: -12px;
   border-left: 5px solid #dc2626;
 }
 
 .hudPlayer {
+  --hud-slide: 12px;
   border-left: 5px solid #0284c7;
 }
 
@@ -1564,6 +1606,15 @@
   .spriteRecall .spriteImg,
   .calloutStack {
     animation: none;
+  }
+
+  .hudSendOut,
+  .hudRecall {
+    animation: none;
+  }
+
+  .hudRecall {
+    opacity: 0;
   }
 
   .pokeballThrow,

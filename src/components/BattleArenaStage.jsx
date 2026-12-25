@@ -63,8 +63,23 @@ function CombatantHud({
   onItemInfo,
   lang,
   t,
+  side,
+  activeBeat,
+  instant,
+  speed,
 }) {
   if (!mon) return null
+  // Mirrors the sprite: hidden while recalled or waiting for its own Pokéball to open
+  const beat = !instant ? activeBeat : null
+  const sendingOut = beat?.type === 'switch' && beat.side === side
+  const recalling = beat?.type === 'recall' && beat.side === side
+  const hudState = mon.recalled
+    ? styles.hudHidden
+    : sendingOut
+      ? styles.hudSendOut
+      : recalling
+        ? styles.hudRecall
+        : ''
   const displayName = getLocalizedSpeciesName(mon.dexNum, mon.speciesName, lang)
   const statusCode = mon.status?.toLowerCase()
   const statusLabel = statusCode
@@ -73,7 +88,9 @@ function CombatantHud({
 
   return (
     <div
-      className={`${styles.hudCard} ${isPlayer ? styles.hudPlayer : styles.hudOpp}`}
+      className={`${styles.hudCard} ${isPlayer ? styles.hudPlayer : styles.hudOpp} ${hudState}`}
+      style={{ '--anim-scale': speed === '2x' ? 0.5 : 1 }}
+      aria-hidden={mon.recalled ? true : undefined}
     >
       <div className={styles.hudTop}>
         <span className={styles.hudTitleGroup}>
@@ -307,6 +324,10 @@ export function BattleArenaStage({
               onItemInfo={onItemInfo}
               lang={lang}
               t={t}
+              side="p2"
+              activeBeat={activeBeat}
+              instant={isInstant}
+              speed={speed}
             />
             <BattleSprite
               mon={p2Active}
@@ -340,6 +361,10 @@ export function BattleArenaStage({
               onItemInfo={onItemInfo}
               lang={lang}
               t={t}
+              side="p1"
+              activeBeat={activeBeat}
+              instant={isInstant}
+              speed={speed}
             />
           </div>
         </div>
