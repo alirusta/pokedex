@@ -1,7 +1,7 @@
 import './vite-compat.mjs'
 import { before, test } from 'node:test'
 import assert from 'node:assert/strict'
-const { loadSim, memberToPokemonSet } =
+const { loadSim, memberToPokemonSet, BattleSession } =
   await import('../src/services/battleEngine.js')
 
 let dex
@@ -61,4 +61,42 @@ test('fills safe defaults for empty moves, bad levels and unknown items', () => 
   })
   assert.equal(memberToPokemonSet(dex, { slug: 'pikachu', level: -5 }).level, 1)
   assert.equal(memberToPokemonSet(dex, { slug: 'pikachu' }).level, 50)
+})
+
+test('starters stay hidden until their own send-out beat', async () => {
+  const sim = await loadSim()
+  const team = (slugs) => ({
+    members: slugs.map((slug) => ({ slug, moves: ['tackle'] })),
+  })
+  const snapshots = []
+  let session
+  const done = new Promise((resolve) => {
+    session = new BattleSession({
+      sim,
+      p1Team: team(['pikachu', 'bulbasaur']),
+      p2Team: team(['charmander', 'squirtle']),
+      speed: '2x',
+      onStateChange: (s) => {
+        snapshots.push(s)
+        if (s.waitingForPlayer) resolve()
+      },
+    })
+  })
+  session.start()
+  await done
+  session.destroy()
+
+  const active = (s, side) => s.sides[side].pokemon[s.sides[side].activeIndex]
+  const sentOut = { p1: false, p2: false }
+  for (const s of snapshots) {
+    const beat = s.activeBeat
+    if (beat?.type === 'switch') sentOut[beat.side] = true
+    for (const side of ['p1', 'p2']) {
+      if (!sentOut[side]) assert.equal(active(s, side).recalled, true)
+    }
+  }
+  assert.deepEqual(sentOut, { p1: true, p2: true })
+  const last = snapshots.at(-1)
+  assert.equal(active(last, 'p1').recalled, false)
+  assert.equal(active(last, 'p2').recalled, false)
 })

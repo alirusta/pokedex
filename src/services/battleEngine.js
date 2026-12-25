@@ -248,6 +248,8 @@ function makeMonState(dex, member, set) {
     status: null,
     fainted: false,
     active: false,
+    // Hidden until its own send-out, so the other starter isn't shown before its throw
+    recalled: true,
     types: (sp.types ?? ['Normal']).map((t) => t.toLowerCase()),
     item: itemInfo(dex, set.item),
     ability: set.ability,
