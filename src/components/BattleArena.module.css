@@ -485,6 +485,16 @@
   flex-shrink: 0;
 }
 
+.speedStat {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #475569;
+  white-space: nowrap;
+}
+
 .typeRow {
   display: flex;
   flex-wrap: wrap;

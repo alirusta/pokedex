@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useBezelLight } from '../hooks/useBezelLight'
 import { BattleSession, loadSim } from '../services/battleEngine'
 import { STARTER_TEAMS } from '../services/battlePresets'
-import { AVATAR_SPRITES, TRAINER_GROUPS } from '../services/battleTrainers'
+import { TRAINER_GROUPS } from '../services/battleTrainers'
 import {
   playBattleBeatCue,
   playSfx,
@@ -12,6 +12,7 @@ import {
 import { setMusicEnabled, stopBattleMusic } from '../services/battleMusic'
 import { LEGACY_KEYS, STORAGE_KEYS, readStorage } from '../services/storageKeys'
 import {
+  AVATAR_SPRITES,
   BADGE_META,
   loadTrainerCard,
   recordBattleResult,
@@ -33,12 +34,6 @@ const AUTO_DELAY_MS = { '1x': 260, '2x': 120, instant: 0 }
 
 const INTRO_MS = 1000
 
-function readAvatar(name, fallback = 'male') {
-  const val = readStorage(STORAGE_KEYS[name], LEGACY_KEYS[name])
-  if (val === 'male' || val === 'female') return val
-  return fallback
-}
-
 export default function BattleArena({
   t,
   lang,
@@ -47,7 +42,13 @@ export default function BattleArena({
   isMuted = false,
   onToggleMute,
   isActive = true,
+  profile,
+  backup,
 }) {
+  const { trainerCard, setTrainerCard, avatars } = profile
+  const avatar = avatars.p1
+  const p2Avatar = avatars.p2
+
   const chassisRef = useRef(null)
   useBezelLight(chassisRef)
 
@@ -89,17 +90,12 @@ export default function BattleArena({
   const [battleState, setBattleState] = useState(null)
   const [gimmickOn, setGimmickOn] = useState(false)
   const [inspectedMove, setInspectedMove] = useState(null)
-  const [avatar, setAvatar] = useState(() => readAvatar('avatar'))
-  const [p2Avatar, setP2Avatar] = useState(() =>
-    readAvatar('avatarP2', readAvatar('avatar') === 'male' ? 'female' : 'male'),
-  )
   const [intro, setIntro] = useState(null)
   const [randomP1, setRandomP1] = useState(null)
   const [randomP2, setRandomP2] = useState(null)
   const [randomBusy, setRandomBusy] = useState({ p1: false, p2: false })
   // Held-item info: hover/focus wins over a tapped pill
   const [itemPinned, setItemPinned] = useState(null)
-  const [trainerCard, setTrainerCard] = useState(() => loadTrainerCard())
   const [cardOpen, setCardOpen] = useState(null)
   const [lastBadgeEvent, setLastBadgeEvent] = useState(null)
   const [pageHidden, setPageHidden] = useState(
@@ -353,17 +349,6 @@ export default function BattleArena({
     if (session && session === sessionRef.current) session.start()
   }
 
-  function handleAvatar(side, next) {
-    const key = side === 'p1' ? STORAGE_KEYS.avatar : STORAGE_KEYS.avatarP2
-    if (side === 'p1') setAvatar(next)
-    else setP2Avatar(next)
-    try {
-      window.localStorage.setItem(key, next)
-    } catch {
-      // Storage blocked: keep the choice for this session only
-    }
-  }
-
   // Trainer portrait + labels for one side (iconic trainer, or chosen avatar)
   function trainerSide(team, isPlayer) {
     if (team?.trainer) {
@@ -462,7 +447,7 @@ export default function BattleArena({
       busy: randomBusy[side],
       onRoll: (mode) => rollRandom(side, mode),
       avatar: isPlayer ? avatar : p2Avatar,
-      onAvatar: (g) => handleAvatar(side, g),
+      onAvatar: (g) => profile.setAvatar(side, g),
       fighterIndex: isPlayer ? p1FighterIndex : p2FighterIndex,
       onSelectFighter: setFighter,
     }
@@ -660,6 +645,7 @@ export default function BattleArena({
           initialBadgeId={cardOpen.badgeId}
           onSaveName={(name) => setTrainerCard((c) => saveTrainerName(c, name))}
           onReset={() => setTrainerCard((c) => resetTrainerCard(c))}
+          backup={backup}
           onClose={() => setCardOpen(null)}
         />
       )}

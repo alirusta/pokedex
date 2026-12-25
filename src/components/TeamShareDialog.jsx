@@ -1,27 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   copyTextToClipboard,
-  exportAllTeamsBackup,
   exportAllTeamsToShowdown,
   exportTeamToShowdown,
+  MAX_BACKUP_BYTES,
   parseShowdownMultiTeam,
   parseShowdownTeam,
   parseTeamsBackupJson,
 } from '../services/teamShare'
+import { downloadText } from '../services/download'
+import { backupErrorText, backupSummary } from './backupText'
 import styles from './TeamLab.module.css'
-
-const MAX_FILE_BYTES = 2 * 1024 * 1024
-
-function downloadText(text, filename, type) {
-  const url = URL.createObjectURL(new Blob([text], { type }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
 
 function fileSlug(name) {
   return (
@@ -44,6 +33,7 @@ export function TeamShareDialog({
   onReplaceCurrent,
   onImportTeams,
   onReplaceAllTeams,
+  backup,
   onClose,
 }) {
   const dialogRef = useRef(null)
@@ -129,12 +119,17 @@ export function TeamShareDialog({
     onClose()
   }
 
+  function handleRestore() {
+    backup.restore(detected)
+    onClose()
+  }
+
   async function handleFile(e) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
     setConfirmReplaceAll(false)
-    if (file.size > MAX_FILE_BYTES) {
+    if (file.size > MAX_BACKUP_BYTES) {
       setImportText('')
       setError(t.lab.fileTooLarge)
       return
@@ -168,25 +163,39 @@ export function TeamShareDialog({
       (sum, tm) => sum + tm.members.length,
       0,
     )
+    // A version 2 file also carries Favorites, the Trainer Card and avatars
+    const full =
+      detected.source === 'json' &&
+      Boolean(detected.favorites || detected.trainerCard || detected.avatars)
     importActions = (
       <>
-        <p className={styles.detectedSummary} role="status">
-          {t.lab.detectedTeams
-            .replace('{count}', String(count))
-            .replace('{pokemon}', String(pokemon))}
-        </p>
+        {detected.source === 'json' ? (
+          <ul className={styles.detectedSummary} role="status">
+            {backupSummary(detected, t).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.detectedSummary} role="status">
+            {t.lab.detectedTeams
+              .replace('{count}', String(count))
+              .replace('{pokemon}', String(pokemon))}
+          </p>
+        )}
         {skippedNote}
         {confirmReplaceAll ? (
           <div className={styles.shareActions} role="group">
             <span className={styles.confirmText}>
-              {t.lab.replaceAllConfirm}
+              {full ? t.backup.confirm : t.lab.replaceAllConfirm}
             </span>
             <button
               type="button"
               className={styles.dangerBtn}
-              onClick={() => handleMultiImport('replace')}
+              onClick={
+                full ? handleRestore : () => handleMultiImport('replace')
+              }
             >
-              {t.lab.replaceAllTeams}
+              {full ? t.backup.restoreFull : t.lab.replaceAllTeams}
             </button>
             <button type="button" onClick={() => setConfirmReplaceAll(false)}>
               {t.lab.cancel}
@@ -194,21 +203,32 @@ export function TeamShareDialog({
           </div>
         ) : (
           <div className={styles.shareActions}>
+            {full ? (
+              <button
+                type="button"
+                className={styles.primaryBtn}
+                onClick={() => setConfirmReplaceAll(true)}
+              >
+                {t.backup.restoreFull}
+              </button>
+            ) : null}
             <button
               type="button"
-              className={styles.primaryBtn}
+              className={full ? undefined : styles.primaryBtn}
               disabled={!count}
               onClick={() => handleMultiImport('new')}
             >
-              {t.lab.importAllNew}
+              {full ? t.backup.teamsOnly : t.lab.importAllNew}
             </button>
-            <button
-              type="button"
-              disabled={!count}
-              onClick={() => setConfirmReplaceAll(true)}
-            >
-              {t.lab.replaceAllTeams}
-            </button>
+            {full ? null : (
+              <button
+                type="button"
+                disabled={!count}
+                onClick={() => setConfirmReplaceAll(true)}
+              >
+                {t.lab.replaceAllTeams}
+              </button>
+            )}
           </div>
         )}
       </>
@@ -241,11 +261,7 @@ export function TeamShareDialog({
 
   const shownError =
     error ??
-    (detected?.kind === 'jsonError'
-      ? detected.error === 'format'
-        ? t.lab.backupWrongFormat
-        : t.lab.backupInvalid
-      : null)
+    (detected?.kind === 'jsonError' ? backupErrorText(detected.error, t) : null)
 
   return (
     <dialog
@@ -358,25 +374,14 @@ export function TeamShareDialog({
               >
                 {t.lab.exportAllTxt}
               </button>
-              <button
-                type="button"
-                onClick={() =>
-                  downloadText(
-                    exportAllTeamsBackup({
-                      teams: allTeams,
-                      activeId: team.id,
-                    }),
-                    'pokedex-teams-backup.json',
-                    'application/json',
-                  )
-                }
-              >
-                {t.lab.downloadJson}
+              <button type="button" onClick={backup.download}>
+                {t.backup.download}
               </button>
               <button type="button" onClick={onClose}>
                 {t.lab.close}
               </button>
             </div>
+            <p className={styles.dialogNote}>{t.backup.includes}</p>
           </div>
         ) : (
           <div className={styles.shareBody}>

@@ -11,9 +11,17 @@ import { PokemonCard } from './components/PokemonCard'
 import { TeamLab } from './components/TeamLab'
 
 const BattleArena = lazy(() => import('./components/BattleArena'))
-import { FavoritesShelf, LangSwitch, ModeSwitch } from './components/AppModes'
+import {
+  FavoritesShelf,
+  GuideButton,
+  LangSwitch,
+  ModeSwitch,
+} from './components/AppModes'
+import { QuickGuideDialog } from './components/QuickGuideDialog'
 import { useTeams } from './hooks/useTeams'
-import { decodeTeamParam } from './services/teamShare'
+import { useTrainerProfile } from './hooks/useTrainerProfile'
+import { downloadText } from './services/download'
+import { decodeTeamParam, exportAllTeamsBackup } from './services/teamShare'
 import modeStyles from './components/AppModes.module.css'
 
 // Root component: connects language, sound, and Pokémon search state to the
@@ -44,6 +52,27 @@ export function App() {
   } = usePokemon()
   const [initialTeamShare] = useState(readInitialTeamShare)
   const store = useTeams(t.lab.defaultTeamName, initialTeamShare?.team ?? null)
+  const profile = useTrainerProfile()
+  const [guideOpen, setGuideOpen] = useState(false)
+  // Full JSON backup, shared by Team Lab, the Trainer Card and the Quick Guide
+  const backup = {
+    download() {
+      const json = exportAllTeamsBackup(
+        { teams: store.teams, activeId: store.activeTeam.id },
+        {
+          favorites: store.favorites,
+          trainerCard: profile.trainerCard,
+          avatars: profile.avatars,
+        },
+      )
+      downloadText(json, 'pokedex-backup.json', 'application/json')
+    },
+    restore(data) {
+      store.replaceAllTeams(data.teams, data.activeIndex)
+      if (data.favorites) store.replaceFavorites(data.favorites)
+      profile.restore(data)
+    },
+  }
   const [mode, setMode] = useState(() =>
     initialTeamShare ? 'teamLab' : 'pokedex',
   )
@@ -160,7 +189,10 @@ export function App() {
       <div className={modeStyles.main}>
         <div className={modeStyles.topBar}>
           <ModeSwitch mode={mode} onChange={setMode} t={t} />
-          <LangSwitch lang={lang} onChange={setLang} t={t} />
+          <div className={modeStyles.topTools}>
+            <LangSwitch lang={lang} onChange={setLang} t={t} />
+            <GuideButton onClick={() => setGuideOpen(true)} t={t} />
+          </div>
         </div>
         {mode === 'teamLab' && (
           <div className={modeStyles.panel}>
@@ -173,6 +205,7 @@ export function App() {
               notice={teamNotice}
               onDismissNotice={() => setTeamNotice(null)}
               onReset={handleResetToPokedex}
+              backup={backup}
             />
           </div>
         )}
@@ -199,6 +232,8 @@ export function App() {
                 isMuted={isMuted}
                 onToggleMute={toggleMute}
                 isActive={mode === 'battleArena'}
+                profile={profile}
+                backup={backup}
               />
             </Suspense>
           </div>
@@ -258,6 +293,14 @@ export function App() {
         </div>
       </div>
       <LegalFooter t={t} />
+      {guideOpen && (
+        <QuickGuideDialog
+          mode={mode}
+          t={t}
+          onDownload={backup.download}
+          onClose={() => setGuideOpen(false)}
+        />
+      )}
       <RotomOverheatModal
         t={t}
         open={isOverheated}

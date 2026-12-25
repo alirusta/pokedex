@@ -263,6 +263,7 @@ export function useTeams(defaultTeamName, initialSharedTeam = null) {
   return {
     favorites,
     toggleFavorite,
+    replaceFavorites: setFavorites,
     teams: state.teams,
     activeTeam,
     setActiveId: (activeId) => setState((s) => ({ ...s, activeId })),

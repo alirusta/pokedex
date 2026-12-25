@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { AVATAR_SPRITES, ICONIC_TRAINERS } from '../services/battleTrainers'
+import { ICONIC_TRAINERS } from '../services/battleTrainers'
 import {
+  AVATAR_SPRITES,
   BADGE_GROUP_ORDER,
   BADGE_META,
   MAX_TRAINER_NAME,
   countBadges,
   getRankKey,
 } from '../services/trainerCard'
+import { BackupSection } from './BackupSection'
 import { BadgeIcon } from './BadgeIcon'
 import { TrainerSprite } from './TrainerSprite'
 import styles from './TrainerCardDialog.module.css'
@@ -38,6 +40,7 @@ export function TrainerCardDialog({
   initialBadgeId = null,
   onSaveName,
   onReset,
+  backup,
   onClose,
 }) {
   const tc = t.battle.trainerCard
@@ -351,6 +354,8 @@ export function TrainerCardDialog({
               )
             })}
           </section>
+
+          <BackupSection backup={backup} t={t} />
         </div>
       </div>
     </dialog>

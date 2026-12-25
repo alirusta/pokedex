@@ -22,7 +22,7 @@ export const en = {
       title: 'Privacy',
       body: [
         "Once this site is deployed, this link will redirect to the Privacy Policy on the author's personal website.",
-        'Current behavior: no user accounts, no analytics, and no tracking cookies. Your language and mute preferences stay locally in your browser (localStorage).',
+        'Current behavior: no user accounts, no analytics, and no tracking cookies. Your teams, favorites, Trainer Card (battle record and badges), trainer avatars, language and sound settings stay locally in your browser (localStorage).',
         'Technically necessary requests go to PokéAPI and GitHub to load Pokémon data, sprites, and cries. Fonts are self-hosted, so no requests go to Google.',
       ],
     },
@@ -318,12 +318,11 @@ export const en = {
     importError: 'No recognized Pokémon found. Check the format and try again.',
     downloadTxt: 'Download .txt',
     exportAllTxt: 'Export all teams (.txt)',
-    downloadJson: 'Download JSON backup',
     uploadFile: 'Upload file (.txt / .json)',
     fileTooLarge: 'That file is larger than 2 MB.',
     fileReadError: 'Could not read that file.',
     backupInvalid: 'That JSON backup is invalid or corrupted.',
-    backupWrongFormat: 'That JSON file is not a Grand Pokédex teams backup.',
+    backupWrongFormat: 'That JSON file is not a Grand Pokédex backup.',
     detectedTeams: 'Detected {count} teams ({pokemon} Pokémon)',
     importAllNew: 'Import all as new teams',
     replaceAllTeams: 'Replace all teams',
@@ -339,7 +338,7 @@ export const en = {
       'Open the save file (main, .sav, .dsv) in PKHeX, use Tools → Showdown → Export Party / Battle Box, then paste or upload the .txt.',
     guideBackupTitle: 'JSON backup:',
     guideBackup:
-      'Use "Download JSON backup" to save all teams with training plans and notes, and upload it here to restore them.',
+      'Use "Download full backup" to save teams (with training plans and notes), favorites, Trainer Card and avatars, then upload the file here to restore them.',
     guideStockTitle: 'Stock Switch / 3DS / handhelds:',
     guideStock:
       'Nintendo encrypts console saves and offers no web access, so they cannot connect directly. Enter your team by hand in Team Lab with the Competitive stats controls.',
@@ -379,7 +378,60 @@ export const en = {
     gen6MatrixNote:
       'Type effectiveness uses modern Gen 6+ rules (including Fairy & updated Steel).',
   },
+  backup: {
+    heading: 'Backup / Restore',
+    includes:
+      'The full backup includes teams, favorites, Trainer Card and avatars.',
+    download: 'Download full backup (.json)',
+    restore: 'Restore from .json file',
+    restoreFull: 'Restore full backup',
+    teamsOnly: 'Add teams only',
+    confirm:
+      'Restoring replaces your saved data with what this file contains. Continue?',
+    restored: 'Backup restored.',
+    teams: 'Teams',
+    avatars: 'Avatars',
+    avatarsIncluded: 'Trainer avatars',
+    damaged: 'Damaged and left unchanged: {parts}',
+  },
+  guide: {
+    open: 'Quick Guide',
+    title: 'Quick Guide',
+    dataTab: 'Saved data',
+    restoreHint:
+      'To restore, use Team Lab → Export / Import or your Trainer Card.',
+    pokedex: [
+      'Search by name or number. English, German and Japanese names work.',
+      'Click the blue Rotom lens to fold the screen back to search.',
+      'The dice button picks a random Pokémon; Previous and Next step through the Pokédex.',
+      'Tap ☆ to keep a Pokémon in Favorites.',
+      'Switch forms and Shiny sprites right on the Pokémon screen.',
+    ],
+    teamLab: [
+      'Up to 6 Pokémon per team, each with EVs, IVs, Nature, held item and moves.',
+      'The type matrix updates live as you change the team.',
+      'Share Link copies a URL that opens your team anywhere.',
+      'Export / Import handles Showdown .txt and a full JSON backup.',
+    ],
+    battleArena: [
+      'Play 1v1 or 6v6 against preset teams or 30 trainers.',
+      'Turn order follows move priority, then Speed. Trick Room reverses Speed.',
+      'Only held items count: there are no Bag items.',
+      'Auto-Battle plays for you; choose 1x, 2x or Instant.',
+      'Badges and your win/loss record are kept on the Trainer Card.',
+    ],
+    data: [
+      'Saved only in this browser: teams, favorites, Trainer Card (record and badges), avatars, language and sound settings.',
+      'Clearing Site data or Cookies erases it. Private / Incognito windows forget it when closed.',
+      'It does not follow you to another browser, device or web address.',
+      'iPhone / iPad Safari can delete it after 7 days of Safari use without a visit here. A Home Screen shortcut avoids this; it has its own storage, so restore your backup there.',
+      'Clearing only Cached images and files usually keeps it.',
+    ],
+  },
   battle: {
+    statSpeShort: 'Spe',
+    statSpeTitle: 'Speed',
+    trickRoomHint: 'Trick Room: the slower Pokémon moves first',
     title: 'Battle Arena',
     loadingEngine: 'Loading battle engine…',
     setupTitle: 'Battle Setup',

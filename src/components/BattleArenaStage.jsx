@@ -67,6 +67,7 @@ function CombatantHud({
   activeBeat,
   instant,
   speed,
+  trickRoom,
 }) {
   if (!mon) return null
   // Mirrors the sprite: hidden while recalled or waiting for its own Pokéball to open
@@ -165,6 +166,20 @@ function CombatantHud({
       )}
       <div className={styles.hudBottom}>
         <PokeballDots pokemon={pokemon} />
+        {mon.speed != null && (
+          <span
+            className={styles.speedStat}
+            title={trickRoom ? t.battle.trickRoomHint : t.battle.statSpeTitle}
+          >
+            {t.battle.statSpeShort} {mon.speed}
+            {trickRoom && (
+              <span role="img" aria-label={t.battle.trickRoomHint}>
+                {' '}
+                ⇅
+              </span>
+            )}
+          </span>
+        )}
         <span className={styles.hpText}>
           {isPlayer && mon.maxHp > 100
             ? `${mon.hp}/${mon.maxHp} (${mon.hpPct}%)`
@@ -328,6 +343,7 @@ export function BattleArenaStage({
               activeBeat={activeBeat}
               instant={isInstant}
               speed={speed}
+              trickRoom={battleState.trickRoom}
             />
             <BattleSprite
               mon={p2Active}
@@ -365,6 +381,7 @@ export function BattleArenaStage({
               activeBeat={activeBeat}
               instant={isInstant}
               speed={speed}
+              trickRoom={battleState.trickRoom}
             />
           </div>
         </div>

@@ -17,8 +17,10 @@ import {
   normalizeHappiness,
   normalizeNature,
   normalizeTeraType,
+  sanitizeFavorites,
   sanitizeTeam,
 } from './teams'
+import { parseBackupAvatars, parseBackupTrainerCard } from './trainerCard'
 
 function toSlug(raw) {
   return String(raw ?? '')
@@ -382,31 +384,77 @@ export function parseShowdownMultiTeam(rawText) {
 
 export const BACKUP_FORMAT = 'grand-pokedex-teams-backup'
 
+export const MAX_BACKUP_BYTES = 2 * 1024 * 1024
+const MAX_BACKUP_TEAMS = 500
+const MAX_BACKUP_FAVORITES = 5000
+
 /**
  * Full JSON backup of every saved team (including local training plans/notes).
+ * Passing extras ({ favorites, trainerCard, avatars }) makes it a version 2 backup.
  */
-export function exportAllTeamsBackup(teamsState) {
+export function exportAllTeamsBackup(teamsState, extras) {
+  const teams = teamsState?.teams ?? []
+  const activeId = teamsState?.activeId ?? null
   return JSON.stringify(
     {
       format: BACKUP_FORMAT,
-      version: 1,
+      version: extras ? 2 : 1,
       exportedAt: new Date().toISOString(),
-      activeId: teamsState?.activeId ?? null,
-      teams: teamsState?.teams ?? [],
+      activeId,
+      activeIndex: Math.max(
+        0,
+        teams.findIndex((team) => team.id === activeId),
+      ),
+      teams,
+      ...extras,
     },
     null,
     2,
   )
 }
 
+// Untrusted input can make coercion throw (e.g. { "toString": 1 })
+function attempt(read) {
+  try {
+    return read()
+  } catch {
+    return null
+  }
+}
+
+// Sections missing from the file stay out of the result, so restoring never wipes
+// them. Present but unusable ones are listed in `damaged` and left alone too.
+function parseBackupExtras(data) {
+  const readers = {
+    favorites: (raw) => {
+      if (!Array.isArray(raw) || raw.length > MAX_BACKUP_FAVORITES) return null
+      const list = sanitizeFavorites(raw)
+      return list.length || !raw.length ? list : null
+    },
+    trainerCard: parseBackupTrainerCard,
+    avatars: parseBackupAvatars,
+  }
+  const extras = { damaged: [] }
+  for (const [key, read] of Object.entries(readers)) {
+    if (data[key] === undefined) continue
+    const value = attempt(() => read(data[key]))
+    if (value) extras[key] = value
+    else extras.damaged.push(key)
+  }
+  return extras
+}
+
 /**
- * Validates and sanitizes a JSON backup. Returns { teams, skipped, activeIndex }
- * or { error: 'invalid' | 'format' | 'empty' }. Team ids are regenerated.
+ * Validates and sanitizes a JSON backup (v1 teams only, or v2 full). Returns
+ * { teams, skipped, activeIndex, damaged, favorites?, trainerCard?, avatars? }
+ * or { error: 'tooLarge' | 'invalid' | 'format' | 'empty' }. Team ids are regenerated.
  */
 export function parseTeamsBackupJson(rawText) {
+  const text = String(rawText ?? '')
+  if (text.length > MAX_BACKUP_BYTES) return { error: 'tooLarge' }
   let data
   try {
-    data = JSON.parse(String(rawText ?? ''))
+    data = JSON.parse(text)
   } catch {
     return { error: 'invalid' }
   }
@@ -416,22 +464,26 @@ export function parseTeamsBackupJson(rawText) {
   if (!Array.isArray(data.teams) || !data.teams.length) {
     return { error: 'empty' }
   }
+  if (data.teams.length > MAX_BACKUP_TEAMS) return { error: 'tooLarge' }
   const teams = []
   let skipped = 0
   let activeIndex = 0
   for (const raw of data.teams) {
-    const team = sanitizeTeam(raw)
+    const team = attempt(() => sanitizeTeam(raw))
     if (!team) {
       skipped += 1
       continue
     }
-    if (raw.id && raw.id === data.activeId) activeIndex = teams.length
+    const isActive = data.activeId
+      ? raw.id === data.activeId
+      : data.teams[data.activeIndex] === raw
+    if (isActive) activeIndex = teams.length
     team.id = makeId()
     team.members = team.members.map((m) => ({ ...m, uid: makeId() }))
     teams.push(team)
   }
   if (!teams.length) return { error: 'empty' }
-  return { teams, skipped, activeIndex }
+  return { teams, skipped, activeIndex, ...parseBackupExtras(data) }
 }
 
 function bytesToBase64Url(bytes) {

@@ -22,7 +22,7 @@ export const de = {
       title: 'Datenschutz',
       body: [
         'Sobald diese Seite veröffentlicht ist, führt dieser Link zur Datenschutzerklärung auf der persönlichen Website des Autors.',
-        'Aktueller Stand: keine Benutzerkonten, keine Analyse-Tools und keine Tracking-Cookies. Sprach- und Stummschaltungs-Einstellungen bleiben lokal in deinem Browser (localStorage).',
+        'Aktueller Stand: keine Benutzerkonten, keine Analyse-Tools und keine Tracking-Cookies. Teams, Favoriten, Trainerpass (Kampfbilanz und Orden), Trainer-Avatare, Sprache und Toneinstellungen bleiben lokal in deinem Browser (localStorage).',
         'Technisch notwendige Anfragen gehen an PokéAPI und GitHub, um Pokémon-Daten, Sprites und Rufe zu laden. Schriften werden lokal bereitgestellt, es gehen keine Anfragen an Google.',
       ],
     },
@@ -319,12 +319,11 @@ export const de = {
     importError: 'Keine gültigen Pokémon erkannt. Bitte Format prüfen.',
     downloadTxt: '.txt herunterladen',
     exportAllTxt: 'Alle Teams exportieren (.txt)',
-    downloadJson: 'JSON-Backup herunterladen',
     uploadFile: 'Datei hochladen (.txt / .json)',
     fileTooLarge: 'Die Datei ist größer als 2 MB.',
     fileReadError: 'Die Datei konnte nicht gelesen werden.',
     backupInvalid: 'Dieses JSON-Backup ist ungültig oder beschädigt.',
-    backupWrongFormat: 'Diese JSON-Datei ist kein Grand-Pokédex-Team-Backup.',
+    backupWrongFormat: 'Diese JSON-Datei ist keine Grand-Pokédex-Sicherung.',
     detectedTeams: '{count} Teams erkannt ({pokemon} Pokémon)',
     importAllNew: 'Alle als neue Teams importieren',
     replaceAllTeams: 'Alle Teams ersetzen',
@@ -341,7 +340,7 @@ export const de = {
       'Die Speicherdatei (main, .sav, .dsv) in PKHeX öffnen, Tools → Showdown → Export Party / Battle Box nutzen, dann die .txt einfügen oder hochladen.',
     guideBackupTitle: 'JSON-Backup:',
     guideBackup:
-      'Mit "JSON-Backup herunterladen" alle Teams samt Trainingsplänen und Notizen sichern und hier hochladen, um sie wiederherzustellen.',
+      'Mit "Komplettsicherung laden" Teams (samt Trainingsplänen und Notizen), Favoriten, Trainerpass und Avatare sichern und die Datei hier hochladen, um alles wiederherzustellen.',
     guideStockTitle: 'Unmodifizierte Switch / 3DS / Handhelds:',
     guideStock:
       'Nintendo verschlüsselt Konsolen-Spielstände und bietet keinen Web-Zugriff, daher ist keine direkte Verbindung möglich. Trage dein Team in Team Lab von Hand über die Wettkampfwerte ein.',
@@ -381,7 +380,60 @@ export const de = {
     gen6MatrixNote:
       'Typ-Effektivität nutzt moderne Gen-6+-Regeln (inkl. Fee & aktuellem Stahl).',
   },
+  backup: {
+    heading: 'Sichern / Wiederherstellen',
+    includes:
+      'Die Komplettsicherung enthält Teams, Favoriten, Trainerpass und Avatare.',
+    download: 'Komplettsicherung laden (.json)',
+    restore: 'Aus .json-Datei wiederherstellen',
+    restoreFull: 'Alles wiederherstellen',
+    teamsOnly: 'Nur Teams hinzufügen',
+    confirm:
+      'Beim Wiederherstellen werden deine gespeicherten Daten durch den Inhalt der Datei ersetzt. Fortfahren?',
+    restored: 'Sicherung wiederhergestellt.',
+    teams: 'Teams',
+    avatars: 'Avatare',
+    avatarsIncluded: 'Trainer-Avatare',
+    damaged: 'Beschädigt und unverändert gelassen: {parts}',
+  },
+  guide: {
+    open: 'Kurzanleitung',
+    title: 'Kurzanleitung',
+    dataTab: 'Daten',
+    restoreHint:
+      'Wiederherstellen kannst du im Team-Labor unter Export / Import oder im Trainerpass.',
+    pokedex: [
+      'Suche nach Name oder Nummer. Deutsche, englische und japanische Namen funktionieren.',
+      'Ein Klick auf die blaue Rotom-Linse klappt den Bildschirm zurück zur Suche.',
+      'Der Würfel wählt ein zufälliges Pokémon; Zurück und Weiter blättern durch den Pokédex.',
+      'Mit ☆ merkst du dir ein Pokémon als Favorit.',
+      'Formen und Shiny-Sprites wechselst du direkt auf dem Pokémon-Bildschirm.',
+    ],
+    teamLab: [
+      'Bis zu 6 Pokémon pro Team, jeweils mit EVs, IVs, Wesen, Item und Attacken.',
+      'Die Typenmatrix aktualisiert sich live.',
+      'Der Teilen-Link öffnet dein Team überall.',
+      'Export / Import kann Showdown-.txt und die komplette JSON-Sicherung.',
+    ],
+    battleArena: [
+      '1v1 oder 6v6 gegen fertige Teams oder 30 Trainer.',
+      'Zuerst zählt die Priorität der Attacke, dann die Initiative. Bizarroraum dreht die Initiative um.',
+      'Nur getragene Items wirken, Beutel-Items gibt es nicht.',
+      'Auto-Kampf spielt für dich; wähle 1x, 2x oder Sofort.',
+      'Orden und Kampfbilanz stehen im Trainerpass.',
+    ],
+    data: [
+      'Nur in diesem Browser gespeichert: Teams, Favoriten, Trainerpass (Bilanz und Orden), Avatare, Sprache und Toneinstellungen.',
+      'Das Löschen von Websitedaten oder Cookies entfernt alles. Private Fenster vergessen es beim Schließen.',
+      'Die Daten wandern nicht in andere Browser, auf andere Geräte oder zu einer anderen Webadresse mit.',
+      'Safari auf iPhone / iPad kann sie löschen, wenn du 7 Safari-Nutzungstage lang nicht hier warst. Zum Home-Bildschirm hinzufügen verhindert das; dort gibt es einen eigenen Speicher, also spiele dort deine Sicherung ein.',
+      'Nur Bilder und Dateien im Cache zu löschen, lässt die Daten normalerweise bestehen.',
+    ],
+  },
   battle: {
+    statSpeShort: 'Init',
+    statSpeTitle: 'Initiative',
+    trickRoomHint: 'Bizarroraum: Das langsamere Pokémon zieht zuerst',
     title: 'Kampfarena',
     loadingEngine: 'Kampf-Engine wird geladen…',
     setupTitle: 'Kampf-Vorbereitung',

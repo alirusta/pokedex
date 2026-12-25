@@ -1,0 +1,135 @@
+.dialog {
+  width: min(94vw, 520px);
+  max-height: min(88vh, 640px);
+  margin: auto;
+  padding: 0;
+  border: 3px solid var(--dex-border);
+  border-radius: 16px;
+  background: var(--dex-screen);
+  color: var(--dex-screen-ink);
+  overflow: hidden;
+}
+
+.dialog[open] {
+  animation: guideIn 180ms ease-out;
+}
+
+.dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: calc(min(88vh, 640px) - 6px);
+  padding: 0.9rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.closeBtn {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.tab {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--dex-screen-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--dex-screen-ink);
+  background: var(--dex-screen-ink);
+  color: #ffffff;
+}
+
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tips {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.download {
+  margin-top: 0.75rem;
+  border: 1px solid var(--dex-screen-ink);
+  border-radius: 999px;
+  background: var(--dex-screen-ink);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+
+.note {
+  margin: 0.45rem 0 0;
+  color: var(--dex-screen-muted);
+  font-size: 0.76rem;
+}
+
+@media (pointer: coarse) {
+  .tab,
+  .download {
+    min-height: 40px;
+  }
+
+  .closeBtn {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
+}
+
+@keyframes guideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
