@@ -410,11 +410,13 @@ export default function BattleArena({
   }
 
   function handleToggleSfx() {
-    if (isMuted) unlockBattleAudio()
+    unlockBattleAudio()
     onToggleMute?.()
   }
 
   function handleMove(index) {
+    // Move taps are gestures too, so an interrupted iOS context can recover
+    unlockBattleAudio()
     const active = battleState?.request?.active?.[0]
     let suffix = ''
     if (gimmickOn && active) {
@@ -428,6 +430,7 @@ export default function BattleArena({
   }
 
   function handleSwitch(index) {
+    unlockBattleAudio()
     setGimmickOn(false)
     setInspectedMove(null)
     sessionRef.current?.chooseP1(`switch ${index + 1}`)
