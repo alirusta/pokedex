@@ -1,6 +1,6 @@
 // Local Trainer Card: battle record + earned badges, stored in localStorage only
+import { LEGACY_KEYS, STORAGE_KEYS, readStorage } from './storageKeys'
 
-export const TRAINER_CARD_STORAGE_KEY = 'pokedex_trainer_card_v1'
 export const MAX_TRAINER_NAME = 20
 
 export const BADGE_GROUP_ORDER = [
@@ -134,7 +134,7 @@ function sanitize(raw) {
 
 function persist(card) {
   try {
-    window.localStorage.setItem(TRAINER_CARD_STORAGE_KEY, JSON.stringify(card))
+    window.localStorage.setItem(STORAGE_KEYS.trainerCard, JSON.stringify(card))
   } catch {
     // Storage blocked: keep the card for this session only
   }
@@ -142,7 +142,7 @@ function persist(card) {
 
 export function loadTrainerCard() {
   try {
-    const raw = window.localStorage.getItem(TRAINER_CARD_STORAGE_KEY)
+    const raw = readStorage(STORAGE_KEYS.trainerCard, LEGACY_KEYS.trainerCard)
     return raw ? sanitize(JSON.parse(raw)) : emptyCard()
   } catch {
     return emptyCard()

@@ -1,0 +1,304 @@
+import { getLocalizedSpeciesName } from '../services/battlePresets'
+import { SwitchSprite } from './BattleArenaSprites'
+import { hpColorClass } from './battleArenaHp'
+import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
+import styles from './BattleArena.module.css'
+
+function formatLogEntry(entry, lang, t) {
+  const L = t.battle.log
+  const name = entry.species
+    ? getLocalizedSpeciesName(entry.dexNum, entry.species, lang)
+    : ''
+  switch (entry.kind) {
+    case 'turn':
+      return L.turn.replace('{turn}', entry.turn)
+    case 'switch':
+      return (entry.side === 'p1' ? L.switchP1 : L.switchP2).replace(
+        '{species}',
+        name,
+      )
+    case 'move':
+      return L.move.replace('{species}', name).replace('{move}', entry.move)
+    case 'supereffective':
+      return L.supereffective
+    case 'resisted':
+      return L.resisted
+    case 'immune':
+      return L.immune
+    case 'crit':
+      return L.crit
+    case 'miss':
+      return L.miss
+    case 'fail':
+      return L.fail
+    case 'heal':
+      return L.heal.replace('{species}', name).replace('{hp}', entry.hpPct)
+    case 'status': {
+      const code = entry.status?.toLowerCase()
+      const label = t.battle.status[code] || entry.status?.toUpperCase() || ''
+      return L.status.replace('{species}', name).replace('{status}', label)
+    }
+    case 'transform':
+      return L.transform.replace('{species}', name)
+    case 'faint':
+      return L.faint.replace('{species}', name)
+    case 'win':
+      return L.win.replace('{name}', entry.name)
+    case 'tie':
+      return L.tie
+    case 'error':
+      return entry.message
+    default:
+      return ''
+  }
+}
+
+// Move / switch buttons plus the battle log
+export function BattleArenaControls({
+  battleState,
+  autoMode,
+  setAutoMode,
+  gimmickOn,
+  setGimmickOn,
+  inspectedMove,
+  setInspectedMove,
+  onMove,
+  onSwitch,
+  logEndRef,
+  lang,
+  t,
+}) {
+  const p1Side = battleState.sides?.p1
+  const req = battleState.request
+  const activeReq = req?.active?.[0]
+  const isForceSwitch = Boolean(req?.forceSwitch)
+  const canMega = Boolean(activeReq?.canMegaEvo)
+  const canUltra = Boolean(activeReq?.canUltraBurst)
+  const canDynamax = Boolean(activeReq?.canDynamax)
+  const hasGimmick = canMega || canUltra || canDynamax
+  const requestId = battleState.requestId ?? 0
+  const activeInspectedIdx =
+    inspectedMove?.requestId === requestId ? inspectedMove.idx : null
+  const inspectedMoveData =
+    activeInspectedIdx !== null
+      ? (activeReq?.moves?.[activeInspectedIdx] ?? null)
+      : null
+
+  return (
+    <div
+      className={styles.lowerGrid}
+      style={
+        battleState.status === 'ended'
+          ? { gridTemplateColumns: '1fr' }
+          : undefined
+      }
+    >
+      {battleState.status !== 'ended' && (
+        <div className={styles.actionPanel}>
+          {battleState.status === 'running' && autoMode ? (
+            <div className={styles.autoPanel}>
+              <p className={styles.autoLabel}>{t.battle.autoRunning}</p>
+              <button
+                type="button"
+                className={styles.toolBtn}
+                onClick={() => setAutoMode(false)}
+              >
+                {t.battle.switchToManual}
+              </button>
+            </div>
+          ) : battleState.status === 'running' &&
+            battleState.waitingForPlayer ? (
+            <>
+              {!isForceSwitch && activeReq?.moves && (
+                <div className={styles.movesSection}>
+                  <div className={styles.sectionHead}>
+                    <span className={styles.fieldLabel}>
+                      {t.battle.yourMove}
+                    </span>
+                    {hasGimmick && (
+                      <button
+                        type="button"
+                        className={`${styles.gimmickBtn} ${gimmickOn ? styles.gimmickActive : ''}`}
+                        aria-pressed={gimmickOn}
+                        onClick={() => setGimmickOn((v) => !v)}
+                      >
+                        ✦{' '}
+                        {canMega
+                          ? t.battle.megaToggle
+                          : canUltra
+                            ? t.battle.ultraToggle
+                            : t.battle.gmaxToggle}
+                      </button>
+                    )}
+                  </div>
+                  <div className={styles.moveGrid}>
+                    {activeReq.moves.map((m, idx) => {
+                      const c = TYPE_COLORS[m.type] ?? FALLBACK_TYPE_COLOR
+                      const catLabel =
+                        m.category === 'Physical'
+                          ? t.battle.catPhysical
+                          : m.category === 'Special'
+                            ? t.battle.catSpecial
+                            : t.battle.catStatus
+                      const isInspected = activeInspectedIdx === idx
+                      return (
+                        <button
+                          key={`${m.id}-${idx}`}
+                          type="button"
+                          className={`${styles.moveBtn} ${isInspected ? styles.moveBtnInspected : ''}`}
+                          style={{
+                            background: c.tint,
+                            borderColor: c.border,
+                          }}
+                          disabled={Boolean(m.disabled)}
+                          onMouseEnter={() =>
+                            setInspectedMove({ requestId, idx })
+                          }
+                          onFocus={() => setInspectedMove({ requestId, idx })}
+                          onClick={() => onMove(idx)}
+                        >
+                          <span className={styles.moveName}>{m.move}</span>
+                          <span className={styles.moveMeta}>
+                            <span
+                              className={styles.moveType}
+                              style={{
+                                background: c.bg,
+                                color: c.text,
+                              }}
+                            >
+                              {t.types[m.type] || m.type}
+                            </span>
+                            <span className={styles.moveStats}>
+                              {catLabel}
+                              {m.basePower ? ` ${m.basePower}` : ''}
+                            </span>
+                            {m.pp !== undefined && (
+                              <span className={styles.movePp}>
+                                {t.battle.pp} {m.pp}/{m.maxpp}
+                              </span>
+                            )}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  <div className={styles.moveInfoBar} aria-live="polite">
+                    {inspectedMoveData ? (
+                      <>
+                        <div className={styles.moveInfoHead}>
+                          <strong className={styles.moveInfoName}>
+                            {inspectedMoveData.move}
+                          </strong>
+                          <span className={styles.moveInfoChips}>
+                            {inspectedMoveData.basePower > 0 && (
+                              <span className={styles.moveInfoChip}>
+                                {t.battle.powerShort}{' '}
+                                {inspectedMoveData.basePower}
+                              </span>
+                            )}
+                            <span className={styles.moveInfoChip}>
+                              {t.battle.accuracyShort}{' '}
+                              {inspectedMoveData.accuracy === true
+                                ? '—'
+                                : `${inspectedMoveData.accuracy}%`}
+                            </span>
+                            {inspectedMoveData.priority !== 0 && (
+                              <span className={styles.moveInfoChip}>
+                                {t.battle.priorityShort}{' '}
+                                {inspectedMoveData.priority > 0
+                                  ? `+${inspectedMoveData.priority}`
+                                  : inspectedMoveData.priority}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                        <p className={styles.moveInfoDesc}>
+                          {inspectedMoveData.shortDesc || '—'}
+                        </p>
+                      </>
+                    ) : (
+                      <p className={styles.moveInfoIdle}>
+                        {t.battle.moveInfoIdle}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {(!activeReq?.trapped || isForceSwitch) &&
+                p1Side.pokemon.length > 1 && (
+                  <div className={styles.switchSection}>
+                    <span
+                      className={
+                        isForceSwitch
+                          ? styles.forceSwitchPrompt
+                          : styles.fieldLabel
+                      }
+                    >
+                      {isForceSwitch
+                        ? t.battle.forceSwitchPrompt
+                        : t.battle.switchLabel}
+                    </span>
+                    <div className={styles.switchStrip}>
+                      {p1Side.pokemon.map((mon, idx) => {
+                        const monName = getLocalizedSpeciesName(
+                          mon.dexNum,
+                          mon.speciesName,
+                          lang,
+                        )
+                        const disabled = mon.active || mon.fainted
+                        return (
+                          <button
+                            key={mon.uid}
+                            type="button"
+                            className={styles.switchBtn}
+                            disabled={disabled}
+                            onClick={() => onSwitch(idx)}
+                          >
+                            <SwitchSprite mon={mon} />
+                            <span className={styles.switchInfo}>
+                              <span className={styles.switchName}>
+                                {monName}
+                              </span>
+                              <span className={styles.miniHpTrack}>
+                                <span
+                                  className={`${styles.hpFill} ${hpColorClass(mon.hpPct)}`}
+                                  style={{ width: `${mon.hpPct}%` }}
+                                />
+                              </span>
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+            </>
+          ) : (
+            <p className={styles.autoLabel}>…</p>
+          )}
+        </div>
+      )}
+
+      <div className={styles.logPanel} aria-live="polite">
+        <div className={styles.logHead}>{t.battle.logTitle}</div>
+        <ol className={styles.logList}>
+          {battleState.log.length === 0 ? (
+            <li className={styles.logMuted}>{t.battle.logEmpty}</li>
+          ) : (
+            battleState.log.map((entry) => (
+              <li
+                key={entry.id}
+                className={`${styles.logItem} ${styles[`log_${entry.kind}`] || ''}`}
+              >
+                {formatLogEntry(entry, lang, t)}
+              </li>
+            ))
+          )}
+          <li ref={logEndRef} aria-hidden="true" />
+        </ol>
+      </div>
+    </div>
+  )
+}
