@@ -1,5 +1,7 @@
 # Grand Pokédex
 
+**Live demo:** [pokedex.alirusta.workers.dev](https://pokedex.alirusta.workers.dev)
+
 A personal Pokédex built with React and the [PokéAPI](https://pokeapi.co/), designed like a classic red Pokédex that smoothly folds open. It has grown into a small Pokémon companion: browse entries, build teams in the Team Lab, and battle in a turn-based Battle Arena with iconic trainers, all saved locally in your browser.
 
 ## Current Features
