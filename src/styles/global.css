@@ -161,3 +161,15 @@ select,
     background-attachment: scroll;
   }
 }
+
+/* Dialog scroll lock: while a modal <dialog> is open the helper pins the body,
+   and these rules stop scroll gestures inside the dialog from chaining onward */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog,
+dialog::backdrop,
+dialog * {
+  overscroll-behavior: contain;
+}
