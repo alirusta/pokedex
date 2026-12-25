@@ -1,6 +1,15 @@
 .dialog {
   width: min(94vw, 520px);
+  /* vh fallback, then dvh so mobile browser bars never push the dialog off screen */
   max-height: min(88vh, 640px);
+  max-height: min(
+    88dvh,
+    640px,
+    calc(
+      100dvh - 1.5rem - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    )
+  );
   margin: auto;
   padding: 0;
   border: 3px solid var(--dex-border);
@@ -10,7 +19,10 @@
   overflow: hidden;
 }
 
+/* Column layout so the inner panel follows the dialog's own height on screen */
 .dialog[open] {
+  display: flex;
+  flex-direction: column;
   animation: guideIn 180ms ease-out;
 }
 
@@ -22,7 +34,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  max-height: calc(min(88vh, 640px) - 6px);
+  /* Shrinks with the dialog; the tab panel below does the scrolling */
+  min-height: 0;
   padding: 0.9rem;
 }
 
