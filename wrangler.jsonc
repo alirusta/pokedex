@@ -1,5 +1,5 @@
 {
-  "name": "grand-pokedex",
+  "name": "pokedex",
   "compatibility_date": "2026-12-25",
   "assets": {
     "directory": "./dist",
