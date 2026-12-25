@@ -28,6 +28,7 @@ export const TRANSLATIONS = {
           'Grand Pokédex is an unofficial, non-commercial fan and portfolio project. It is not affiliated with, endorsed, sponsored, or approved by Nintendo, Creatures Inc., GAME FREAK Inc., or The Pokémon Company.',
           'Pokémon and all Pokémon character names, sprites, and cries are trademarks and © of Nintendo, Creatures Inc., and GAME FREAK Inc. They are used here for non-commercial fan purposes only.',
           'Pokémon data, sprites, and cries are provided by PokéAPI (pokeapi.co), open source under the BSD-3-Clause license. The Montserrat font is self-hosted under the SIL Open Font License 1.1.',
+          'Battles are simulated with @pkmn/sim, open source under the MIT license. Trainer and battle sprites are loaded from Pokémon Showdown (play.pokemonshowdown.com).',
         ],
       },
       privacy: {
@@ -621,6 +622,7 @@ export const TRANSLATIONS = {
           'Grand Pokédex ist ein inoffizielles, nicht-kommerzielles Fan- und Portfolioprojekt. Es steht in keiner Verbindung zu Nintendo, Creatures Inc., GAME FREAK Inc. oder The Pokémon Company und wird von diesen weder unterstützt, gesponsert noch genehmigt.',
           'Pokémon sowie alle Namen, Sprites und Rufe der Pokémon-Figuren sind Marken und © von Nintendo, Creatures Inc. und GAME FREAK Inc. Sie werden hier ausschließlich zu nicht-kommerziellen Fanzwecken verwendet.',
           'Pokémon-Daten, Sprites und Rufe stammen von PokéAPI (pokeapi.co), Open Source unter der BSD-3-Clause-Lizenz. Die Schrift Montserrat wird lokal unter der SIL Open Font License 1.1 bereitgestellt.',
+          'Kämpfe werden mit @pkmn/sim simuliert, Open Source unter der MIT-Lizenz. Trainer- und Kampf-Sprites werden von Pokémon Showdown (play.pokemonshowdown.com) geladen.',
         ],
       },
       privacy: {
@@ -1214,6 +1216,7 @@ export const TRANSLATIONS = {
           'Grand Pokédexは非公式・非営利のファンおよびポートフォリオプロジェクトです。任天堂、株式会社クリーチャーズ、株式会社ゲームフリーク、株式会社ポケモンとは一切関係がなく、承認・後援・提携を受けたものではありません。',
           'ポケモンおよびポケモンのキャラクター名、スプライト、鳴き声は任天堂、株式会社クリーチャーズ、株式会社ゲームフリークの商標および著作物です。非営利のファン目的でのみ使用しています。',
           'ポケモンのデータ、スプライト、鳴き声はPokéAPI（pokeapi.co、BSD-3-Clauseライセンスのオープンソース）から提供されています。フォントMontserratはSIL Open Font License 1.1のもとでセルフホストしています。',
+          'バトルはMITライセンスのオープンソースである@pkmn/simでシミュレートしています。トレーナーとバトルのスプライトはPokémon Showdown（play.pokemonshowdown.com）から読み込んでいます。',
         ],
       },
       privacy: {
