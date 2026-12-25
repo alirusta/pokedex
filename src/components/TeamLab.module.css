@@ -430,7 +430,16 @@
 /* Native <dialog> modals for Pokémon Picker and Move Picker */
 .dialog {
   width: min(94vw, 480px);
+  /* vh fallback, then dvh so mobile browser bars never push the dialog off screen */
   max-height: min(82vh, 620px);
+  max-height: min(
+    82dvh,
+    620px,
+    calc(
+      100dvh - 1.5rem - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    )
+  );
   margin: auto;
   padding: 0;
   border: 3px solid var(--dex-border);
@@ -438,6 +447,12 @@
   background: var(--dex-screen);
   color: var(--dex-screen-ink);
   overflow: hidden;
+}
+
+/* Column layout so the inner panel follows the dialog's own height on screen */
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 
 .dialog::backdrop {
@@ -449,7 +464,8 @@
   flex-direction: column;
   gap: 0.6rem;
   padding: 0.9rem;
-  max-height: calc(min(82vh, 620px) - 6px);
+  /* Shrinks with the dialog; the list or share body inside does the scrolling */
+  min-height: 0;
 }
 
 .dialogHeader {
@@ -869,10 +885,17 @@
 .shareDialog {
   width: min(94vw, 560px);
   max-height: min(90vh, 780px);
+  max-height: min(
+    90dvh,
+    780px,
+    calc(
+      100dvh - 1.5rem - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    )
+  );
 }
 
 .shareDialog .dialogInner {
-  max-height: calc(min(90vh, 780px) - 6px);
   padding: 0.9rem 0.35rem 0.9rem 0.9rem;
 }
 

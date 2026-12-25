@@ -299,7 +299,16 @@
 /* Native fullscreen <dialog> lightbox */
 .dialog {
   width: min(94vw, 960px);
+  /* vh fallback, then dvh so mobile browser bars never push the lightbox off screen */
   height: min(92vh, 820px);
+  height: min(
+    92dvh,
+    820px,
+    calc(
+      100dvh - 1.5rem - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    )
+  );
   max-width: none;
   max-height: none;
   margin: auto;

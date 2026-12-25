@@ -58,7 +58,16 @@
 .dialog {
   margin: auto;
   width: min(32rem, calc(100vw - 2rem));
+  /* dvh keeps it inside the visible mobile viewport, clear of notches and browser bars */
   max-height: min(80dvh, 36rem);
+  max-height: min(
+    80dvh,
+    36rem,
+    calc(
+      100dvh - 1.5rem - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    )
+  );
   padding: 0;
   border: 1px solid rgba(248, 250, 252, 0.14);
   border-radius: 14px;
