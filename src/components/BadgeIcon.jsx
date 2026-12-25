@@ -2,6 +2,8 @@ import { useId, useState } from 'react'
 import { BADGE_META } from '../services/trainerCard'
 import styles from './TrainerCardDialog.module.css'
 
+const BASE = import.meta.env?.BASE_URL ?? '/'
+
 // High-contrast, faceted enamel badge artwork.
 // Each motif defines its own silhouette, rim/enamel gradients, specular facet, and emblem
 // so all 21 custom badges hold up next to the official PokéAPI Gym badge PNGs at 20–56px.
@@ -619,21 +621,23 @@ const MOTIFS = {
 
 export function BadgeIcon({ trainerId, size = 40, locked = false, label }) {
   const uid = useId().replace(/:/g, '')
-  const [failedId, setFailedId] = useState(null)
+  const [failure, setFailure] = useState({ id: trainerId, step: 0 })
+  const step = failure.id === trainerId ? failure.step : 0
   const meta = BADGE_META[trainerId]
   if (!meta) return null
   const cls = `${styles.badgeIcon} ${locked ? styles.badgeLocked : ''}`
 
-  if (meta.imageUrl && failedId !== trainerId) {
+  if (meta.imageUrl && step < 2) {
+    const file = meta.imageUrl.slice(meta.imageUrl.lastIndexOf('/') + 1)
     return (
       <img
-        src={meta.imageUrl}
+        src={step === 0 ? `${BASE}sprites/badges/${file}` : meta.imageUrl}
         alt={label ?? ''}
         width={size}
         height={size}
         className={`${cls} ${styles.badgePng}`}
         loading="lazy"
-        onError={() => setFailedId(trainerId)}
+        onError={() => setFailure({ id: trainerId, step: step + 1 })}
       />
     )
   }

@@ -29,7 +29,7 @@ A personal Pokédex built with React and the [PokéAPI](https://pokeapi.co/), de
 - **30 iconic & World Champion trainers:** Gym Leaders, Elite Four, rivals and villains, Champions, and World Champions with pixel trainer sprites, each with a curated level-50 team.
 - **Randomizer:** Three modes (Mayhem, Optimized, Legendaries) generate random opposing teams, with Shiny support.
 - **Battle audio:** PokéAPI cries and synthesized sound effects. The Music button is paused until custom royalty-free battle tracks are ready.
-- **Trainer Card & Badge Case:** A local Trainer Card with an editable name, rank, win/loss/draw record, win rate, and current/best streak. Defeating each of the 30 trainers unlocks a badge (9 official Gym badge PNGs from PokéAPI and 21 custom enamel SVGs). Defeated trainers are marked in the opponent list. Stats live only in your browser's `localStorage`.
+- **Trainer Card & Badge Case:** A local Trainer Card with an editable name, rank, win/loss/draw record, win rate, and current/best streak. Defeating each of the 30 trainers unlocks a badge (9 official Gym badge PNGs from PokéAPI and 21 custom enamel SVGs). Trainer sprites and the official Gym badge PNGs are bundled locally and fall back to Pokémon Showdown / PokéAPI and then to an inline SVG if a copy fails to load. Defeated trainers are marked in the opponent list. Stats live only in your browser's `localStorage`.
 
 ## Tech Stack
 

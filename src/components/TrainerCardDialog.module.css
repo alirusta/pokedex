@@ -283,14 +283,6 @@
   flex-shrink: 0;
 }
 
-.portraitFallback {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #e2e8f0;
-  flex-shrink: 0;
-}
-
 .status {
   font-size: 0.78rem;
   font-weight: 700;
