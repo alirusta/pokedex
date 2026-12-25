@@ -115,7 +115,8 @@
   cursor: pointer;
 }
 
-.previewMon img {
+.previewMon img,
+.previewMon svg {
   display: block;
   width: 38px;
   height: 38px;
@@ -573,6 +574,10 @@
   height: 22px;
   border-radius: 50%;
   background: radial-gradient(ellipse, rgba(15, 23, 42, 0.22), transparent 72%);
+}
+
+.spriteMissing {
+  padding: 16px;
 }
 
 .spriteImg {
@@ -1338,7 +1343,8 @@
   cursor: not-allowed;
 }
 
-.switchBtn img {
+.switchBtn img,
+.switchBtn svg {
   width: 30px;
   height: 30px;
   object-fit: contain;

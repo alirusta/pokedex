@@ -12,7 +12,6 @@ import {
   AVATAR_SPRITES,
   AVATAR_STORAGE_KEY,
   TRAINER_GROUPS,
-  trainerSpriteUrl,
 } from '../services/battleTrainers'
 import {
   playBattleBeatCue,
@@ -30,6 +29,7 @@ import {
   saveTrainerName,
 } from '../services/trainerCard'
 import { BadgeIcon } from './BadgeIcon'
+import { TrainerSprite } from './TrainerSprite'
 import { TrainerCardDialog } from './TrainerCardDialog'
 import { RotomChassisTop } from './RotomHardware'
 import { TypeIcon } from './TypeIcon'
@@ -79,9 +79,17 @@ function hpColorClass(pct) {
   return styles.hpLow
 }
 
-function PokeballSvg() {
+function PokeballSvg({ size = 28, label, className }) {
   return (
-    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+    <svg
+      viewBox="0 0 32 32"
+      width={size}
+      height={size}
+      className={className}
+      role={label ? 'img' : undefined}
+      aria-label={label || undefined}
+      aria-hidden={label ? undefined : true}
+    >
       <circle
         cx="16"
         cy="16"
@@ -107,65 +115,6 @@ function PokeballSvg() {
       />
       <circle cx="16" cy="16" r="1.6" fill="#94a3b8" />
     </svg>
-  )
-}
-
-// Pixel trainer portrait with a small Pokéball badge if the sprite fails to load
-function TrainerSprite({ slug, alt, size = 68, className = '' }) {
-  const [failedSlug, setFailedSlug] = useState(null)
-  const cls = `${styles.trainerSprite} ${className}`
-  if (failedSlug === slug) {
-    return (
-      <svg
-        viewBox="0 0 32 32"
-        width={size}
-        height={size}
-        className={cls}
-        role="img"
-        aria-label={alt}
-      >
-        <circle
-          cx="16"
-          cy="16"
-          r="14"
-          fill="#ffffff"
-          stroke="#0f172a"
-          strokeWidth="2.5"
-        />
-        <path
-          d="M2 16 A14 14 0 0 1 30 16 Z"
-          fill="#dc2626"
-          stroke="#0f172a"
-          strokeWidth="2.5"
-        />
-        <line
-          x1="2"
-          y1="16"
-          x2="30"
-          y2="16"
-          stroke="#0f172a"
-          strokeWidth="2.5"
-        />
-        <circle
-          cx="16"
-          cy="16"
-          r="4.5"
-          fill="#ffffff"
-          stroke="#0f172a"
-          strokeWidth="2.5"
-        />
-      </svg>
-    )
-  }
-  return (
-    <img
-      src={trainerSpriteUrl(slug)}
-      alt={alt}
-      width={size}
-      height={size}
-      className={cls}
-      onError={() => setFailedSlug(slug)}
-    />
   )
 }
 
@@ -343,18 +292,45 @@ function formatLogEntry(entry, lang, t) {
   }
 }
 
+// Party mini-sprite in the switch strip: Showdown, then PokéAPI, then a Pokéball
+function SwitchSprite({ mon }) {
+  const [step, setStep] = useState(0)
+  const candidates = [
+    mon.spriteSlug
+      ? showdownSpriteUrl(mon.spriteSlug, false)
+      : frontSpriteUrl(mon.spriteId || mon.dexNum),
+    frontSpriteUrl(mon.dexNum),
+  ]
+  if (step >= candidates.length) return <PokeballSvg size={30} />
+  return (
+    <img
+      src={candidates[step]}
+      alt=""
+      width="32"
+      height="32"
+      onError={() =>
+        // A repeated URL would not fire another error, so skip straight past it
+        setStep((v) => (candidates[v + 1] === candidates[v] ? v + 2 : v + 1))
+      }
+    />
+  )
+}
+
 function PreviewSprite({ spriteId, speciesId, shiny, alt }) {
   const [fallback, setFallback] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const imgRef = useRef(null)
-  const src = fallback
-    ? frontSpriteUrl(speciesId)
-    : frontSpriteUrl(spriteId, shiny)
+  const primary = frontSpriteUrl(spriteId, shiny)
+  const secondary = frontSpriteUrl(speciesId)
+  const src = fallback ? secondary : primary
 
   useEffect(() => {
     const img = imgRef.current
     if (img?.complete && img.naturalWidth > 0) setLoaded(true)
   }, [src])
+
+  if (failed) return <PokeballSvg size={38} label={alt} />
 
   return (
     <>
@@ -369,11 +345,11 @@ function PreviewSprite({ spriteId, speciesId, shiny, alt }) {
         className={loaded ? undefined : styles.previewImgHidden}
         onLoad={() => setLoaded(true)}
         onError={() => {
-          if (!fallback) {
+          if (!fallback && secondary !== primary) {
             setFallback(true)
             setLoaded(false)
           } else {
-            setLoaded(false)
+            setFailed(true)
           }
         }}
       />
@@ -634,6 +610,7 @@ function BattleSprite({
   )
   candidates.push(frontSpriteUrl(mon.dexNum))
   const src = candidates[Math.min(step, candidates.length - 1)]
+  const missing = step >= candidates.length
 
   const beat = !instant ? activeBeat : null
   const moveColor = beat?.moveType
@@ -698,16 +675,22 @@ function BattleSprite({
       style={vfxStyle}
     >
       <div className={styles.groundPad} aria-hidden="true" />
-      <img
-        src={src}
-        alt={name}
-        className={styles.spriteImg}
-        width="112"
-        height="112"
-        onError={() => {
-          setStep((v) => Math.min(v + 1, candidates.length - 1))
-        }}
-      />
+      {missing ? (
+        <PokeballSvg
+          size={72}
+          label={name}
+          className={`${styles.spriteImg} ${styles.spriteMissing}`}
+        />
+      ) : (
+        <img
+          src={src}
+          alt={name}
+          className={styles.spriteImg}
+          width="112"
+          height="112"
+          onError={() => setStep((v) => v + 1)}
+        />
+      )}
 
       {isSendOut && (
         <>
@@ -1909,27 +1892,7 @@ export default function BattleArena({
                                     disabled={disabled}
                                     onClick={() => handleSwitch(idx)}
                                   >
-                                    <img
-                                      src={
-                                        mon.spriteSlug
-                                          ? showdownSpriteUrl(
-                                              mon.spriteSlug,
-                                              false,
-                                            )
-                                          : frontSpriteUrl(
-                                              mon.spriteId || mon.dexNum,
-                                            )
-                                      }
-                                      alt=""
-                                      width="32"
-                                      height="32"
-                                      onError={(e) => {
-                                        e.currentTarget.onerror = null
-                                        e.currentTarget.src = frontSpriteUrl(
-                                          mon.dexNum,
-                                        )
-                                      }}
-                                    />
+                                    <SwitchSprite mon={mon} />
                                     <span className={styles.switchInfo}>
                                       <span className={styles.switchName}>
                                         {monName}

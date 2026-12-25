@@ -1,9 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  AVATAR_SPRITES,
-  ICONIC_TRAINERS,
-  trainerSpriteUrl,
-} from '../services/battleTrainers'
+import { AVATAR_SPRITES, ICONIC_TRAINERS } from '../services/battleTrainers'
 import {
   BADGE_GROUP_ORDER,
   BADGE_META,
@@ -12,6 +8,7 @@ import {
   getRankKey,
 } from '../services/trainerCard'
 import { BadgeIcon } from './BadgeIcon'
+import { TrainerSprite } from './TrainerSprite'
 import styles from './TrainerCardDialog.module.css'
 
 const TOTAL_BADGES = Object.keys(BADGE_META).length
@@ -31,23 +28,6 @@ const ORIGIN_KEYS = {
   official: 'originOfficial',
   custom: 'originCustom',
   worldChampion: 'originWorld',
-}
-
-function TrainerPortrait({ slug, alt }) {
-  const [failed, setFailed] = useState(false)
-  if (failed) {
-    return <span className={styles.portraitFallback} aria-hidden="true" />
-  }
-  return (
-    <img
-      src={trainerSpriteUrl(slug)}
-      alt={alt}
-      width={56}
-      height={56}
-      className={styles.portrait}
-      onError={() => setFailed(true)}
-    />
-  )
 }
 
 export function TrainerCardDialog({
@@ -154,11 +134,10 @@ export function TrainerCardDialog({
         <div className={styles.body}>
           <section className={styles.card} aria-label={tc.title}>
             <div className={styles.cardTop}>
-              <img
-                src={trainerSpriteUrl(AVATAR_SPRITES[avatar] ?? 'ethan')}
+              <TrainerSprite
+                slug={AVATAR_SPRITES[avatar] ?? 'ethan'}
                 alt=""
-                width={64}
-                height={64}
+                size={64}
                 className={styles.avatar}
               />
               <div className={styles.identity}>
@@ -307,9 +286,11 @@ export function TrainerCardDialog({
                   {tc[ORIGIN_KEYS[meta.kind]]}
                 </span>
                 <span className={styles.detailTrainer}>
-                  <TrainerPortrait
+                  <TrainerSprite
                     slug={trainer.spriteSlug}
                     alt={trainer.names[lang] || trainer.names.en}
+                    size={56}
+                    className={styles.portrait}
                   />
                   <span>
                     <strong>{trainer.names[lang] || trainer.names.en}</strong>
