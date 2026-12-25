@@ -1,6 +1,7 @@
 import { isGmaxEligible, resolveBattleForm } from './battleForms'
 import { DEFAULT_EDITION, normalizeEdition } from './editions'
 import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
+import { LEGACY_KEYS, STORAGE_KEYS, readStorage } from './storageKeys'
 
 /*
  * Team schema v1 (shaped so it maps cleanly onto @pkmn/sim sets later):
@@ -143,9 +144,6 @@ export function calcStatPreview(
   if (isHp) return base === 1 ? 1 : core + level + 10
   return Math.floor((core + 5) * natureMod)
 }
-const TEAMS_KEY = 'pokedex_teams_v1'
-const FAVORITES_KEY = 'pokedex_favorites_v1'
-
 export function makeId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
 }
@@ -311,9 +309,9 @@ export function sanitizeTeam(raw) {
   }
 }
 
-function readJson(key) {
+function readJson(name) {
   try {
-    return JSON.parse(window.localStorage.getItem(key))
+    return JSON.parse(readStorage(STORAGE_KEYS[name], LEGACY_KEYS[name]))
   } catch {
     return null
   }
@@ -328,7 +326,7 @@ export function writeJson(key, value) {
 }
 
 export function loadTeamsState(defaultName) {
-  const saved = readJson(TEAMS_KEY)
+  const saved = readJson('teams')
   const teams = Array.isArray(saved?.teams)
     ? saved.teams.map(sanitizeTeam).filter(Boolean)
     : []
@@ -339,11 +337,11 @@ export function loadTeamsState(defaultName) {
   return { teams, activeId }
 }
 
-export const saveTeamsState = (state) => writeJson(TEAMS_KEY, state)
+export const saveTeamsState = (state) => writeJson(STORAGE_KEYS.teams, state)
 
 // Favorites: [{ slug, id, spriteId }] where slug may be a form slug
 export function loadFavorites() {
-  const saved = readJson(FAVORITES_KEY)
+  const saved = readJson('favorites')
   if (!Array.isArray(saved)) return []
   const seen = new Set()
   const list = []
@@ -360,7 +358,7 @@ export function loadFavorites() {
   return list
 }
 
-export const saveFavorites = (list) => writeJson(FAVORITES_KEY, list)
+export const saveFavorites = (list) => writeJson(STORAGE_KEYS.favorites, list)
 
 export function spriteUrl(id) {
   return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`

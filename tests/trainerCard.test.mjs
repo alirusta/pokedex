@@ -4,7 +4,6 @@ import assert from 'node:assert/strict'
 const {
   BADGE_GROUP_ORDER,
   BADGE_META,
-  TRAINER_CARD_STORAGE_KEY,
   countBadges,
   getRankKey,
   loadTrainerCard,
@@ -14,6 +13,8 @@ const {
 } = await import('../src/services/trainerCard.js')
 const { ICONIC_TRAINERS, TRAINER_GROUPS } =
   await import('../src/services/battleTrainers.js')
+
+const { STORAGE_KEYS } = await import('../src/services/storageKeys.js')
 
 const store = new Map()
 globalThis.localStorage = {
@@ -34,7 +35,7 @@ const EMPTY = {
 
 function saveRaw(value) {
   store.set(
-    TRAINER_CARD_STORAGE_KEY,
+    STORAGE_KEYS.trainerCard,
     typeof value === 'string' ? value : JSON.stringify(value),
   )
 }

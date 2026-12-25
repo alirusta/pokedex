@@ -8,7 +8,6 @@ export function trainerSpriteUrl(slug) {
 
 // Default player avatars (Showdown trainer sprites)
 export const AVATAR_SPRITES = { male: 'ethan', female: 'lyra' }
-export const AVATAR_STORAGE_KEY = 'pokedex_trainer_avatar_v1'
 
 // Common level-50 EV spreads
 const PHYS = { hp: 4, atk: 252, spe: 252 }

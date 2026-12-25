@@ -4,15 +4,12 @@ import {
   LANGUAGE_STORAGE_KEY,
   TRANSLATIONS,
 } from '../i18n/translations'
+import { readStorage } from '../services/storageKeys'
 
 // Start with the saved language, then the browser language, then English
 function detectInitialLanguage() {
-  try {
-    const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY)
-    if (saved && saved in TRANSLATIONS) return saved
-  } catch {
-    // Ignore storage errors in private browsing or restricted contexts
-  }
+  const saved = readStorage(LANGUAGE_STORAGE_KEY)
+  if (saved && saved in TRANSLATIONS) return saved
 
   const browserLang = navigator.language?.slice(0, 2).toLowerCase()
   if (browserLang && browserLang in TRANSLATIONS) return browserLang

@@ -5,15 +5,10 @@ import {
   checkScanSound,
   resetScanGuard,
 } from '../services/sound'
-
-const MUTE_STORAGE_KEY = 'grand-pokedex-muted'
+import { STORAGE_KEYS, readStorage } from '../services/storageKeys'
 
 function readInitialMuted() {
-  try {
-    return window.localStorage.getItem(MUTE_STORAGE_KEY) === 'true'
-  } catch {
-    return false
-  }
+  return readStorage(STORAGE_KEYS.muted) === 'true'
 }
 
 /**
@@ -25,7 +20,7 @@ export function useSound() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(MUTE_STORAGE_KEY, String(isMuted))
+      window.localStorage.setItem(STORAGE_KEYS.muted, String(isMuted))
     } catch {
       // Ignore storage errors in restricted contexts
     }
