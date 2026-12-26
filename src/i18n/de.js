@@ -470,6 +470,8 @@ export const de = {
       'Zuerst zählt die Priorität der Attacke, dann die Initiative. Bizarroraum dreht die Initiative um.',
       'Attacken-Details: am Desktop über eine Attacke fahren oder sie fokussieren, auf Touchscreens auf ⓘ tippen.',
       'Mega-Entwicklung, Protomorphose und Ultra-Burst brauchen den passenden Stein, das passende Orb oder Ultranecrozium Z.',
+      'Wetter: Attacken wie Regentanz, Sonnentag, Sandsturm und Schneelandschaft sowie Fähigkeiten wie Niesel oder Dürre ändern das Wetter für 5 Runden, mit dem passenden Wetter-Brocken für 8 Runden. Ein Wetter-Abzeichen und eine leichte Färbung bleiben auf dem Kampffeld, und zu Beginn des Wetters sowie am Ende jeder Runde läuft eine kurze Wetter-Animation.',
+      'Mega-Entwicklung geht nur einmal pro Kampf. Danach erinnert dich ein ausgegrauter Mega-Entwicklung-Button daran; fahre darüber oder tippe ihn an für Details.',
       'Nur getragene Items wirken, Beutel-Items gibt es nicht.',
       'Auto-Kampf spielt für dich; wähle 1x, 2x oder Sofort.',
       'Siege und Niederlagen zählen immer im Trainerpass, Orden gibt es aber nur mit deinen eigenen Team-Labor-Teams.',
@@ -539,6 +541,8 @@ export const de = {
     switchToManual: 'Übernehmen',
     switchToAuto: 'Auto-Kampf an',
     megaToggle: 'Mega-Entwicklung',
+    megaUsed:
+      'Mega-Entwicklung in diesem Kampf bereits eingesetzt (1 pro Kampf).',
     gmaxToggle: 'Dynamax / Gigadynamax',
     ultraToggle: 'Ultra-Burst',
     pp: 'AP',
@@ -653,6 +657,16 @@ export const de = {
       miss: 'Daneben!',
       fail: 'Fehlgeschlagen!',
     },
+    weather: {
+      rain: 'Regen',
+      sun: 'Starkes Sonnenlicht',
+      sand: 'Sandsturm',
+      snow: 'Schnee',
+      hail: 'Hagelsturm',
+      harshSun: 'Extrem starkes Sonnenlicht',
+      heavyRain: 'Starker Regen',
+      strongWinds: 'Starke Winde',
+    },
     logTitle: 'Kampfprotokoll',
     logEmpty: 'Kampf beginnt…',
     status: {
@@ -680,6 +694,50 @@ export const de = {
       faint: '{species} wurde besiegt!',
       win: '{name} gewinnt den Kampf!',
       tie: 'Der Kampf endet unentschieden!',
+      weatherDamageSand: '{species} wird vom Sandsturm getroffen!',
+      weatherDamageHail: '{species} wird vom Hagelsturm getroffen!',
+      weather: {
+        rain: {
+          start: 'Es hat angefangen zu regnen!',
+          upkeep: 'Es regnet weiter.',
+          end: 'Es hat aufgehört zu regnen!',
+        },
+        sun: {
+          start: 'Das Sonnenlicht wurde stärker!',
+          upkeep: 'Das Sonnenlicht ist sehr stark.',
+          end: 'Das starke Sonnenlicht lässt nach!',
+        },
+        sand: {
+          start: 'Ein Sandsturm zog auf!',
+          upkeep: 'Der Sandsturm tobt.',
+          end: 'Der Sandsturm hat sich gelegt.',
+        },
+        snow: {
+          start: 'Es hat angefangen zu schneien!',
+          upkeep: 'Es schneit immer noch!',
+          end: 'Es hat aufgehört zu schneien!',
+        },
+        hail: {
+          start: 'Es hat angefangen zu hageln!',
+          upkeep: 'Es hagelt immer noch.',
+          end: 'Es hat aufgehört zu hageln!',
+        },
+        harshSun: {
+          start: 'Das Sonnenlicht wurde extrem stark!',
+          upkeep: 'Das extrem starke Sonnenlicht hält an!',
+          end: 'Das extrem starke Sonnenlicht lässt nach!',
+        },
+        heavyRain: {
+          start: 'Es begann sehr stark zu regnen!',
+          upkeep: 'Es regnet weiterhin sehr stark!',
+          end: 'Der sehr starke Regen hat aufgehört!',
+        },
+        strongWinds: {
+          start: 'Ein mysteriöser starker Wind schützt Flug-Pokémon!',
+          upkeep: 'Der mysteriöse starke Wind weht weiter!',
+          end: 'Der mysteriöse starke Wind hat sich gelegt!',
+        },
+      },
     },
   },
   types: {

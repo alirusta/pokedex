@@ -182,6 +182,24 @@ export function memberToPokemonSet(dex, member) {
   return set
 }
 
+// @pkmn/sim weather ids -> our weather keys (Snow is sent as "Snowscape")
+const WEATHER_KEYS = {
+  raindance: 'rain',
+  sunnyday: 'sun',
+  sandstorm: 'sand',
+  snowscape: 'snow',
+  snow: 'snow',
+  hail: 'hail',
+  desolateland: 'harshSun',
+  primordialsea: 'heavyRain',
+  deltastream: 'strongWinds',
+}
+
+// Maps a |-weather| id to a weather key, or null for "none" / unknown ids
+export function weatherKeyFromId(id) {
+  return WEATHER_KEYS[String(id ?? '').toLowerCase()] ?? null
+}
+
 const CHOICE_ITEMS = new Set(['choiceband', 'choicescarf', 'choicespecs'])
 
 function itemInfo(dex, itemId) {
@@ -341,6 +359,7 @@ export class BattleSession {
     this.recallPending = { p1: false, p2: false }
     this.pendingCallouts = []
     this.lastMoveTargetSide = 'p2'
+    this.weatherBurstCounter = 0
 
     // Sequential playback queue state
     this.beatQueue = []
@@ -392,6 +411,10 @@ export class BattleSession {
       activeBeat: null,
       choiceLocked: false,
       trickRoom: false,
+      // Active weather key (rain, sun, ...) and a counter that bumps on every start/upkeep beat
+      weather: null,
+      weatherBurstId: 0,
+      p1UsedMega: false,
       log: [],
     }
 
@@ -733,6 +756,35 @@ export class BattleSession {
       return
     }
 
+    if (cmd === '-weather') {
+      this._flushPendingCallouts()
+      const raw = parts[2] || ''
+      if (raw === 'none') {
+        // Weather ended: name the weather that was active
+        const ended = this.state.weather
+        this.state.weather = null
+        if (ended) {
+          this._pushLog({ kind: 'weather', weather: ended, phase: 'end' })
+          this._enqueueBeat(null, BEAT_MS.status)
+        }
+        return
+      }
+      const weather = weatherKeyFromId(raw)
+      if (!weather) return
+      // Upkeep fires at the end of each turn; anything else is a new weather starting
+      const upkeep = parts.slice(3).some((p) => p.trim() === '[upkeep]')
+      this.state.weather = weather
+      this.weatherBurstCounter += 1
+      this.state.weatherBurstId = this.weatherBurstCounter
+      this._pushLog({
+        kind: 'weather',
+        weather,
+        phase: upkeep ? 'upkeep' : 'start',
+      })
+      this._enqueueBeat(null, BEAT_MS.status)
+      return
+    }
+
     if (cmd === 'turn') {
       this._flushPendingCallouts()
       this.state.turn = Number(parts[2]) || this.state.turn + 1
@@ -898,6 +950,19 @@ export class BattleSession {
         for (const kind of callouts) {
           this._pushLog({ kind })
         }
+        // Sandstorm / hail chip damage at end of turn
+        const chip = /\[from\] (Sandstorm|Hail)\b/.exec(
+          parts.slice(4).join('|'),
+        )
+        if (chip && mon) {
+          this._pushLog({
+            kind: 'weatherDamage',
+            weather: chip[1] === 'Hail' ? 'hail' : 'sand',
+            side,
+            dexNum: mon.dexNum,
+            species: mon.speciesName || name,
+          })
+        }
         this.beatCounter += 1
         this._enqueueBeat(
           {
@@ -1009,6 +1074,8 @@ export class BattleSession {
     if (cmd === '-mega' || cmd === '-primal' || cmd === '-burst') {
       this._flushPendingCallouts()
       const { side, name } = parseIdent(parts[2])
+      // One Mega Evolution per side per battle
+      if (cmd === '-mega' && side === 'p1') this.state.p1UsedMega = true
       const mon =
         this.state.sides[side]?.pokemon[this.state.sides[side].activeIndex]
       const newSpecies = parts[3] || mon?.speciesName || name

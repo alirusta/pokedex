@@ -1,5 +1,6 @@
 import { getLocalizedSpeciesName } from '../services/battlePresets'
 import { BattleSprite } from './BattleArenaSprites'
+import { BattleWeather } from './BattleWeather'
 import { hpColorClass } from './battleArenaHp'
 import { TrainerSprite } from './TrainerSprite'
 import { TypeIcon } from './TypeIcon'
@@ -296,6 +297,13 @@ export function BattleArenaStage({
       <div className={styles.stage}>
         {intro && (
           <VsIntro intro={intro} speed={speed} onSkip={onSkipIntro} t={t} />
+        )}
+        {!intro && battleState.status !== 'ended' && (
+          <BattleWeather
+            weather={battleState.weather}
+            burstId={battleState.weatherBurstId}
+            t={t}
+          />
         )}
         <div className={styles.stageLane}>
           {showSpecialBeam && (
