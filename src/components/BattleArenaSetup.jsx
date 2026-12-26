@@ -4,6 +4,7 @@ import {
 } from '../services/battlePresets'
 import { TRAINER_GROUPS } from '../services/battleTrainers'
 import { BADGE_META, countBadges } from '../services/trainerCard'
+import { BATTLE_ARENAS, getArenaName } from '../utils/battleArenas'
 import { BadgeIcon } from './BadgeIcon'
 import { PreviewSprite } from './BattleArenaSprites'
 import { TrainerSprite } from './TrainerSprite'
@@ -289,6 +290,9 @@ export function BattleArenaSetup({
   setAutoMode,
   loadingSim,
   onStart,
+  arenaSelection,
+  setArenaSelection,
+  activeArena,
   lang,
   t,
 }) {
@@ -375,6 +379,30 @@ export function BattleArenaSetup({
               {t.battle.modeAuto}
             </button>
           </div>
+        </div>
+        {/* Arena: Auto follows the opponent trainer, otherwise a fixed backdrop */}
+        <div className={`${styles.optionGroup} ${styles.arenaOption}`}>
+          <label htmlFor="battle-arena" className={styles.fieldLabel}>
+            {t.battle.arenaLabel}
+          </label>
+          <select
+            id="battle-arena"
+            className={styles.arenaSelect}
+            value={arenaSelection}
+            onChange={(e) => setArenaSelection(e.target.value)}
+          >
+            <option value="auto">{t.battle.arenaAuto}</option>
+            {BATTLE_ARENAS.map((arena) => (
+              <option key={arena.id} value={arena.id}>
+                {arena.names[lang] || arena.names.en}
+              </option>
+            ))}
+          </select>
+          {arenaSelection === 'auto' && (
+            <span className={styles.arenaHint} data-active-arena={activeArena}>
+              {t.battle.arenaActive}: {getArenaName(activeArena, lang)}
+            </span>
+          )}
         </div>
       </div>
 

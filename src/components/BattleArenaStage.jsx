@@ -1,5 +1,7 @@
 import { getLocalizedSpeciesName } from '../services/battlePresets'
 import { BattleSprite } from './BattleArenaSprites'
+import { getArenaName, isDarkArena } from '../utils/battleArenas'
+import { BattleArenaBackdrop } from './BattleArenaBackdrop'
 import { BattleWeather } from './BattleWeather'
 import { hpColorClass } from './battleArenaHp'
 import { TrainerSprite } from './TrainerSprite'
@@ -203,6 +205,7 @@ export function BattleArenaStage({
   isMuted,
   onToggleSfx,
   onNewSetup,
+  arena,
   itemPinned,
   onItemInfo,
   lang,
@@ -235,6 +238,14 @@ export function BattleArenaStage({
       <div className={styles.toolbar}>
         <span className={styles.turnBadge}>
           {t.battle.turn} {Math.max(1, battleState.turn)}
+        </span>
+        {/* Subtle label naming the stage, kept out of the battlefield itself */}
+        <span
+          className={styles.arenaPill}
+          title={`${t.battle.arenaActive}: ${getArenaName(arena, lang)}`}
+        >
+          <span className="sr-only">{t.battle.arenaActive}: </span>
+          {getArenaName(arena, lang)}
         </span>
 
         <div className={styles.toolbarRight}>
@@ -294,7 +305,11 @@ export function BattleArenaStage({
         </div>
       </div>
 
-      <div className={styles.stage}>
+      <div
+        className={`${styles.stage} ${isDarkArena(arena) ? styles.stageDark : ''}`}
+        data-arena={arena}
+      >
+        <BattleArenaBackdrop arena={arena} />
         {intro && (
           <VsIntro intro={intro} speed={speed} onSkip={onSkipIntro} t={t} />
         )}
