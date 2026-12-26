@@ -505,6 +505,7 @@ export const de = {
     navLabel: 'Item-Navigation',
     prevItem: 'Vorheriges Item',
     nextItem: 'Nächstes Item',
+    randomItem: 'Zufälliges Item anzeigen',
     viewItem: '{name} im Itemdex ansehen',
     notFound: 'So ein Item gibt es nicht, Kumpel!',
   },

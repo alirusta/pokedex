@@ -502,6 +502,7 @@ export const ja = {
     navLabel: 'どうぐの移動',
     prevItem: '前のどうぐ',
     nextItem: '次のどうぐ',
+    randomItem: 'ランダムなどうぐを表示',
     viewItem: '{name}をどうぐ図鑑で見る',
     notFound: 'そんなどうぐは見つからないぞ、相棒！',
   },

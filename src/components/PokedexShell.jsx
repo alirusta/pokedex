@@ -67,7 +67,7 @@ export function PokedexShell({
             <button
               type="button"
               className={styles.muteBtn}
-              aria-label={t.randomAria}
+              aria-label={navLabels?.random ?? t.randomAria}
               title={t.randomLabel}
               onClick={onRandom}
               disabled={isLoading}
@@ -231,7 +231,7 @@ export function PokedexShell({
                         className={styles.navBtn}
                         onClick={onRandom}
                         disabled={isLoading}
-                        aria-label={t.randomAria}
+                        aria-label={navLabels?.random ?? t.randomAria}
                       >
                         {t.randomLabel}
                       </button>

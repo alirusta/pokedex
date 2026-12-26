@@ -383,6 +383,7 @@ export function App() {
                     nav: t.itemdex.navLabel,
                     prev: t.itemdex.prevItem,
                     next: t.itemdex.nextItem,
+                    random: t.itemdex.randomItem,
                   }
                 : null
             }

@@ -337,12 +337,14 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
             )}
           </section>
         )}
-        <section>
-          <h3 className={styles.heading}>{ix.description}</h3>
-          <p className={styles.text}>
-            {flavor || (hasText ? t.noDescription : ix.noItemDescription)}
-          </p>
-        </section>
+        {(flavor || !teaches) && (
+          <section>
+            <h3 className={styles.heading}>{ix.description}</h3>
+            <p className={styles.text}>
+              {flavor || (hasText ? t.noDescription : ix.noItemDescription)}
+            </p>
+          </section>
+        )}
         {effect && effect !== flavor && effect !== moveDesc && (
           <section>
             <h3 className={styles.heading}>{ix.effect}</h3>

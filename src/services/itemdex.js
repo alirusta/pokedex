@@ -663,6 +663,9 @@ export async function fetchItemDetail(slug, { signal } = {}) {
   if (item.machines.length > 0) {
     item.teaches = await resolveMachineMove(item.machines, { signal })
   }
-  detailCache.set(key, item)
+  // Skip caching TMs whose move lookup failed so reopening retries
+  if (item.machines.length === 0 || item.teaches) {
+    detailCache.set(key, item)
+  }
   return item
 }

@@ -500,6 +500,7 @@ export const en = {
     navLabel: 'Item navigation',
     prevItem: 'Previous item',
     nextItem: 'Next item',
+    randomItem: 'Show a random item',
     viewItem: 'View {name} in the Itemdex',
     notFound: 'No such item exists, pal!',
   },
