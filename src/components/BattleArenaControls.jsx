@@ -1,3 +1,4 @@
+import { getMegaButtonState } from '../services/battleForms'
 import { getLocalizedSpeciesName } from '../services/battlePresets'
 import { SwitchSprite } from './BattleArenaSprites'
 import { hpColorClass } from './battleArenaHp'
@@ -46,6 +47,12 @@ function formatLogEntry(entry, lang, t) {
       return L.win.replace('{name}', entry.name)
     case 'tie':
       return L.tie
+    case 'weather':
+      return L.weather?.[entry.weather]?.[entry.phase] ?? ''
+    case 'weatherDamage':
+      return (
+        entry.weather === 'hail' ? L.weatherDamageHail : L.weatherDamageSand
+      ).replace('{species}', name)
     case 'error':
       return entry.message
     default:
@@ -73,9 +80,18 @@ export function BattleArenaControls({
   const activeReq = req?.active?.[0]
   const isForceSwitch = Boolean(req?.forceSwitch)
   const canMega = Boolean(activeReq?.canMegaEvo)
+  const p1ActiveMon = p1Side?.pokemon[p1Side.activeIndex]
+  // 'used' = greyed-out reminder that the one Mega Evolution is already spent
+  const megaUsed =
+    getMegaButtonState({
+      canMegaEvo: canMega,
+      p1UsedMega: Boolean(battleState.p1UsedMega),
+      mon: p1ActiveMon,
+      moves: activeReq?.moves,
+    }) === 'used'
   const canUltra = Boolean(activeReq?.canUltraBurst)
   const canDynamax = Boolean(activeReq?.canDynamax)
-  const hasGimmick = canMega || canUltra || canDynamax
+  const hasGimmick = canMega || megaUsed || canUltra || canDynamax
   const requestId = battleState.requestId ?? 0
   const activeInspectedIdx =
     inspectedMove?.requestId === requestId ? inspectedMove.idx : null
@@ -89,6 +105,14 @@ export function BattleArenaControls({
     activeInspectedIdx !== null
       ? (activeReq?.moves?.[activeInspectedIdx] ?? null)
       : null
+  const megaUsedInfoShown =
+    megaUsed &&
+    inspectedMove?.requestId === requestId &&
+    Boolean(inspectedMove.megaUsed)
+  // Hover / focus / tap on the greyed-out button explains the 1-per-battle rule
+  function previewMegaUsed() {
+    if (!pinnedActive) setInspectedMove({ requestId, megaUsed: true })
+  }
 
   return (
     <div
@@ -121,20 +145,33 @@ export function BattleArenaControls({
                     <span className={styles.fieldLabel}>
                       {t.battle.yourMove}
                     </span>
-                    {hasGimmick && (
+                    {megaUsed && !canUltra && !canDynamax ? (
                       <button
                         type="button"
-                        className={`${styles.gimmickBtn} ${gimmickOn ? styles.gimmickActive : ''}`}
-                        aria-pressed={gimmickOn}
-                        onClick={() => setGimmickOn((v) => !v)}
+                        className={styles.gimmickBtn + ' ' + styles.gimmickUsed}
+                        aria-disabled="true"
+                        onMouseEnter={previewMegaUsed}
+                        onFocus={previewMegaUsed}
+                        onClick={previewMegaUsed}
                       >
-                        ✦{' '}
-                        {canMega
-                          ? t.battle.megaToggle
-                          : canUltra
-                            ? t.battle.ultraToggle
-                            : t.battle.gmaxToggle}
+                        ✦ {t.battle.megaToggle}
                       </button>
+                    ) : (
+                      hasGimmick && (
+                        <button
+                          type="button"
+                          className={`${styles.gimmickBtn} ${gimmickOn ? styles.gimmickActive : ''}`}
+                          aria-pressed={gimmickOn}
+                          onClick={() => setGimmickOn((v) => !v)}
+                        >
+                          ✦{' '}
+                          {canMega
+                            ? t.battle.megaToggle
+                            : canUltra
+                              ? t.battle.ultraToggle
+                              : t.battle.gmaxToggle}
+                        </button>
+                      )
                     )}
                   </div>
                   <div className={styles.moveGrid}>
@@ -214,7 +251,9 @@ export function BattleArenaControls({
                   </div>
 
                   <div className={styles.moveInfoBar} aria-live="polite">
-                    {inspectedMoveData ? (
+                    {megaUsedInfoShown ? (
+                      <p className={styles.moveInfoDesc}>{t.battle.megaUsed}</p>
+                    ) : inspectedMoveData ? (
                       <>
                         <div className={styles.moveInfoHead}>
                           <strong className={styles.moveInfoName}>

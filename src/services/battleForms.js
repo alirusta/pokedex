@@ -136,6 +136,11 @@ export const CURATED_ITEMS = [
   'Quick Claw',
   'Scope Lens',
   'Bright Powder',
+  'Damp Rock',
+  'Heat Rock',
+  'Smooth Rock',
+  'Icy Rock',
+  'Utility Umbrella',
   "King's Rock",
   'Red Orb',
   'Blue Orb',
@@ -289,4 +294,30 @@ export function getItemSuggestions(memberSlug) {
       (item) => !seen.has(item) && canHoldItem(memberSlug, item),
     ),
   ]
+}
+
+/**
+ * Mega Evolve button state for the active P1 Pokémon:
+ * 'ready' when the sim allows Mega Evolution, 'used' when it is blocked only because
+ * P1 already Mega Evolved this battle (show the greyed-out reminder), else 'hidden'.
+ */
+export function getMegaButtonState({ canMegaEvo, p1UsedMega, mon, moves }) {
+  if (canMegaEvo) return 'ready'
+  if (!p1UsedMega || !mon || mon.fainted) return 'hidden'
+  // Already transformed Pokémon cannot Mega Evolve again
+  if (/-(mega|primal)/i.test(mon.speciesName || '')) return 'hidden'
+  const slug = mon.slug || ''
+  const rules = RULES_BY_BASE.get(slug) ?? []
+  const item = String(mon.item?.name ?? '')
+    .trim()
+    .toLowerCase()
+  const knowsDragonAscent = (moves ?? []).some(
+    (m) => (m.id || m) === 'dragonascent' || m === 'dragon-ascent',
+  )
+  const eligible = rules.some((rule) => {
+    if (!String(rule.badge).startsWith('mega')) return false
+    if (rule.move) return knowsDragonAscent
+    return Boolean(rule.item) && item === rule.item.toLowerCase()
+  })
+  return eligible ? 'used' : 'hidden'
 }

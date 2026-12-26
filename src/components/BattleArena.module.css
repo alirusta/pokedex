@@ -2133,3 +2133,300 @@
     max-width: clamp(1040px, 76vw, 1400px);
   }
 }
+
+/* Greyed-out Mega Evolve reminder after the one Mega Evolution was used */
+.gimmickUsed,
+.gimmickUsed:hover {
+  border-color: #94a3b8;
+  background: #e2e8f0;
+  color: #64748b;
+  cursor: help;
+  box-shadow: none;
+}
+
+/* Weather: calm tint + badge while active, short burst on start / upkeep */
+.weatherTint,
+.weatherBurst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.weatherTint {
+  z-index: 0;
+}
+
+.stageLane {
+  z-index: 1;
+}
+
+.tint_rain {
+  background: rgba(71, 105, 150, 0.2);
+}
+.tint_heavyRain {
+  background: rgba(40, 70, 125, 0.28);
+}
+.tint_sun {
+  background: rgba(245, 180, 50, 0.2);
+}
+.tint_harshSun {
+  background: rgba(240, 140, 30, 0.26);
+}
+.tint_sand {
+  background: rgba(180, 140, 70, 0.24);
+}
+.tint_snow,
+.tint_hail {
+  background: rgba(186, 220, 245, 0.34);
+}
+.tint_strongWinds {
+  background: rgba(45, 180, 175, 0.18);
+}
+
+.weatherBadge {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 0.45rem;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.6rem 0.18rem 0.45rem;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+  pointer-events: none;
+}
+
+.weatherIcon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.badge_rain,
+.badge_heavyRain {
+  color: #1d4ed8;
+}
+.badge_sun,
+.badge_harshSun {
+  color: #b45309;
+}
+.badge_sand {
+  color: #92610e;
+}
+.badge_snow,
+.badge_hail {
+  color: #0284c7;
+}
+.badge_strongWinds {
+  color: #0f766e;
+}
+
+
+.weatherBurst {
+  z-index: 2;
+  overflow: hidden;
+  animation: weatherBurstFade 1.5s ease-out both;
+}
+
+@keyframes weatherBurstFade {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.rainLayer,
+.snowLayer,
+.sandLayer,
+.sunLayer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Rain: angled streaks falling across the stage */
+.rainDrop {
+  position: absolute;
+  top: -18%;
+  width: 2px;
+  height: 18px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0), #3b82f6);
+  transform: rotate(14deg);
+  animation: rainFall var(--dur, 0.8s) linear var(--delay, 0s) 2 both;
+}
+
+@keyframes rainFall {
+  from {
+    transform: translate3d(0, 0, 0) rotate(14deg);
+  }
+  to {
+    transform: translate3d(-40px, 340px, 0) rotate(14deg);
+  }
+}
+
+/* Snow / hail: gently falling flakes */
+.snowFlake {
+  position: absolute;
+  top: -10%;
+  border-radius: 50%;
+  background: #f8fdff;
+  box-shadow: 0 0 0 1.5px rgba(2, 132, 199, 0.8);
+  width: 8px;
+  height: 8px;
+  animation: snowFall calc(var(--dur, 0.8s) * 1.6) linear var(--delay, 0s) 2
+    both;
+}
+
+@keyframes snowFall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(14px, 320px, 0);
+  }
+}
+
+/* Sandstorm: diagonal dust streaks sweeping sideways */
+.sandGrain {
+  position: absolute;
+  top: calc(var(--delay, 0s) * 150%);
+  left: -20% !important;
+  width: 46px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(180, 130, 50, 0), #b4823a);
+  transform: rotate(-12deg);
+  animation: sandSweep calc(var(--dur, 0.8s) * 1.2) linear var(--delay, 0s) 2
+    both;
+}
+
+@keyframes sandSweep {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-12deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate3d(120vw, 60px, 0) rotate(-12deg);
+    opacity: 0;
+  }
+}
+
+/* Sun: radiant glow and diagonal beams from the top corner */
+.sunGlow {
+  position: absolute;
+  top: -45%;
+  right: -15%;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(253, 224, 71, 0.75),
+    rgba(251, 191, 36, 0.25) 45%,
+    transparent 70%
+  );
+  animation: sunPulse 1.5s ease-out both;
+}
+
+.sunBeams {
+  position: absolute;
+  inset: -20%;
+  background: repeating-linear-gradient(
+    125deg,
+    rgba(253, 224, 71, 0.38) 0 18px,
+    transparent 18px 64px
+  );
+  transform-origin: top right;
+  animation: sunSweep 1.5s ease-out both;
+}
+
+@keyframes sunPulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.08);
+    opacity: 0.6;
+  }
+}
+
+@keyframes sunSweep {
+  from {
+    transform: translate3d(30px, -20px, 0);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(-20px, 14px, 0);
+    opacity: 0.7;
+  }
+}
+
+/* Strong winds: sweeping curved ribbons */
+.windLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.windRibbon {
+  fill: none;
+  stroke: rgba(13, 148, 136, 0.7);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 140 420;
+  animation: windSweep 1.5s ease-in-out var(--delay, 0s) both;
+}
+
+@keyframes windSweep {
+  from {
+    stroke-dashoffset: 560;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .weatherBadge {
+    font-size: 0.68rem;
+    margin-bottom: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weatherBurst {
+    display: none;
+  }
+}
