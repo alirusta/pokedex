@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMoveDetails } from '../hooks/useTeamPokemonData'
-import { formatSlug } from '../services/pokeapi'
+import {
+  getMoveDisplayName,
+  getMoveNames,
+  moveMatchesQuery,
+} from '../services/nameSearch'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import { TypeIcon } from './TypeIcon'
 import styles from './TeamLab.module.css'
@@ -10,6 +14,7 @@ const MAX_VISIBLE_MOVES = 30
 /**
  * Searchable learnset picker for a single move slot.
  * Caps visible results to 30 and lazily fetches localized details only for those rows.
+ * Search matches the static EN / DE / JA move names, so e.g. "Spukball" finds Shadow Ball.
  */
 export function MovePickerDialog({
   pokemonName,
@@ -38,11 +43,7 @@ export function MovePickerDialog({
   const normalizedQuery = query.trim().toLowerCase()
   const filtered = useMemo(() => {
     if (!normalizedQuery) return learnset
-    return learnset.filter(
-      (m) =>
-        m.slug.includes(normalizedQuery) ||
-        m.label.toLowerCase().includes(normalizedQuery),
-    )
+    return learnset.filter((m) => moveMatchesQuery(m, normalizedQuery))
   }, [learnset, normalizedQuery])
 
   const visibleMoves = useMemo(
@@ -110,11 +111,11 @@ export function MovePickerDialog({
           <ul className={styles.moveList}>
             {visibleMoves.map((move) => {
               const detail = details[move.slug]
+              // Static names show the localized name before the detail request returns
               const moveName =
                 detail?.names?.[lang] ||
-                detail?.names?.en ||
-                move.label ||
-                formatSlug(move.slug)
+                getMoveNames(move.slug)?.[lang] ||
+                getMoveDisplayName(move.slug, lang, move.label)
               const isUsed = usedOther.has(move.slug)
               const isCurrent = move.slug === currentMove
               const typeSlug = detail?.type

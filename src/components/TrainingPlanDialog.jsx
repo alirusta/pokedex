@@ -19,6 +19,7 @@ import {
   getEditionLearnset,
 } from '../services/trainingData'
 import { formatEvolutionTriggers } from '../utils/evolutionFormat'
+import { getMoveNames, moveMatchesQuery } from '../services/nameSearch'
 import styles from './TeamLab.module.css'
 
 const VISIBLE_DROPDOWN_LIMIT = 24
@@ -201,11 +202,11 @@ export function TrainingPlanDialog({
     if (kind === 'levelMove' || kind === 'tm') {
       const q = norm(label)
       const list = activeMoveLearnset.moves
+      // Trilingual match so localized names load for moves found via DE / JA queries
       const filtered = q
         ? list.filter(
             (m) =>
-              norm(m.label).includes(q) ||
-              norm(m.slug).includes(q) ||
+              moveMatchesQuery(m, label) ||
               (m.fromSpecies && norm(m.fromSpecies).includes(q)),
           )
         : list
@@ -248,7 +249,9 @@ export function TrainingPlanDialog({
       return activeMoveLearnset.moves
         .map((m) => {
           const detail = moveDetails[m.slug]
-          const moveName = detail?.names?.[lang] || detail?.names?.en || m.label
+          const staticNames = getMoveNames(m.slug)
+          const moveName =
+            detail?.names?.[lang] || staticNames?.[lang] || m.label
           const prefix = kind === 'levelMove' ? `${tp.lv} ${m.level} — ` : ''
           return {
             key: `mv-${m.slug}-${m.fromSpecies ?? 'base'}`,
@@ -256,10 +259,16 @@ export function TrainingPlanDialog({
             meta: m.fromSpecies,
             fillValue: moveName,
             moveLevel: kind === 'levelMove' ? m.level : null,
-            searchText: `${moveName} ${m.label} ${m.slug} ${detail?.names?.en ?? ''} ${detail?.names?.de ?? ''} ${detail?.names?.ja ?? ''} ${m.fromSpecies ?? ''}`,
+            searchText: `${moveName} ${m.label} ${m.slug} ${staticNames?.en ?? ''} ${staticNames?.de ?? ''} ${staticNames?.ja ?? ''} ${m.fromSpecies ?? ''}`,
+            move: m,
           }
         })
-        .filter((opt) => !q || norm(opt.searchText).includes(q))
+        .filter(
+          (opt) =>
+            !q ||
+            norm(opt.searchText).includes(q) ||
+            moveMatchesQuery(opt.move, label),
+        )
         .slice(0, VISIBLE_DROPDOWN_LIMIT)
     }
 
