@@ -425,7 +425,7 @@ function HeldBySection({ holders, lang, ix, onSelectPokemon }) {
   const [rowCap, setRowCap] = useState(holders.length)
   const listRef = useRef(null)
 
-  // Measure how many chips fit on the first row alongside the "+X more" toggle button
+  // Measure how many chips fit on row 1 alongside the "+X more" pill
   useLayoutEffect(() => {
     const ul = listRef.current
     if (!ul || expanded) return
@@ -433,25 +433,37 @@ function HeldBySection({ holders, lang, ix, onSelectPokemon }) {
     function measure() {
       const items = Array.from(ul.querySelectorAll('[data-holder-chip]'))
       if (items.length === 0) return
-      // Temporarily show all chips to measure natural row 1 layout
+
+      // Reveal all chips briefly to measure natural single-row positions
       items.forEach((el) => {
         el.style.display = ''
       })
+
       const firstTop = items[0].offsetTop
       const overflowIdx = items.findIndex((el) => el.offsetTop > firstTop + 2)
-      if (overflowIdx === -1) {
-        setRowCap(holders.length)
-        return
+
+      let nextCap = holders.length
+      if (overflowIdx !== -1) {
+        const listRight = ul.getBoundingClientRect().right
+        const toggleEl = ul.querySelector('[data-holder-toggle]')
+        // Use actual button width if rendered, else safe estimate (~96px + gap)
+        const reserve = toggleEl
+          ? toggleEl.getBoundingClientRect().width + 12
+          : 108
+        let cap = overflowIdx
+        while (cap > 1) {
+          const lastRect = items[cap - 1].getBoundingClientRect()
+          if (lastRect.right + reserve <= listRight) break
+          cap -= 1
+        }
+        nextCap = Math.max(1, cap)
       }
-      // Reserve space on row 1 for the "+X more" pill (~92px including gap)
-      const listRight = ul.getBoundingClientRect().right
-      let cap = overflowIdx
-      while (cap > 1) {
-        const lastRect = items[cap - 1].getBoundingClientRect()
-        if (lastRect.right + 92 <= listRight) break
-        cap -= 1
-      }
-      setRowCap(Math.max(1, cap))
+
+      // Immediately restore visibility so ResizeObserver re-runs never leave hidden chips visible
+      items.forEach((el, idx) => {
+        el.style.display = idx >= nextCap ? 'none' : ''
+      })
+      setRowCap(nextCap)
     }
 
     measure()
@@ -491,7 +503,7 @@ function HeldBySection({ holders, lang, ix, onSelectPokemon }) {
           </li>
         ))}
         {showToggle && (
-          <li>
+          <li data-holder-toggle="">
             <button
               type="button"
               className={styles.moreBtn}
