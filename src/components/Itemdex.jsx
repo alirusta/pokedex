@@ -6,6 +6,7 @@ import {
   ITEM_QUICK_PICKS,
   getCuratedCatalog,
   getItemName,
+  getApiItemSlug,
   getLocalItem,
 } from '../services/itemdex'
 import { getItemEvolutions, getPokemonSpriteId } from '../data/itemEvolutions'
@@ -13,7 +14,7 @@ import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import styles from './Itemdex.module.css'
 
 const itemSprite = (slug) =>
-  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${slug}.png`
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getApiItemSlug(slug)}.png`
 const pokemonSprite = (id) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
 

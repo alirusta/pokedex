@@ -13,6 +13,16 @@ import { trackedFetch } from './rotomActivity'
 
 const API_BASE = 'https://pokeapi.co/api/v2'
 
+// PokéAPI stores Z-Crystals with a --held suffix; map our local slug cleanly
+const API_SLUG_ALIASES = {
+  'ultranecrozium-z': 'ultranecrozium-z--held',
+}
+
+// Returns the PokéAPI endpoint & sprite slug for a local item slug
+export function getApiItemSlug(slug) {
+  return API_SLUG_ALIASES[slug] || slug
+}
+
 // Iconic non-held items with official EN / DE / JA names (from PokéAPI)
 const CURATED_ITEMS = [
   ['master-ball', 'Master Ball', 'Meisterball', 'マスターボール', 'balls'],
@@ -649,9 +659,13 @@ export async function fetchItemDetail(slug, { signal } = {}) {
   if (detailCache.has(key)) return detailCache.get(key)
   let res
   try {
-    res = await trackedFetch(`${API_BASE}/item/${encodeURIComponent(key)}`, {
-      signal,
-    })
+    const apiSlug = getApiItemSlug(key)
+    res = await trackedFetch(
+      `${API_BASE}/item/${encodeURIComponent(apiSlug)}`,
+      {
+        signal,
+      },
+    )
   } catch (err) {
     if (err.name === 'AbortError') throw err
     throw new PokeApiError('NETWORK_ERROR')
