@@ -1,14 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { formatSlug } from '../services/pokeapi'
 import { getEntryBySlug } from '../services/pokemonSearch'
-import {
-  ITEM_CATEGORIES,
-  ITEM_QUICK_PICKS,
-  getCuratedCatalog,
-  getItemName,
-  getApiItemSlug,
-  getLocalItem,
-} from '../services/itemdex'
+import { getItemName, getApiItemSlug, getLocalItem } from '../services/itemdex'
 import { getItemEvolutions, getPokemonSpriteId } from '../data/itemEvolutions'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import styles from './Itemdex.module.css'
@@ -23,7 +16,7 @@ const localName = (slug, lang) => {
   return local?.names[lang] || local?.names.en || formatSlug(slug)
 }
 
-// One clickable item chip with its sprite (quick picks and category lists)
+// One clickable item chip with its sprite (quick picks)
 function ItemChip({ slug, lang, onSelect, disabled }) {
   return (
     <button
@@ -48,61 +41,24 @@ function ItemChip({ slug, lang, onSelect, disabled }) {
   )
 }
 
-/**
- * Itemdex browse area: category chips (All + 6 categories) plus the quick picks
- * (All) or every curated item of the chosen category. Picking a category while
- * an item card is open closes the card, so the category list shows right away.
- */
-export function ItemBrowse({
-  lang,
-  t,
-  category,
-  onCategory,
-  onSelect,
-  disabled,
-  showItems,
-}) {
-  const ix = t.itemdex
-  const list =
-    category === 'all' ? ITEM_QUICK_PICKS : getCuratedCatalog(category)
+// Closed Itemdex: "Try one of these" with 6 random curated item chips.
+// App passes a fresh `picks` set when switching to Items or closing a card.
+export function ItemQuickPicks({ lang, t, picks, onSelect, disabled }) {
   return (
     <div className={styles.quickPicks}>
-      <div
-        className={styles.categories}
-        role="group"
-        aria-label={ix.categoryLabel}
-      >
-        {['all', ...ITEM_CATEGORIES].map((key) => (
-          <button
-            key={key}
-            type="button"
-            className={styles.categoryChip}
-            aria-pressed={category === key}
-            onClick={() => onCategory(key)}
-          >
-            {ix.categories[key]}
-          </button>
+      <p className={styles.quickLabel}>{t.itemdex.quickPicks}</p>
+      <ul className={styles.chips}>
+        {picks.map((slug) => (
+          <li key={slug}>
+            <ItemChip
+              slug={slug}
+              lang={lang}
+              onSelect={onSelect}
+              disabled={disabled}
+            />
+          </li>
         ))}
-      </div>
-      {showItems && (
-        <>
-          <p className={styles.quickLabel}>
-            {category === 'all' ? ix.quickPicks : ix.categories[category]}
-          </p>
-          <ul className={styles.chips}>
-            {list.map((slug) => (
-              <li key={slug}>
-                <ItemChip
-                  slug={slug}
-                  lang={lang}
-                  onSelect={onSelect}
-                  disabled={disabled}
-                />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      </ul>
     </div>
   )
 }

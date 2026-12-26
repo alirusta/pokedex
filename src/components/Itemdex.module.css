@@ -285,32 +285,6 @@
   }
 }
 
-/* Category filter chips above the quick picks / category list */
-.categories {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.3rem;
-  margin-bottom: 0.55rem;
-}
-
-.categoryChip {
-  border: 1px solid rgba(248, 250, 252, 0.35);
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.35);
-  color: #fff1f2;
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 0.18rem 0.65rem;
-  cursor: pointer;
-}
-
-.categoryChip[aria-pressed='true'] {
-  background: #f8fafc;
-  border-color: #f8fafc;
-  color: var(--dex-red-deep);
-}
-
 /* ⓘ info tooltip on facts and attribute pills */
 .tip {
   position: relative;
@@ -406,18 +380,6 @@
 .evoSide img {
   image-rendering: pixelated;
   flex: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .categoryChip:hover:not([aria-pressed='true']) {
-    background: rgba(15, 23, 42, 0.7);
-  }
-}
-
-@media (pointer: coarse) {
-  .categoryChip {
-    min-height: 36px;
-  }
 }
 
 /* Disclosure button for long "Evolves Pokémon" lists (3+ pairs) */

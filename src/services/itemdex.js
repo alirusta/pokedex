@@ -25,284 +25,147 @@ export function getApiItemSlug(slug) {
 
 // Iconic non-held items with official EN / DE / JA names (from PokéAPI)
 const CURATED_ITEMS = [
-  ['master-ball', 'Master Ball', 'Meisterball', 'マスターボール', 'balls'],
-  ['ultra-ball', 'Ultra Ball', 'Hyperball', 'ハイパーボール', 'balls'],
-  ['great-ball', 'Great Ball', 'Superball', 'スーパーボール', 'balls'],
-  ['poke-ball', 'Poké Ball', 'Pokéball', 'モンスターボール', 'balls'],
-  ['rare-candy', 'Rare Candy', 'Sonderbonbon', 'ふしぎなアメ', 'vitamins'],
-  ['fire-stone', 'Fire Stone', 'Feuerstein', 'ほのおのいし', 'evolution'],
-  ['water-stone', 'Water Stone', 'Wasserstein', 'みずのいし', 'evolution'],
-  [
-    'thunder-stone',
-    'Thunder Stone',
-    'Donnerstein',
-    'かみなりのいし',
-    'evolution',
-  ],
-  ['leaf-stone', 'Leaf Stone', 'Blattstein', 'リーフのいし', 'evolution'],
-  ['moon-stone', 'Moon Stone', 'Mondstein', 'つきのいし', 'evolution'],
-  ['sun-stone', 'Sun Stone', 'Sonnenstein', 'たいようのいし', 'evolution'],
-  ['dawn-stone', 'Dawn Stone', 'Funkelstein', 'めざめいし', 'evolution'],
-  ['dusk-stone', 'Dusk Stone', 'Finsterstein', 'やみのいし', 'evolution'],
-  ['shiny-stone', 'Shiny Stone', 'Leuchtstein', 'ひかりのいし', 'evolution'],
-  ['ice-stone', 'Ice Stone', 'Eisstein', 'こおりのいし', 'evolution'],
-  ['oran-berry', 'Oran Berry', 'Sinelbeere', 'オレンのみ', 'berries'],
-  ['sitrus-berry', 'Sitrus Berry', 'Tsitrubeere', 'オボンのみ', 'berries'],
-  ['lum-berry', 'Lum Berry', 'Prunusbeere', 'ラムのみ', 'berries'],
-  ['potion', 'Potion', 'Trank', 'キズぐすり', 'healing'],
-  ['super-potion', 'Super Potion', 'Supertrank', 'いいキズぐすり', 'healing'],
-  ['hyper-potion', 'Hyper Potion', 'Hypertrank', 'すごいキズぐすり', 'healing'],
-  ['max-potion', 'Max Potion', 'Top-Trank', 'まんたんのくすり', 'healing'],
-  [
-    'full-restore',
-    'Full Restore',
-    'Top-Genesung',
-    'かいふくのくすり',
-    'healing',
-  ],
-  ['revive', 'Revive', 'Beleber', 'げんきのかけら', 'healing'],
-  ['max-revive', 'Max Revive', 'Top-Beleber', 'げんきのかたまり', 'healing'],
-  ['escape-rope', 'Escape Rope', 'Fluchtseil', 'あなぬけのヒモ', 'battle'],
-  ['repel', 'Repel', 'Schutz', 'むしよけスプレー', 'battle'],
-  ['max-repel', 'Max Repel', 'Top-Schutz', 'ゴールドスプレー', 'battle'],
-  ['exp-share', 'Exp. Share', 'EP-Teiler', 'がくしゅうそうち', 'battle'],
-  ['sacred-ash', 'Sacred Ash', 'Zauberasche', 'せいなるはい', 'healing'],
-  ['quick-ball', 'Quick Ball', 'Flottball', 'クイックボール', 'balls'],
-  ['dusk-ball', 'Dusk Ball', 'Finsterball', 'ダークボール', 'balls'],
-  ['premier-ball', 'Premier Ball', 'Premierball', 'プレミアボール', 'balls'],
-  ['luxury-ball', 'Luxury Ball', 'Luxusball', 'ゴージャスボール', 'balls'],
-  ['timer-ball', 'Timer Ball', 'Timerball', 'タイマーボール', 'balls'],
-  ['dive-ball', 'Dive Ball', 'Tauchball', 'ダイブボール', 'balls'],
-  ['net-ball', 'Net Ball', 'Netzball', 'ネットボール', 'balls'],
-  ['repeat-ball', 'Repeat Ball', 'Wiederball', 'リピートボール', 'balls'],
-  ['nest-ball', 'Nest Ball', 'Nestball', 'ネストボール', 'balls'],
-  ['heal-ball', 'Heal Ball', 'Heilball', 'ヒールボール', 'balls'],
-  ['heavy-ball', 'Heavy Ball', 'Schwerball', 'ヘビーボール', 'balls'],
-  ['love-ball', 'Love Ball', 'Sympaball', 'ラブラブボール', 'balls'],
-  ['friend-ball', 'Friend Ball', 'Freundesball', 'フレンドボール', 'balls'],
-  ['lure-ball', 'Lure Ball', 'Köderball', 'ルアーボール', 'balls'],
-  ['moon-ball', 'Moon Ball', 'Mondball', 'ムーンボール', 'balls'],
-  ['fast-ball', 'Fast Ball', 'Turboball', 'スピードボール', 'balls'],
-  ['level-ball', 'Level Ball', 'Levelball', 'レベルボール', 'balls'],
-  ['dream-ball', 'Dream Ball', 'Traumball', 'ドリームボール', 'balls'],
-  ['beast-ball', 'Beast Ball', 'Ultraball', 'ウルトラボール', 'balls'],
-  ['oval-stone', 'Oval Stone', 'Ovaler Stein', 'まんまるいし', 'evolution'],
-  ['prism-scale', 'Prism Scale', 'Schönschuppe', 'きれいなウロコ', 'evolution'],
-  [
-    'whipped-dream',
-    'Whipped Dream',
-    'Sahnehäubchen',
-    'ホイップポップ',
-    'evolution',
-  ],
-  ['sachet', 'Sachet', 'Duftbeutel', 'においぶくろ', 'evolution'],
-  ['sweet-apple', 'Sweet Apple', 'Süßer Apfel', 'あまーいりんご', 'evolution'],
-  ['tart-apple', 'Tart Apple', 'Saurer Apfel', 'すっぱいりんご', 'evolution'],
-  [
-    'syrupy-apple',
-    'Syrupy Apple',
-    'Saftiger Apfel',
-    'みついりりんご',
-    'evolution',
-  ],
-  ['cracked-pot', 'Cracked Pot', 'Rissige Kanne', 'われたポット', 'evolution'],
-  ['chipped-pot', 'Chipped Pot', 'Löchrige Kanne', 'かけたポット', 'evolution'],
-  [
-    'auspicious-armor',
-    'Auspicious Armor',
-    'Glorienrüstung',
-    'イワイノヨロイ',
-    'evolution',
-  ],
-  [
-    'malicious-armor',
-    'Malicious Armor',
-    'Fluchrüstung',
-    'ノロイノヨロイ',
-    'evolution',
-  ],
-  [
-    'metal-alloy',
-    'Metal Alloy',
-    'Legierungsmetall',
-    'ふくごうきんぞく',
-    'evolution',
-  ],
-  [
-    'black-augurite',
-    'Black Augurite',
-    'Schwarzaugit',
-    'くろのきせき',
-    'evolution',
-  ],
-  ['peat-block', 'Peat Block', 'Torfblock', 'ピートブロック', 'evolution'],
-  [
-    'linking-cord',
-    'Linking Cord',
-    'Verbindungsschnur',
-    'つながりのヒモ',
-    'evolution',
-  ],
-  ['metal-coat', 'Metal Coat', 'Metallmantel', 'メタルコート', 'evolution'],
-  [
-    'dragon-scale',
-    'Dragon Scale',
-    'Drachenschuppe',
-    'りゅうのウロコ',
-    'evolution',
-  ],
-  ['up-grade', 'Upgrade', 'Upgrade', 'アップグレード', 'evolution'],
-  ['dubious-disc', 'Dubious Disc', 'Dubiosdisc', 'あやしいパッチ', 'evolution'],
-  ['protector', 'Protector', 'Schützer', 'プロテクター', 'evolution'],
-  [
-    'electirizer',
-    'Electirizer',
-    'Stromisierer',
-    'エレキブースター',
-    'evolution',
-  ],
-  ['magmarizer', 'Magmarizer', 'Magmaisierer', 'マグマブースター', 'evolution'],
-  ['razor-claw', 'Razor Claw', 'Scharfklaue', 'するどいツメ', 'evolution'],
-  ['razor-fang', 'Razor Fang', 'Scharfzahn', 'するどいキバ', 'evolution'],
-  [
-    'reaper-cloth',
-    'Reaper Cloth',
-    'Düsterumhang',
-    'れいかいのぬの',
-    'evolution',
-  ],
-  [
-    'deep-sea-tooth',
-    'Deep Sea Tooth',
-    'Abysszahn',
-    'しんかいのキバ',
-    'evolution',
-  ],
-  [
-    'deep-sea-scale',
-    'Deep Sea Scale',
-    'Abyssschuppe',
-    'しんかいのウロコ',
-    'evolution',
-  ],
-  ['helix-fossil', 'Helix Fossil', 'Helixfossil', 'かいのカセキ', 'evolution'],
-  ['dome-fossil', 'Dome Fossil', 'Domfossil', 'こうらのカセキ', 'evolution'],
-  ['old-amber', 'Old Amber', 'Altbernstein', 'ひみつのコハク', 'evolution'],
-  ['root-fossil', 'Root Fossil', 'Wurzelfossil', 'ねっこのカセキ', 'evolution'],
-  ['claw-fossil', 'Claw Fossil', 'Klauenfossil', 'ツメのカセキ', 'evolution'],
-  ['skull-fossil', 'Skull Fossil', 'Kopffossil', 'ずがいのカセキ', 'evolution'],
-  ['armor-fossil', 'Armor Fossil', 'Panzerfossil', 'たてのカセキ', 'evolution'],
-  ['antidote', 'Antidote', 'Gegengift', 'どくけし', 'healing'],
-  ['paralyze-heal', 'Paralyze Heal', 'Para-Heiler', 'まひなおし', 'healing'],
-  ['awakening', 'Awakening', 'Aufwecker', 'ねむけざまし', 'healing'],
-  ['burn-heal', 'Burn Heal', 'Feuerheiler', 'やけどなおし', 'healing'],
-  ['ice-heal', 'Ice Heal', 'Eisheiler', 'こおりなおし', 'healing'],
-  ['full-heal', 'Full Heal', 'Hyperheiler', 'なんでもなおし', 'healing'],
-  ['ether', 'Ether', 'Äther', 'ピーピーエイド', 'healing'],
-  ['max-ether', 'Max Ether', 'Top-Äther', 'ピーピーリカバー', 'healing'],
-  ['elixir', 'Elixir', 'Elixier', 'ピーピーエイダー', 'healing'],
-  ['max-elixir', 'Max Elixir', 'Top-Elixier', 'ピーピーマックス', 'healing'],
-  ['fresh-water', 'Fresh Water', 'Tafelwasser', 'おいしいみず', 'healing'],
-  ['soda-pop', 'Soda Pop', 'Sprudel', 'サイコソーダ', 'healing'],
-  ['lemonade', 'Lemonade', 'Limonade', 'ミックスオレ', 'healing'],
-  ['moomoo-milk', 'Moomoo Milk', 'Kuhmuh-Milch', 'モーモーミルク', 'healing'],
-  ['pp-up', 'PP Up', 'AP-Plus', 'ポイントアップ', 'vitamins'],
-  ['pp-max', 'PP Max', 'AP-Top', 'ポイントマックス', 'vitamins'],
-  ['hp-up', 'HP Up', 'KP-Plus', 'マックスアップ', 'vitamins'],
-  ['protein', 'Protein', 'Protein', 'タウリン', 'vitamins'],
-  ['iron', 'Iron', 'Eisen', 'ブロムヘキシン', 'vitamins'],
-  ['calcium', 'Calcium', 'Kalzium', 'リゾチウム', 'vitamins'],
-  ['zinc', 'Zinc', 'Zink', 'キトサン', 'vitamins'],
-  ['carbos', 'Carbos', 'Carbon', 'インドメタシン', 'vitamins'],
+  ['master-ball', 'Master Ball', 'Meisterball', 'マスターボール'],
+  ['ultra-ball', 'Ultra Ball', 'Hyperball', 'ハイパーボール'],
+  ['great-ball', 'Great Ball', 'Superball', 'スーパーボール'],
+  ['poke-ball', 'Poké Ball', 'Pokéball', 'モンスターボール'],
+  ['rare-candy', 'Rare Candy', 'Sonderbonbon', 'ふしぎなアメ'],
+  ['fire-stone', 'Fire Stone', 'Feuerstein', 'ほのおのいし'],
+  ['water-stone', 'Water Stone', 'Wasserstein', 'みずのいし'],
+  ['thunder-stone', 'Thunder Stone', 'Donnerstein', 'かみなりのいし'],
+  ['leaf-stone', 'Leaf Stone', 'Blattstein', 'リーフのいし'],
+  ['moon-stone', 'Moon Stone', 'Mondstein', 'つきのいし'],
+  ['sun-stone', 'Sun Stone', 'Sonnenstein', 'たいようのいし'],
+  ['dawn-stone', 'Dawn Stone', 'Funkelstein', 'めざめいし'],
+  ['dusk-stone', 'Dusk Stone', 'Finsterstein', 'やみのいし'],
+  ['shiny-stone', 'Shiny Stone', 'Leuchtstein', 'ひかりのいし'],
+  ['ice-stone', 'Ice Stone', 'Eisstein', 'こおりのいし'],
+  ['oran-berry', 'Oran Berry', 'Sinelbeere', 'オレンのみ'],
+  ['sitrus-berry', 'Sitrus Berry', 'Tsitrubeere', 'オボンのみ'],
+  ['lum-berry', 'Lum Berry', 'Prunusbeere', 'ラムのみ'],
+  ['potion', 'Potion', 'Trank', 'キズぐすり'],
+  ['super-potion', 'Super Potion', 'Supertrank', 'いいキズぐすり'],
+  ['hyper-potion', 'Hyper Potion', 'Hypertrank', 'すごいキズぐすり'],
+  ['max-potion', 'Max Potion', 'Top-Trank', 'まんたんのくすり'],
+  ['full-restore', 'Full Restore', 'Top-Genesung', 'かいふくのくすり'],
+  ['revive', 'Revive', 'Beleber', 'げんきのかけら'],
+  ['max-revive', 'Max Revive', 'Top-Beleber', 'げんきのかたまり'],
+  ['escape-rope', 'Escape Rope', 'Fluchtseil', 'あなぬけのヒモ'],
+  ['repel', 'Repel', 'Schutz', 'むしよけスプレー'],
+  ['max-repel', 'Max Repel', 'Top-Schutz', 'ゴールドスプレー'],
+  ['exp-share', 'Exp. Share', 'EP-Teiler', 'がくしゅうそうち'],
+  ['sacred-ash', 'Sacred Ash', 'Zauberasche', 'せいなるはい'],
+  ['quick-ball', 'Quick Ball', 'Flottball', 'クイックボール'],
+  ['dusk-ball', 'Dusk Ball', 'Finsterball', 'ダークボール'],
+  ['premier-ball', 'Premier Ball', 'Premierball', 'プレミアボール'],
+  ['luxury-ball', 'Luxury Ball', 'Luxusball', 'ゴージャスボール'],
+  ['timer-ball', 'Timer Ball', 'Timerball', 'タイマーボール'],
+  ['dive-ball', 'Dive Ball', 'Tauchball', 'ダイブボール'],
+  ['net-ball', 'Net Ball', 'Netzball', 'ネットボール'],
+  ['repeat-ball', 'Repeat Ball', 'Wiederball', 'リピートボール'],
+  ['nest-ball', 'Nest Ball', 'Nestball', 'ネストボール'],
+  ['heal-ball', 'Heal Ball', 'Heilball', 'ヒールボール'],
+  ['heavy-ball', 'Heavy Ball', 'Schwerball', 'ヘビーボール'],
+  ['love-ball', 'Love Ball', 'Sympaball', 'ラブラブボール'],
+  ['friend-ball', 'Friend Ball', 'Freundesball', 'フレンドボール'],
+  ['lure-ball', 'Lure Ball', 'Köderball', 'ルアーボール'],
+  ['moon-ball', 'Moon Ball', 'Mondball', 'ムーンボール'],
+  ['fast-ball', 'Fast Ball', 'Turboball', 'スピードボール'],
+  ['level-ball', 'Level Ball', 'Levelball', 'レベルボール'],
+  ['dream-ball', 'Dream Ball', 'Traumball', 'ドリームボール'],
+  ['beast-ball', 'Beast Ball', 'Ultraball', 'ウルトラボール'],
+  ['oval-stone', 'Oval Stone', 'Ovaler Stein', 'まんまるいし'],
+  ['prism-scale', 'Prism Scale', 'Schönschuppe', 'きれいなウロコ'],
+  ['whipped-dream', 'Whipped Dream', 'Sahnehäubchen', 'ホイップポップ'],
+  ['sachet', 'Sachet', 'Duftbeutel', 'においぶくろ'],
+  ['sweet-apple', 'Sweet Apple', 'Süßer Apfel', 'あまーいりんご'],
+  ['tart-apple', 'Tart Apple', 'Saurer Apfel', 'すっぱいりんご'],
+  ['syrupy-apple', 'Syrupy Apple', 'Saftiger Apfel', 'みついりりんご'],
+  ['cracked-pot', 'Cracked Pot', 'Rissige Kanne', 'われたポット'],
+  ['chipped-pot', 'Chipped Pot', 'Löchrige Kanne', 'かけたポット'],
+  ['auspicious-armor', 'Auspicious Armor', 'Glorienrüstung', 'イワイノヨロイ'],
+  ['malicious-armor', 'Malicious Armor', 'Fluchrüstung', 'ノロイノヨロイ'],
+  ['metal-alloy', 'Metal Alloy', 'Legierungsmetall', 'ふくごうきんぞく'],
+  ['black-augurite', 'Black Augurite', 'Schwarzaugit', 'くろのきせき'],
+  ['peat-block', 'Peat Block', 'Torfblock', 'ピートブロック'],
+  ['linking-cord', 'Linking Cord', 'Verbindungsschnur', 'つながりのヒモ'],
+  ['metal-coat', 'Metal Coat', 'Metallmantel', 'メタルコート'],
+  ['dragon-scale', 'Dragon Scale', 'Drachenschuppe', 'りゅうのウロコ'],
+  ['up-grade', 'Upgrade', 'Upgrade', 'アップグレード'],
+  ['dubious-disc', 'Dubious Disc', 'Dubiosdisc', 'あやしいパッチ'],
+  ['protector', 'Protector', 'Schützer', 'プロテクター'],
+  ['electirizer', 'Electirizer', 'Stromisierer', 'エレキブースター'],
+  ['magmarizer', 'Magmarizer', 'Magmaisierer', 'マグマブースター'],
+  ['razor-claw', 'Razor Claw', 'Scharfklaue', 'するどいツメ'],
+  ['razor-fang', 'Razor Fang', 'Scharfzahn', 'するどいキバ'],
+  ['reaper-cloth', 'Reaper Cloth', 'Düsterumhang', 'れいかいのぬの'],
+  ['deep-sea-tooth', 'Deep Sea Tooth', 'Abysszahn', 'しんかいのキバ'],
+  ['deep-sea-scale', 'Deep Sea Scale', 'Abyssschuppe', 'しんかいのウロコ'],
+  ['helix-fossil', 'Helix Fossil', 'Helixfossil', 'かいのカセキ'],
+  ['dome-fossil', 'Dome Fossil', 'Domfossil', 'こうらのカセキ'],
+  ['old-amber', 'Old Amber', 'Altbernstein', 'ひみつのコハク'],
+  ['root-fossil', 'Root Fossil', 'Wurzelfossil', 'ねっこのカセキ'],
+  ['claw-fossil', 'Claw Fossil', 'Klauenfossil', 'ツメのカセキ'],
+  ['skull-fossil', 'Skull Fossil', 'Kopffossil', 'ずがいのカセキ'],
+  ['armor-fossil', 'Armor Fossil', 'Panzerfossil', 'たてのカセキ'],
+  ['antidote', 'Antidote', 'Gegengift', 'どくけし'],
+  ['paralyze-heal', 'Paralyze Heal', 'Para-Heiler', 'まひなおし'],
+  ['awakening', 'Awakening', 'Aufwecker', 'ねむけざまし'],
+  ['burn-heal', 'Burn Heal', 'Feuerheiler', 'やけどなおし'],
+  ['ice-heal', 'Ice Heal', 'Eisheiler', 'こおりなおし'],
+  ['full-heal', 'Full Heal', 'Hyperheiler', 'なんでもなおし'],
+  ['ether', 'Ether', 'Äther', 'ピーピーエイド'],
+  ['max-ether', 'Max Ether', 'Top-Äther', 'ピーピーリカバー'],
+  ['elixir', 'Elixir', 'Elixier', 'ピーピーエイダー'],
+  ['max-elixir', 'Max Elixir', 'Top-Elixier', 'ピーピーマックス'],
+  ['fresh-water', 'Fresh Water', 'Tafelwasser', 'おいしいみず'],
+  ['soda-pop', 'Soda Pop', 'Sprudel', 'サイコソーダ'],
+  ['lemonade', 'Lemonade', 'Limonade', 'ミックスオレ'],
+  ['moomoo-milk', 'Moomoo Milk', 'Kuhmuh-Milch', 'モーモーミルク'],
+  ['pp-up', 'PP Up', 'AP-Plus', 'ポイントアップ'],
+  ['pp-max', 'PP Max', 'AP-Top', 'ポイントマックス'],
+  ['hp-up', 'HP Up', 'KP-Plus', 'マックスアップ'],
+  ['protein', 'Protein', 'Protein', 'タウリン'],
+  ['iron', 'Iron', 'Eisen', 'ブロムヘキシン'],
+  ['calcium', 'Calcium', 'Kalzium', 'リゾチウム'],
+  ['zinc', 'Zinc', 'Zink', 'キトサン'],
+  ['carbos', 'Carbos', 'Carbon', 'インドメタシン'],
   [
     'ability-capsule',
     'Ability Capsule',
     'Fähigkeiten-Kapsel',
     'とくせいカプセル',
-    'vitamins',
   ],
-  [
-    'ability-patch',
-    'Ability Patch',
-    'Fähigkeiten-Pflaster',
-    'とくせいパッチ',
-    'vitamins',
-  ],
-  [
-    'bottle-cap',
-    'Bottle Cap',
-    'Silberkronkorken',
-    'ぎんのおうかん',
-    'vitamins',
-  ],
-  [
-    'gold-bottle-cap',
-    'Gold Bottle Cap',
-    'Goldkronkorken',
-    'きんのおうかん',
-    'vitamins',
-  ],
-  [
-    'exp-candy-xl',
-    'Exp. Candy XL',
-    'EP-Bonbon XL',
-    'けいけんアメＸＬ',
-    'vitamins',
-  ],
+  ['ability-patch', 'Ability Patch', 'Fähigkeiten-Pflaster', 'とくせいパッチ'],
+  ['bottle-cap', 'Bottle Cap', 'Silberkronkorken', 'ぎんのおうかん'],
+  ['gold-bottle-cap', 'Gold Bottle Cap', 'Goldkronkorken', 'きんのおうかん'],
+  ['exp-candy-xl', 'Exp. Candy XL', 'EP-Bonbon XL', 'けいけんアメＸＬ'],
 ]
 
-// Quick-pick chips for the Items empty state
-export const ITEM_QUICK_PICKS = [
-  'master-ball',
-  'leftovers',
-  'rare-candy',
-  'fire-stone',
-  'choice-scarf',
-  'oran-berry',
-]
-
-// Browse categories behind the Itemdex category chips
-export const ITEM_CATEGORIES = [
-  'balls',
-  'healing',
-  'evolution',
-  'battle',
-  'berries',
-  'vitamins',
-]
-
-// Local catalog keyed by slug: held items first (they carry localized battle text).
-// Held items that are not curated count as battle items, except berries.
+// Local catalog keyed by slug: held items first (they carry localized battle text)
 const LOCAL_ITEMS = new Map()
 for (const item of Object.values(heldItems)) {
   LOCAL_ITEMS.set(item.slug, {
     slug: item.slug,
     names: { ...item.names },
     desc: { ...item.desc },
-    category: item.slug.endsWith('-berry') ? 'berries' : 'battle',
   })
 }
-for (const [slug, en, de, ja, category] of CURATED_ITEMS) {
-  const existing = LOCAL_ITEMS.get(slug)
-  if (existing) existing.category = category
-  else
-    LOCAL_ITEMS.set(slug, { slug, names: { en, de, ja }, desc: null, category })
+for (const [slug, en, de, ja] of CURATED_ITEMS) {
+  if (!LOCAL_ITEMS.has(slug))
+    LOCAL_ITEMS.set(slug, { slug, names: { en, de, ja }, desc: null })
 }
 
-// Curated slugs (held + iconic items) in catalog order, optionally one category only.
+// Curated slugs (held + iconic items) in catalog order.
 // Random and Previous / Next only walk this list, never the 2,000+ remote items.
-export function getCuratedCatalog(category = 'all') {
-  return [...LOCAL_ITEMS.values()]
-    .filter(
-      (item) => !category || category === 'all' || item.category === category,
-    )
-    .map((item) => item.slug)
+export function getCuratedCatalog() {
+  return [...LOCAL_ITEMS.keys()]
 }
 
 // Previous (-1) / next (+1) curated slug, wrapping at both ends.
 // Items outside the list (e.g. a searched TM) start at the first or last entry.
-export function getAdjacentItemSlug(currentSlug, delta, category = 'all') {
-  const list = getCuratedCatalog(category)
+export function getAdjacentItemSlug(currentSlug, delta) {
+  const list = getCuratedCatalog()
   if (list.length === 0) return null
   const idx = list.indexOf(currentSlug)
   if (idx === -1) return delta < 0 ? list[list.length - 1] : list[0]
@@ -310,16 +173,31 @@ export function getAdjacentItemSlug(currentSlug, delta, category = 'all') {
 }
 
 // Random curated slug that differs from the current one
-export function getRandomItemSlug(
-  currentSlug,
-  category = 'all',
-  rng = Math.random,
-) {
-  const list = getCuratedCatalog(category)
+export function getRandomItemSlug(currentSlug, rng = Math.random) {
+  const list = getCuratedCatalog()
   const pool =
     list.length > 1 ? list.filter((slug) => slug !== currentSlug) : list
   if (pool.length === 0) return null
   return pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))]
+}
+
+// Weather rocks use unhyphenated slugs whose PokéAPI sprites 404
+const NO_SPRITE_SLUGS = new Set([
+  'damprock',
+  'heatrock',
+  'smoothrock',
+  'icyrock',
+])
+
+// `count` distinct random curated slugs for the closed Itemdex quick picks
+export function getRandomQuickPicks(count = 6, rng = Math.random) {
+  const pool = getCuratedCatalog().filter((slug) => !NO_SPRITE_SLUGS.has(slug))
+  // Partial Fisher–Yates shuffle, then take the first `count`
+  for (let i = 0; i < Math.min(count, pool.length); i++) {
+    const j = i + Math.floor(rng() * (pool.length - i))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, count)
 }
 
 // Local entry (names + optional held-item desc) for a slug, or null
