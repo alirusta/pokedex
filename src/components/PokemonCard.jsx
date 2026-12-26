@@ -63,6 +63,7 @@ export function PokemonCard({
   isFormLoading,
   onSelectForm,
   onSelectPokemon,
+  onSelectItem,
   onPlayCry,
   isFavorite,
   onToggleFavorite,
@@ -448,6 +449,7 @@ export function PokemonCard({
         lang={lang}
         t={t}
         onSelectPokemon={onSelectPokemon}
+        onSelectItem={onSelectItem}
       />
     </article>
   )

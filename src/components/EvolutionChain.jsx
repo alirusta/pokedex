@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { fetchEvolutionChain, formatSlug } from '../services/pokeapi'
-import { formatEvolutionTriggers } from '../utils/evolutionFormat'
+import {
+  formatEvolutionTriggers,
+  pickPrimaryDetail,
+} from '../utils/evolutionFormat'
 import styles from './EvolutionChain.module.css'
 
 function isLinearTree(node) {
@@ -58,22 +61,63 @@ function StageCard({ node, isCurrent, onSelectPokemon, lang, t }) {
   )
 }
 
-function TriggerBadges({ details, lang, t }) {
+function TriggerBadges({ details, lang, t, onSelectItem }) {
   const badges = formatEvolutionTriggers(details, lang, t)
+  // Item slugs behind the item badges, so they can link to the Itemdex
+  const detail = pickPrimaryDetail(details)
+  const itemLinks = new Map()
+  if (onSelectItem && detail?.itemSlug) {
+    itemLinks.set(
+      detail.itemNames?.[lang] ||
+        detail.itemNames?.en ||
+        formatSlug(detail.itemSlug),
+      detail.itemSlug,
+    )
+  }
+  if (onSelectItem && detail?.heldItemSlug) {
+    const itemName =
+      detail.heldItemNames?.[lang] ||
+      detail.heldItemNames?.en ||
+      formatSlug(detail.heldItemSlug)
+    itemLinks.set(
+      t.evoTriggers.heldItem.replace('{item}', itemName),
+      detail.heldItemSlug,
+    )
+  }
   return (
     <div className={styles.triggerList}>
-      {badges.map((badge) => (
-        <span key={badge} className={styles.triggerBadge}>
-          {badge}
-        </span>
-      ))}
+      {badges.map((badge) => {
+        const itemSlug = itemLinks.get(badge)
+        return itemSlug ? (
+          <button
+            key={badge}
+            type="button"
+            className={`${styles.triggerBadge} ${styles.triggerItem}`}
+            onClick={() => onSelectItem(itemSlug)}
+            aria-label={t.itemdex.viewItem.replace('{name}', badge)}
+          >
+            {badge}
+          </button>
+        ) : (
+          <span key={badge} className={styles.triggerBadge}>
+            {badge}
+          </span>
+        )
+      })}
     </div>
   )
 }
 
 // Renders any branching evolution subtree (e.g. Eevee -> 8 Eeveelutions,
 // Poliwag -> Poliwhirl -> Poliwrath/Politoed, or Wurmple -> Silcoon/Cascoon -> ...).
-function BranchTree({ node, currentSpeciesId, onSelectPokemon, lang, t }) {
+function BranchTree({
+  node,
+  currentSpeciesId,
+  onSelectPokemon,
+  onSelectItem,
+  lang,
+  t,
+}) {
   // Walk any linear prefix up to the first branch point
   const prefix = [node]
   let tail = node
@@ -100,7 +144,12 @@ function BranchTree({ node, currentSpeciesId, onSelectPokemon, lang, t }) {
             <div key={stage.slug} className={styles.linearItem}>
               {index > 0 && (
                 <div className={styles.connector}>
-                  <TriggerBadges details={stage.details} lang={lang} t={t} />
+                  <TriggerBadges
+                    onSelectItem={onSelectItem}
+                    details={stage.details}
+                    lang={lang}
+                    t={t}
+                  />
                   <span className={styles.arrow} aria-hidden="true" />
                 </div>
               )}
@@ -124,7 +173,12 @@ function BranchTree({ node, currentSpeciesId, onSelectPokemon, lang, t }) {
           <div className={styles.branchGrid}>
             {tail.evolvesTo.map((child) => (
               <div key={child.slug} className={styles.branchCell}>
-                <TriggerBadges details={child.details} lang={lang} t={t} />
+                <TriggerBadges
+                  onSelectItem={onSelectItem}
+                  details={child.details}
+                  lang={lang}
+                  t={t}
+                />
                 <StageCard
                   node={child}
                   isCurrent={child.id === currentSpeciesId}
@@ -144,6 +198,7 @@ function BranchTree({ node, currentSpeciesId, onSelectPokemon, lang, t }) {
                       node={grandChild}
                       currentSpeciesId={currentSpeciesId}
                       onSelectPokemon={onSelectPokemon}
+                      onSelectItem={onSelectItem}
                       lang={lang}
                       t={t}
                     />
@@ -166,6 +221,7 @@ export function EvolutionChain({
   evolutionChainUrl,
   currentSpeciesId,
   onSelectPokemon,
+  onSelectItem,
   lang,
   t,
 }) {
@@ -233,7 +289,12 @@ export function EvolutionChain({
           <div key={stage.slug} className={styles.linearItem}>
             {index > 0 && (
               <div className={styles.connector}>
-                <TriggerBadges details={stage.details} lang={lang} t={t} />
+                <TriggerBadges
+                  onSelectItem={onSelectItem}
+                  details={stage.details}
+                  lang={lang}
+                  t={t}
+                />
                 <span className={styles.arrow} aria-hidden="true" />
               </div>
             )}
@@ -255,6 +316,7 @@ export function EvolutionChain({
       node={state.chain}
       currentSpeciesId={currentSpeciesId}
       onSelectPokemon={onSelectPokemon}
+      onSelectItem={onSelectItem}
       lang={lang}
       t={t}
     />
