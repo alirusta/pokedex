@@ -373,38 +373,81 @@ export function TypeMatrixDialog({ pokemon, lang, teamMembers, t, onClose }) {
                   {team.length === 0 ? (
                     <p className={styles.note}>{t.lab.loading}</p>
                   ) : (
-                    <ul className={styles.coverageGrid}>
-                      {teamOffense.map((row) => {
-                        const palette =
-                          TYPE_COLORS[row.type] ?? FALLBACK_TYPE_COLOR
-                        return (
-                          <li key={row.type} className={styles.coverageItem}>
-                            <span
-                              className={styles.coverageType}
-                              style={{
-                                background: palette.bg,
-                                color: palette.text,
-                              }}
+                    <>
+                      {/* Split coverage into types the team hits 2× and types it misses */}
+                      {[
+                        {
+                          rows: teamOffense.filter((row) => row.count),
+                          label: M.coverageCovered,
+                          labelClass: styles.coverageLabelHit,
+                        },
+                        {
+                          rows: teamOffense.filter((row) => !row.count),
+                          label: M.coverageGaps,
+                          labelClass: styles.coverageLabelGap,
+                        },
+                      ].map(
+                        (group) =>
+                          group.rows.length > 0 && (
+                            <div
+                              key={group.label}
+                              className={styles.coverageGroup}
                             >
-                              <TypeIcon
-                                type={row.type}
-                                className={styles.pillIcon}
-                              />
-                              {t.types[row.type] ?? row.type}
-                            </span>
-                            <span
-                              className={
-                                row.count
-                                  ? styles.coverageCount
-                                  : styles.coverageNone
-                              }
-                            >
-                              {row.count ? '2× ' + row.count : '—'}
-                            </span>
-                          </li>
-                        )
-                      })}
-                    </ul>
+                              <p
+                                className={`${styles.coverageLabel} ${group.labelClass}`}
+                              >
+                                {group.label} ({group.rows.length})
+                              </p>
+                              <ul className={styles.coverageGrid}>
+                                {group.rows.map((row) => {
+                                  const palette =
+                                    TYPE_COLORS[row.type] ?? FALLBACK_TYPE_COLOR
+                                  return (
+                                    <li
+                                      key={row.type}
+                                      className={`${styles.coverageItem} ${row.count ? '' : styles.coverageGap}`}
+                                    >
+                                      <span
+                                        className={styles.coverageType}
+                                        style={{
+                                          background: palette.bg,
+                                          color: palette.text,
+                                        }}
+                                      >
+                                        <TypeIcon
+                                          type={row.type}
+                                          className={styles.pillIcon}
+                                        />
+                                        {t.types[row.type] ?? row.type}
+                                      </span>
+                                      {row.count > 0 && (
+                                        <span
+                                          className={styles.coverageCount}
+                                          title={M.coverageMembers.replace(
+                                            '{count}',
+                                            row.count,
+                                          )}
+                                        >
+                                          <span aria-hidden="true">
+                                            ×{row.count}
+                                          </span>
+                                          <span className={styles.srOnly}>
+                                            {M.coverageMembers.replace(
+                                              '{count}',
+                                              row.count,
+                                            )}
+                                          </span>
+                                        </span>
+                                      )}
+                                    </li>
+                                  )
+                                })}
+                              </ul>
+                            </div>
+                          ),
+                      )}
+                      <p className={styles.note}>{M.coverageHint}</p>
+                    </>
                   )}
                 </section>
               )}

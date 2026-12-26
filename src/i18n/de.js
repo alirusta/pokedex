@@ -32,7 +32,7 @@ export const de = {
       ],
     },
   },
-  title: '~ GRAND POKÉDEX ~',
+  title: 'GRAND POKÉDEX',
   subtitle: 'Suche nach Name oder Nummer',
   seoTitle: 'Grand Pokédex — Alle 1.025 Pokémon, Formen, Sprites & Rufe',
   seoDescription:
@@ -427,6 +427,11 @@ export const de = {
     attackShort: 'Angr.',
     defendShort: 'Vert.',
     teamOffense: 'STAB-Abdeckung des aktiven Teams (Mitglieder mit 2×)',
+    coverageCovered: 'Sehr effektiv getroffen (2×)',
+    coverageGaps: 'Nicht abgedeckt',
+    coverageMembers: '{count} Teammitglieder treffen diesen Typ sehr effektiv',
+    coverageHint:
+      '×N = wie viele Teammitglieder diesen Typ mit einer STAB-Attacke sehr effektiv treffen.',
   },
   matchups: {
     heading: 'Schwächen & Vorteile',
@@ -623,6 +628,8 @@ export const de = {
     },
     vsLabel: 'VS',
     skipIntro: 'Intro überspringen',
+    moveInfoIdleHover:
+      'Fahre über eine Attacke oder fokussiere sie für Details.',
     moveInfoIdle: 'Tippe auf ⓘ oder fahre über eine Attacke für Details.',
     moveInfoAria: 'Details zu {move} anzeigen',
     accuracyShort: 'Gen.',

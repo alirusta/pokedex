@@ -94,6 +94,10 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Keep the vertical scrollbar off the right edge of the content */
+  scrollbar-gutter: stable;
+  padding-right: 0.5rem;
+  scrollbar-width: thin;
 }
 
 .chooser {
@@ -200,9 +204,12 @@
 }
 
 /* Full chart scrolls sideways on narrow screens instead of widening the dialog */
+/* Horizontal scroll only: overflow-y clip stops this box becoming a vertical
+   scroll container, which trapped mouse-wheel scrolling over the chart */
 .chartScroll {
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: clip;
   overscroll-behavior-x: contain;
 }
 
@@ -268,6 +275,25 @@
   background: #ffffff;
 }
 
+.coverageGroup {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.coverageLabel {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.coverageLabelHit {
+  color: #166534;
+}
+
+.coverageLabelGap {
+  color: #991b1b;
+}
+
 .coverageGrid {
   list-style: none;
   display: grid;
@@ -302,9 +328,10 @@
   color: #166534;
 }
 
-.coverageNone {
-  font-size: 0.72rem;
-  color: #94a3b8;
+/* Uncovered types are dimmed so gaps stand out from covered ones */
+.coverageGap .coverageType {
+  opacity: 0.55;
+  filter: grayscale(0.6);
 }
 
 .srOnly {

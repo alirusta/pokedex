@@ -32,7 +32,7 @@ export const ja = {
       ],
     },
   },
-  title: '~ GRAND POKÉDEX ~',
+  title: 'GRAND POKÉDEX',
   subtitle: '名前か図鑑番号で検索',
   seoTitle: 'グランド図鑑 — 全1025匹のポケモン・フォルム・スプライト・鳴き声',
   seoDescription:
@@ -426,6 +426,12 @@ export const ja = {
     attackShort: '攻',
     defendShort: '防',
     teamOffense: 'アクティブチームのタイプ一致範囲（2倍で攻撃できる数）',
+    coverageCovered: 'ばつぐんで攻撃できる（2倍）',
+    coverageGaps: 'カバーできていない',
+    coverageMembers:
+      '{count}匹のチームメンバーがこのタイプをばつぐんで攻撃できる',
+    coverageHint:
+      '×N＝タイプ一致技でそのタイプをばつぐんで攻撃できるチームメンバーの数。',
   },
   matchups: {
     heading: '弱点と有利な相性',
@@ -622,6 +628,7 @@ export const ja = {
     },
     vsLabel: 'VS',
     skipIntro: 'イントロをスキップ',
+    moveInfoIdleHover: 'わざにカーソルを合わせるか選択すると効果を確認できます',
     moveInfoIdle: 'ⓘをタップするか、わざにカーソルを合わせて効果を確認',
     moveInfoAria: '{move}の詳細を表示',
     accuracyShort: '命中',

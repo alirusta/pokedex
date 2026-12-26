@@ -1395,6 +1395,21 @@
   color: #334155;
 }
 
+/* Idle hint: hover wording on mouse desktops, tap-ⓘ wording elsewhere */
+.moveInfoIdleHover {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 769px) {
+  .moveInfoIdleHover {
+    display: inline;
+  }
+
+  .moveInfoIdleTap {
+    display: none;
+  }
+}
+
 .moveInfoIdle {
   margin: 0;
   font-size: 0.74rem;
@@ -1571,6 +1586,28 @@
   .startBtn:not(:disabled):hover,
   .rematchBtn:hover {
     filter: brightness(1.08);
+  }
+}
+
+/* Mouse/keyboard desktops see move details on hover/focus, so the ⓘ button is hidden */
+@media (hover: hover) and (pointer: fine) {
+  .moveInfoBtn {
+    display: none;
+  }
+
+  .moveCard .moveBtn {
+    padding-right: 0.65rem;
+  }
+}
+
+/* Touch devices and narrow/mobile viewports keep the ⓘ button */
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .moveInfoBtn {
+    display: inline-flex;
+  }
+
+  .moveCard .moveBtn {
+    padding-right: 2.6rem;
   }
 }
 
