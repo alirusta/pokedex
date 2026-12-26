@@ -190,7 +190,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .optionGroup {
@@ -2523,6 +2523,10 @@
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--dex-screen-muted);
+}
+
+.arenaHintHidden {
+  visibility: hidden;
 }
 
 @media (max-width: 480px) {

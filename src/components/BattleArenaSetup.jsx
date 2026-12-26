@@ -398,11 +398,13 @@ export function BattleArenaSetup({
               </option>
             ))}
           </select>
-          {arenaSelection === 'auto' && (
-            <span className={styles.arenaHint} data-active-arena={activeArena}>
-              {t.battle.arenaActive}: {getArenaName(activeArena, lang)}
-            </span>
-          )}
+          <span
+            className={`${styles.arenaHint}${arenaSelection === 'auto' ? '' : ` ${styles.arenaHintHidden}`}`}
+            data-active-arena={activeArena}
+            aria-hidden={arenaSelection !== 'auto'}
+          >
+            {t.battle.arenaActive}: {getArenaName(activeArena, lang)}
+          </span>
         </div>
       </div>
 
