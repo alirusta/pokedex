@@ -311,62 +311,6 @@
   color: var(--dex-red-deep);
 }
 
-/* Sprite button opens the pixel zoom lightbox */
-.spriteBtn {
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  padding: 0.25rem;
-  cursor: zoom-in;
-}
-
-.spriteBtn:focus-visible {
-  outline: 2px solid var(--dex-red);
-  outline-offset: 2px;
-  border-radius: 8px;
-}
-
-.zoomDialog {
-  position: relative;
-  margin: auto;
-  max-width: min(92vw, 360px);
-  border: 3px solid #1e293b;
-  border-radius: 14px;
-  background: #ffffff;
-  color: var(--dex-screen-ink);
-  padding: 1.5rem 1.25rem 1.1rem;
-  text-align: center;
-}
-
-.zoomDialog::backdrop {
-  background: rgba(10, 14, 24, 0.84);
-}
-
-.zoomClose {
-  position: absolute;
-  top: 0.35rem;
-  right: 0.45rem;
-  border: 0;
-  background: transparent;
-  font-size: 1.4rem;
-  line-height: 1;
-  color: #475569;
-  cursor: pointer;
-}
-
-.zoomSprite {
-  width: 180px;
-  height: 180px;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-
-.zoomName {
-  margin: 0.6rem 0 0;
-  font-weight: 800;
-}
-
 /* ⓘ info tooltip on facts and attribute pills */
 .tip {
   position: relative;
@@ -387,11 +331,13 @@
 
 .tipText {
   display: none;
+  /* Let taps reach other ⓘ buttons or chips under an open tooltip */
+  pointer-events: none;
   position: absolute;
   z-index: 5;
   top: calc(100% + 6px);
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--tip-shift, 0px)));
   width: max-content;
   max-width: min(220px, 70vw);
   border-radius: 8px;
@@ -471,5 +417,52 @@
 @media (pointer: coarse) {
   .categoryChip {
     min-height: 36px;
+  }
+}
+
+/* Disclosure button for long "Evolves Pokémon" lists (3+ pairs) */
+.evoToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.evoChevron {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.evoToggle[aria-expanded='true'] .evoChevron {
+  transform: rotate(180deg);
+}
+
+/* Smooth roll-out via grid rows; collapsed content stays hidden */
+.evoPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease;
+}
+
+.evoPanelOpen {
+  grid-template-rows: 1fr;
+}
+
+.evoPanelInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evoPanel,
+  .evoChevron {
+    transition: none;
   }
 }

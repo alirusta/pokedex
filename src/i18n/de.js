@@ -501,7 +501,6 @@ export const de = {
     },
     teaches: 'Lehrt',
     evolves: 'Entwickelt Pokémon',
-    zoomSprite: 'Sprite von {name} vergrößern',
     navLabel: 'Item-Navigation',
     prevItem: 'Vorheriges Item',
     nextItem: 'Nächstes Item',

@@ -431,7 +431,11 @@ export function App() {
                     lang={lang}
                     t={t}
                     category={itemCategory}
-                    onCategory={setItemCategory}
+                    onCategory={(key) => {
+                      // Show the chosen category's list, closing an open item card
+                      setItemCategory(key)
+                      if (isItemOpen || isItemLoading) closeItem()
+                    }}
                     showItems={!screenOpen}
                     disabled={isItemLoading}
                     onSelect={(slug) => {

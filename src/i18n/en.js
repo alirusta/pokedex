@@ -496,7 +496,6 @@ export const en = {
     },
     teaches: 'Teaches',
     evolves: 'Evolves Pokémon',
-    zoomSprite: 'Zoom in on the {name} sprite',
     navLabel: 'Item navigation',
     prevItem: 'Previous item',
     nextItem: 'Next item',

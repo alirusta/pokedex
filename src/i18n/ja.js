@@ -498,7 +498,6 @@ export const ja = {
     },
     teaches: 'おぼえるわざ',
     evolves: 'しんかするポケモン',
-    zoomSprite: '{name}のスプライトを拡大',
     navLabel: 'どうぐの移動',
     prevItem: '前のどうぐ',
     nextItem: '次のどうぐ',
