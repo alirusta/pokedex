@@ -191,6 +191,10 @@ export const ja = {
     notesPlaceholder: '自分用メモ（入手場所や努力値配分など）…',
     hasNotes: 'メモあり',
     fullyEvolved: 'すでに最終進化形です。',
+    forgetTemplate: '{forget}を忘れる',
+    quantity: '個数',
+    quantityLess: '個数を減らす',
+    quantityMore: '個数を増やす',
     forgetMoveLabel: '忘れるわざ（任意）',
     forgetNone: 'なし / 空き枠',
     includeEvolvedMoves: '進化後のわざも含める',
@@ -344,6 +348,16 @@ export const ja = {
     guideStock:
       '任天堂の本体のセーブデータは暗号化されており、Webからアクセスする手段がないため、直接つなぐことはできません。チームラボの「対戦用ステータス」で手入力してください。',
     competitiveStats: '対戦用ステータス',
+    statsLegend: {
+      legend: '対戦用ステータスの説明',
+      ivs: '個体値（0〜31）：生まれつきの各能力の値。31が最高（最大）。',
+      evs: '努力値（1つの能力につき0〜252、合計510まで）：育てることで得る値。レベル100では努力値4ごとに能力が約1上がり、252で1つの能力が最大になる。',
+      nature:
+        '性格：1つの能力が10%上がり、別の能力が10%下がる。変化しない性格もある。',
+      friendship:
+        'なつき度（0〜255）：なつき具合。一部の進化や「おんがえし」「やつあたり」などの技に関係する。',
+      tera: 'テラスタイプ：テラスタルしたときに変わるタイプ。',
+    },
     nature: 'せいかく',
     natureDefault: 'デフォルト / 補正なし',
     gender: '性別',

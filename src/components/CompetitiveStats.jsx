@@ -66,6 +66,8 @@ function StatInput({ value, max, label, onCommit }) {
  */
 export function CompetitiveStats({ member, info, t, onUpdate }) {
   const L = t.lab
+  const [legendOpen, setLegendOpen] = useState(false)
+  const legendId = 'stats-legend-' + member.uid
   const stats = L.statLabels
   const evs = member.evs
   const ivs = member.ivs
@@ -96,6 +98,22 @@ export function CompetitiveStats({ member, info, t, onUpdate }) {
   return (
     <details className={styles.compStats}>
       <summary>{L.competitiveStats}</summary>
+
+      {/* Small ? toggle explaining IVs, EVs, Nature, Friendship and Tera Type */}
+      <div className={styles.statsLegendRow}>
+        <button
+          type="button"
+          className={styles.statsLegendBtn}
+          aria-expanded={legendOpen}
+          aria-controls={legendId}
+          aria-label={L.statsLegend.legend}
+          title={L.statsLegend.legend}
+          onClick={() => setLegendOpen((open) => !open)}
+        >
+          ?
+        </button>
+      </div>
+      {legendOpen ? <StatsLegend id={legendId} legend={L.statsLegend} /> : null}
 
       <div className={styles.compRow}>
         <label className={styles.compField}>
@@ -299,5 +317,18 @@ export function CompetitiveStats({ member, info, t, onUpdate }) {
         </div>
       ) : null}
     </details>
+  )
+}
+
+const LEGEND_KEYS = ['ivs', 'evs', 'nature', 'friendship', 'tera']
+
+// Shared legend list, also reused by the Quick Guide's Team Lab tab
+export function StatsLegend({ id, legend }) {
+  return (
+    <ul id={id} className={styles.statsLegend}>
+      {LEGEND_KEYS.map((key) => (
+        <li key={key}>{legend[key]}</li>
+      ))}
+    </ul>
   )
 }

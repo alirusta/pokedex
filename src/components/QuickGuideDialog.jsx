@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { StatsLegend } from './CompetitiveStats'
 import styles from './QuickGuideDialog.module.css'
 
 const TABS = ['pokedex', 'teamLab', 'battleArena', 'data']
@@ -85,6 +86,7 @@ export function QuickGuideDialog({ mode, t, onDownload, onClose }) {
               <li key={tip}>{tip}</li>
             ))}
           </ul>
+          {tab === 'teamLab' && <StatsLegend legend={t.lab.statsLegend} />}
           {tab === 'data' && (
             <>
               <button

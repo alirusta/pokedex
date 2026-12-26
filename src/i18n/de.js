@@ -191,6 +191,10 @@ export const de = {
     notesPlaceholder: 'Eigene Notizen, z. B. Fundort oder EV-Verteilung…',
     hasNotes: 'Hat Notizen',
     fullyEvolved: 'Bereits vollständig entwickelt.',
+    forgetTemplate: '{forget} verlernen',
+    quantity: 'Anzahl',
+    quantityLess: 'Anzahl verringern',
+    quantityMore: 'Anzahl erhöhen',
     forgetMoveLabel: 'Attacke verlernen (optional)',
     forgetNone: 'Keine / freier Platz',
     includeEvolvedMoves: 'Attacken der Entwicklung einbeziehen',
@@ -345,6 +349,16 @@ export const de = {
     guideStock:
       'Nintendo verschlüsselt Konsolen-Spielstände und bietet keinen Web-Zugriff, daher ist keine direkte Verbindung möglich. Trage dein Team in Team Lab von Hand über die Wettkampfwerte ein.',
     competitiveStats: 'Wettkampfwerte',
+    statsLegend: {
+      legend: 'Wettkampfwerte erklären',
+      ivs: 'DV (0–31): angeborene Veranlagung jedes Werts. 31 ist das Beste (Maximum).',
+      evs: 'FP (0–252 pro Wert, 510 insgesamt): durch Training gesammelte Fleißpunkte. Je 4 FP ergeben etwa +1 auf einen Wert bei Lv. 100; 252 maximieren einen Wert.',
+      nature:
+        'Wesen: erhöht einen Wert um 10 % und senkt einen anderen um 10 %, oder ist neutral.',
+      friendship:
+        'Freundschaft (0–255): Zuneigung, nötig für manche Entwicklungen und Attacken wie Rückkehr und Frustration.',
+      tera: 'Tera-Typ: der Typ, den das Pokémon beim Terakristallisieren annimmt.',
+    },
     nature: 'Wesen',
     natureDefault: 'Standard / Neutral',
     gender: 'Geschlecht',
