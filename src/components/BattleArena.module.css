@@ -2167,10 +2167,10 @@
   background: rgba(40, 70, 125, 0.28);
 }
 .tint_sun {
-  background: rgba(245, 180, 50, 0.2);
+  background: rgba(245, 180, 50, 0.14);
 }
 .tint_harshSun {
-  background: rgba(240, 140, 30, 0.26);
+  background: rgba(240, 140, 30, 0.16);
 }
 .tint_sand {
   background: rgba(180, 140, 70, 0.24);
@@ -2329,61 +2329,126 @@
   }
 }
 
-/* Sun: radiant glow and diagonal beams from the top corner */
-.sunGlow {
+/* Sun: subtle top-left glare with soft rays and faint lens-flare ghosts */
+.sunCore {
   position: absolute;
-  top: -45%;
-  right: -15%;
-  width: 60%;
-  aspect-ratio: 1;
+  left: 6%;
+  top: 8%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(253, 224, 71, 0.75),
-    rgba(251, 191, 36, 0.25) 45%,
-    transparent 70%
+    rgba(255, 253, 240, 0.85) 0%,
+    rgba(254, 240, 138, 0.5) 22%,
+    rgba(251, 191, 36, 0.18) 48%,
+    transparent 72%
   );
-  animation: sunPulse 1.5s ease-out both;
+  animation: sunCorePulse 1.5s ease-out both;
 }
 
-.sunBeams {
+.sunRays {
   position: absolute;
-  inset: -20%;
-  background: repeating-linear-gradient(
-    125deg,
-    rgba(253, 224, 71, 0.38) 0 18px,
-    transparent 18px 64px
-  );
-  transform-origin: top right;
-  animation: sunSweep 1.5s ease-out both;
+  left: 6%;
+  top: 8%;
+  width: 230px;
+  height: 230px;
+  margin: -115px 0 0 -115px;
+  fill: rgba(254, 240, 138, 0.32);
+  animation: sunRaysTurn 1.5s ease-out both;
 }
 
-@keyframes sunPulse {
+.sunGhost {
+  position: absolute;
+  border-radius: 50%;
+  animation: sunGhostShimmer 1.5s ease-in-out both;
+}
+
+.sunGhost1 {
+  left: 24%;
+  top: 30%;
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(
+    circle,
+    rgba(250, 204, 21, 0.5),
+    rgba(250, 204, 21, 0.2) 60%,
+    transparent 75%
+  );
+}
+
+/* Middle ghost is a soft hexagon, like a lens aperture */
+.sunGhost2 {
+  left: 42%;
+  top: 52%;
+  width: 46px;
+  height: 46px;
+  border-radius: 0;
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+  background: rgba(245, 158, 11, 0.32);
+  animation-delay: 0.08s;
+}
+
+.sunGhost3 {
+  left: 62%;
+  top: 74%;
+  width: 24px;
+  height: 24px;
+  background: radial-gradient(
+    circle,
+    rgba(251, 146, 60, 0.55),
+    rgba(251, 146, 60, 0.2) 60%,
+    transparent 75%
+  );
+  animation-delay: 0.16s;
+}
+
+@keyframes sunCorePulse {
   0% {
-    transform: scale(0.7);
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.05);
+    opacity: 0.85;
+  }
+}
+
+@keyframes sunRaysTurn {
+  0% {
+    transform: rotate(-8deg) scale(0.85);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(6deg) scale(1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes sunGhostShimmer {
+  0% {
+    transform: scale(0.8);
     opacity: 0;
   }
   35% {
     transform: scale(1);
     opacity: 1;
   }
-  100% {
-    transform: scale(1.08);
-    opacity: 0.6;
-  }
-}
-
-@keyframes sunSweep {
-  from {
-    transform: translate3d(30px, -20px, 0);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  to {
-    transform: translate3d(-20px, 14px, 0);
+  65% {
+    transform: scale(1.06);
     opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
   }
 }
 
@@ -2419,6 +2484,28 @@
 }
 
 @media (max-width: 480px) {
+  .sunCore {
+    width: 84px;
+    height: 84px;
+    margin: -42px 0 0 -42px;
+  }
+  .sunRays {
+    width: 160px;
+    height: 160px;
+    margin: -80px 0 0 -80px;
+  }
+  .sunGhost1 {
+    width: 24px;
+    height: 24px;
+  }
+  .sunGhost2 {
+    width: 32px;
+    height: 32px;
+  }
+  .sunGhost3 {
+    width: 18px;
+    height: 18px;
+  }
   .weatherBadge {
     font-size: 0.68rem;
     margin-bottom: 0.35rem;

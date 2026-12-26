@@ -128,8 +128,29 @@ function WeatherBurst({ effect }) {
   if (effect === 'sun') {
     return (
       <div className={styles.sunLayer}>
-        <span className={styles.sunGlow} />
-        <span className={styles.sunBeams} />
+        {/* Soft tapered rays around the top-left glare core */}
+        <svg
+          className={styles.sunRays}
+          viewBox="0 0 200 200"
+          aria-hidden="true"
+        >
+          {Array.from({ length: 12 }, (_, i) => (
+            <path
+              key={i}
+              d={
+                i % 2
+                  ? 'M100 100 L97 34 L103 34 Z'
+                  : 'M100 100 L95.5 8 L104.5 8 Z'
+              }
+              transform={'rotate(' + i * 30 + ' 100 100)'}
+            />
+          ))}
+        </svg>
+        <span className={styles.sunCore} />
+        {/* Faint lens-flare ghosts trailing down-right from the glare */}
+        <span className={styles.sunGhost + ' ' + styles.sunGhost1} />
+        <span className={styles.sunGhost + ' ' + styles.sunGhost2} />
+        <span className={styles.sunGhost + ' ' + styles.sunGhost3} />
       </div>
     )
   }
