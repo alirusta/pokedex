@@ -469,6 +469,7 @@ export const en = {
       'Move details: hover or focus a move on desktop; tap ⓘ on touch screens.',
       'Mega Evolve, Primal Reversion and Ultra Burst need the matching stone, orb or Ultranecrozium Z.',
       'Weather: moves like Rain Dance, Sunny Day, Sandstorm and Snowscape, and abilities like Drizzle or Drought, change the weather for 5 turns, or 8 turns with the matching weather rock. A weather badge and a light tint stay on the stage, and a short weather animation plays when the weather starts and at the end of each turn.',
+      'Battle Arenas: each preset trainer fights on a lore-matched stage, like Mt. Silver for Red. Keep Arena on Auto (Lore) or pick any of the 15 arenas in Battle Setup.',
       'Mega Evolution works once per battle. After that, a greyed-out Mega Evolve button reminds you; hover or tap it for details.',
       'Only held items count: there are no Bag items.',
       'Auto-Battle plays for you; choose 1x, 2x or Instant.',
@@ -497,6 +498,9 @@ export const en = {
     starterTeamsGroupPractice: 'Preset Teams (Practice, No Badges)',
     badgeRuleNote:
       'Badges can only be earned with your own Team Lab teams. Preset, random and trainer teams still count toward wins and losses.',
+    arenaLabel: 'Arena',
+    arenaAuto: 'Auto (Lore)',
+    arenaActive: 'Arena',
     formatLabel: 'Format',
     format6v6: '6v6',
     format1v1: '1v1',

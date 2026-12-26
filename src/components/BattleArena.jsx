@@ -20,6 +20,8 @@ import {
   saveTrainerName,
 } from '../services/trainerCard'
 import { BadgeIcon } from './BadgeIcon'
+import { isDarkArena, resolveBattleArena } from '../utils/battleArenas'
+import { BattleArenaBackdrop } from './BattleArenaBackdrop'
 import { BattleArenaControls } from './BattleArenaControls'
 import { BattleArenaSetup } from './BattleArenaSetup'
 import { BattleArenaStage, VsIntro } from './BattleArenaStage'
@@ -84,6 +86,8 @@ export default function BattleArena({
   const [p1FighterIndex, setP1FighterIndex] = useState(0)
   const [p2FighterIndex, setP2FighterIndex] = useState(0)
   const [format, setFormat] = useState('6v6')
+  // 'auto' follows the opponent trainer's lore arena; any arena id overrides it
+  const [arenaSelection, setArenaSelection] = useState('auto')
   const [autoMode, setAutoMode] = useState(false)
   const [speed, setSpeed] = useState('1x')
   const [loadingSim, setLoadingSim] = useState(false)
@@ -120,6 +124,12 @@ export default function BattleArena({
   const selectedP2 = randomP2
     ? randomTeamView('p2', randomP2)
     : allTeamMap.get(resolvedP2Id)
+
+  // Backdrop for this battle: the manual pick, otherwise the P2 trainer's arena
+  const activeArena = resolveBattleArena(
+    arenaSelection,
+    !randomP2 && selectedP2?.trainer ? selectedP2.id : null,
+  )
 
   function randomTeamView(side, rnd) {
     if (!rnd) return null
@@ -473,7 +483,11 @@ export default function BattleArena({
         {!battleState && intro ? (
           // Session is created but held until the VS intro finishes
           <div className={styles.arena}>
-            <div className={`${styles.stage} ${styles.stageIntro}`}>
+            <div
+              className={`${styles.stage} ${styles.stageIntro} ${isDarkArena(activeArena) ? styles.stageDark : ''}`}
+              data-arena={activeArena}
+            >
+              <BattleArenaBackdrop arena={activeArena} />
               <VsIntro
                 intro={intro}
                 speed={speed}
@@ -499,6 +513,9 @@ export default function BattleArena({
             setAutoMode={setAutoMode}
             loadingSim={loadingSim}
             onStart={startBattle}
+            arenaSelection={arenaSelection}
+            setArenaSelection={setArenaSelection}
+            activeArena={activeArena}
             lang={lang}
             t={t}
           />
@@ -515,6 +532,7 @@ export default function BattleArena({
               isMuted={isMuted}
               onToggleSfx={handleToggleSfx}
               onNewSetup={handleNewSetup}
+              arena={activeArena}
               itemPinned={itemPinned}
               onItemInfo={handleItemInfo}
               lang={lang}

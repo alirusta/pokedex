@@ -471,6 +471,7 @@ export const de = {
       'Attacken-Details: am Desktop über eine Attacke fahren oder sie fokussieren, auf Touchscreens auf ⓘ tippen.',
       'Mega-Entwicklung, Protomorphose und Ultra-Burst brauchen den passenden Stein, das passende Orb oder Ultranecrozium Z.',
       'Wetter: Attacken wie Regentanz, Sonnentag, Sandsturm und Schneelandschaft sowie Fähigkeiten wie Niesel oder Dürre ändern das Wetter für 5 Runden, mit dem passenden Wetter-Brocken für 8 Runden. Ein Wetter-Abzeichen und eine leichte Färbung bleiben auf dem Kampffeld, und zu Beginn des Wetters sowie am Ende jeder Runde läuft eine kurze Wetter-Animation.',
+      'Kampfarenen: Jeder vorgegebene Trainer kämpft auf einer passenden Bühne, etwa Red auf dem Silberberg. Lass Arena auf Auto (Lore) oder wähle in der Kampfvorbereitung eine der 15 Arenen.',
       'Mega-Entwicklung geht nur einmal pro Kampf. Danach erinnert dich ein ausgegrauter Mega-Entwicklung-Button daran; fahre darüber oder tippe ihn an für Details.',
       'Nur getragene Items wirken, Beutel-Items gibt es nicht.',
       'Auto-Kampf spielt für dich; wähle 1x, 2x oder Sofort.',
@@ -499,6 +500,9 @@ export const de = {
     starterTeamsGroupPractice: 'Vorlagen-Teams (Übung, ohne Orden)',
     badgeRuleNote:
       'Orden gibt es nur mit deinen eigenen Team-Labor-Teams. Vorlagen-, Zufalls- und Trainer-Teams zählen trotzdem für Siege und Niederlagen.',
+    arenaLabel: 'Arena',
+    arenaAuto: 'Auto (Lore)',
+    arenaActive: 'Arena',
     formatLabel: 'Format',
     format6v6: '6v6',
     format1v1: '1v1',
