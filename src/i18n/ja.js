@@ -1,6 +1,6 @@
 export const ja = {
-  // Header link to the public GitHub repository
-  githubAria: 'GitHubでソースコードを見る',
+  // GitHub link above the legal footer
+  githubCta: 'GitHubで見る',
   legal: {
     fanProject: '非公式ファンプロジェクト',
     close: '閉じる',

@@ -1,3 +1,102 @@
+.bottom {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+/* GitHub CTA row: centered above the legal footer with empty space on both sides */
+.githubRow {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: clamp(1.5rem, 4vw, 2.5rem) 0;
+}
+
+/* Dark metallic pill with gold/cyan rim and a periodic diagonal sheen */
+.githubBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0.4rem 1.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(180deg, #334155 0%, #0f172a 55%, #020617 100%) padding-box,
+    linear-gradient(120deg, #fbbf24, #fde68a 35%, #22d3ee 70%, #fbbf24)
+      border-box;
+  color: #f8fafc;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 1px rgba(251, 191, 36, 0.25),
+    0 0 14px rgba(34, 211, 238, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.githubBtn svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+}
+
+/* Sheen sweeps across once every few seconds, then rests */
+.githubBtn::after {
+  content: '';
+  position: absolute;
+  inset: -40% -60%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 58%
+  );
+  transform: translateX(-60%);
+  animation: githubSheen 4.5s ease-in-out infinite;
+}
+
+@keyframes githubSheen {
+  0%,
+  55% {
+    transform: translateX(-60%);
+  }
+  85%,
+  100% {
+    transform: translateX(60%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .githubBtn:hover {
+    color: #fde68a;
+  }
+}
+
+.githubBtn:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .githubBtn {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .githubBtn::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 .footer {
   width: 100%;
   max-width: 40rem;

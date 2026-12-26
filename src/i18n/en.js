@@ -1,6 +1,6 @@
 export const en = {
-  // Header link to the public GitHub repository
-  githubAria: 'View source code on GitHub',
+  // GitHub link above the legal footer
+  githubCta: 'View on GitHub',
   legal: {
     fanProject: 'Unofficial fan project',
     close: 'Close',
