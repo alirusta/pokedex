@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { formatSlug } from '../services/pokeapi'
 import { getEntryBySlug } from '../services/pokemonSearch'
 import {
@@ -8,7 +8,7 @@ import {
   getItemName,
   getLocalItem,
 } from '../services/itemdex'
-import { getItemEvolutions } from '../data/itemEvolutions'
+import { getItemEvolutions, getPokemonSpriteId } from '../data/itemEvolutions'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import styles from './Itemdex.module.css'
 
@@ -37,6 +37,10 @@ function ItemChip({ slug, lang, onSelect, disabled }) {
         width="24"
         height="24"
         loading="lazy"
+        onError={(event) => {
+          // Hide a missing item sprite instead of showing a broken image
+          event.currentTarget.style.visibility = 'hidden'
+        }}
       />
       {localName(slug, lang)}
     </button>
@@ -44,8 +48,9 @@ function ItemChip({ slug, lang, onSelect, disabled }) {
 }
 
 /**
- * Itemdex browse area: category chips (All + 6 categories) plus, while no item
- * is open, the quick picks (All) or every curated item of the chosen category.
+ * Itemdex browse area: category chips (All + 6 categories) plus the quick picks
+ * (All) or every curated item of the chosen category. Picking a category while
+ * an item card is open closes the card, so the category list shows right away.
  */
 export function ItemBrowse({
   lang,
@@ -101,6 +106,9 @@ export function ItemBrowse({
   )
 }
 
+// ⓘ buttons announce themselves here so opening one tooltip closes the others
+const TIP_OPEN_EVENT = 'itemdex-tip-open'
+
 // Small ⓘ button with a tooltip on hover, focus or tap; Escape / outside tap closes it.
 // A tap pins the tooltip open, since touch also focuses the button.
 function InfoTip({ text, label }) {
@@ -108,6 +116,7 @@ function InfoTip({ text, label }) {
   const pinned = useRef(false)
   const id = useId()
   const ref = useRef(null)
+  const textRef = useRef(null)
 
   const close = () => {
     pinned.current = false
@@ -116,26 +125,58 @@ function InfoTip({ text, label }) {
 
   useEffect(() => {
     if (!open) return
+    document.dispatchEvent(new CustomEvent(TIP_OPEN_EVENT, { detail: id }))
+    function onOtherTip(event) {
+      if (event.detail !== id) close()
+    }
     function onPointerDown(event) {
       if (!ref.current?.contains(event.target)) close()
     }
     function onKeyDown(event) {
       if (event.key === 'Escape') close()
     }
+    document.addEventListener(TIP_OPEN_EVENT, onOtherTip)
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
     return () => {
+      document.removeEventListener(TIP_OPEN_EVENT, onOtherTip)
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
+  }, [open, id])
+
+  // Keep the tooltip inside the viewport on narrow screens (e.g. 320px).
+  // Writes the offset straight to the element, so no extra render is needed.
+  useLayoutEffect(() => {
+    const el = textRef.current
+    if (!el) return
+    el.style.setProperty('--tip-shift', '0px')
+    if (!open) return
+    function clamp() {
+      el.style.setProperty('--tip-shift', '0px')
+      const rect = el.getBoundingClientRect()
+      const pad = 8
+      let dx = 0
+      if (rect.left < pad) dx = pad - rect.left
+      else if (rect.right > window.innerWidth - pad)
+        dx = window.innerWidth - pad - rect.right
+      el.style.setProperty('--tip-shift', `${dx}px`)
+    }
+    clamp()
+    window.addEventListener('resize', clamp)
+    return () => window.removeEventListener('resize', clamp)
   }, [open])
 
   return (
     <span
       ref={ref}
       className={`${styles.tip} ${open ? styles.tipOpen : ''}`}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => !pinned.current && setOpen(false)}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') setOpen(true)
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse' && !pinned.current) setOpen(false)
+      }}
     >
       <button
         type="button"
@@ -143,19 +184,29 @@ function InfoTip({ text, label }) {
         aria-label={label}
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
-        onClick={() => {
+        onClick={(event) => {
+          // Touch taps toggle; a mouse click keeps a hover-opened tooltip open
           if (pinned.current) close()
-          else {
+          else if (
+            event.detail === 0 ||
+            !open ||
+            event.pointerType !== 'mouse'
+          ) {
             pinned.current = true
             setOpen(true)
+          } else {
+            pinned.current = true
           }
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={(event) => {
+          // Only keyboard focus opens it; touch focus is followed by the tap click
+          if (event.target.matches(':focus-visible')) setOpen(true)
+        }}
         onBlur={() => !pinned.current && setOpen(false)}
       >
         ⓘ
       </button>
-      <span role="tooltip" id={id} className={styles.tipText}>
+      <span ref={textRef} role="tooltip" id={id} className={styles.tipText}>
         {text}
       </span>
     </span>
@@ -183,32 +234,6 @@ function ItemPlaceholder() {
   )
 }
 
-// Pixel-art zoom lightbox for the item sprite (native dialog: Escape / backdrop closes)
-function SpriteZoomDialog({ dialogRef, src, name, closeLabel }) {
-  return (
-    <dialog
-      ref={dialogRef}
-      className={styles.zoomDialog}
-      aria-label={name}
-      onClick={(event) => {
-        // Clicks on the backdrop land on the dialog element itself
-        if (event.target === dialogRef.current) dialogRef.current.close()
-      }}
-    >
-      <button
-        type="button"
-        className={styles.zoomClose}
-        onClick={() => dialogRef.current?.close()}
-        aria-label={closeLabel}
-      >
-        ×
-      </button>
-      <img src={src} alt={name} className={styles.zoomSprite} />
-      <p className={styles.zoomName}>{name}</p>
-    </dialog>
-  )
-}
-
 /**
  * Item detail card inside the Pokédex screen: sprite, names and facts on the
  * left, description, TM move, evolutions and "held by" Pokémon on the right
@@ -216,7 +241,6 @@ function SpriteZoomDialog({ dialogRef, src, name, closeLabel }) {
  */
 export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
   const [failedSprite, setFailedSprite] = useState(null)
-  const zoomRef = useRef(null)
   const name = getItemName(item, lang)
   const englishName =
     lang !== 'en' && item.names.en !== name ? item.names.en : null
@@ -237,33 +261,18 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
       <div className={styles.lead}>
         <div className={styles.spriteBox}>
           {showSprite ? (
-            <button
-              type="button"
-              className={styles.spriteBtn}
-              onClick={() => zoomRef.current?.showModal()}
-              aria-label={ix.zoomSprite.replace('{name}', name)}
-            >
-              <img
-                src={item.sprite}
-                alt={name}
-                className={styles.sprite}
-                width="60"
-                height="60"
-                onError={() => setFailedSprite(item.sprite)}
-              />
-            </button>
+            <img
+              src={item.sprite}
+              alt={name}
+              className={styles.sprite}
+              width="60"
+              height="60"
+              onError={() => setFailedSprite(item.sprite)}
+            />
           ) : (
             <ItemPlaceholder />
           )}
         </div>
-        {showSprite && (
-          <SpriteZoomDialog
-            dialogRef={zoomRef}
-            src={item.sprite}
-            name={name}
-            closeLabel={t.closeScreen}
-          />
-        )}
         <header className={styles.header}>
           <h2 className={styles.name}>{name}</h2>
           {englishName && <p className={styles.englishName}>{englishName}</p>}
@@ -352,42 +361,14 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
           </section>
         )}
         {evolutions.length > 0 && (
-          <section>
-            <h3 className={styles.heading}>{ix.evolves}</h3>
-            <ul className={styles.chips}>
-              {evolutions.map(([from, to]) => (
-                <li key={`${from.slug}-${to.slug}`} className={styles.evoPair}>
-                  {[from, to].map((mon, i) => {
-                    const monName = mon.names[lang] || mon.names.en
-                    return (
-                      <span key={mon.slug} className={styles.evoSide}>
-                        {i === 1 && (
-                          <span className={styles.evoArrow} aria-hidden="true">
-                            →
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          className={styles.holderChip}
-                          onClick={() => onSelectPokemon(mon.slug)}
-                          aria-label={ix.viewPokemon.replace('{name}', monName)}
-                        >
-                          <img
-                            src={pokemonSprite(mon.id)}
-                            alt=""
-                            width="32"
-                            height="32"
-                            loading="lazy"
-                          />
-                          {monName}
-                        </button>
-                      </span>
-                    )
-                  })}
-                </li>
-              ))}
-            </ul>
-          </section>
+          // Keyed by item so the collapsed state resets when the item changes
+          <EvolvesSection
+            key={item.slug}
+            evolutions={evolutions}
+            lang={lang}
+            ix={ix}
+            onSelectPokemon={onSelectPokemon}
+          />
         )}
         {item.heldBy.length > 0 && (
           <section>
@@ -418,5 +399,82 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
         )}
       </div>
     </article>
+  )
+}
+
+// Before -> after sprite pills for evolution and mid-battle form-change items.
+// Lists with 3+ pairs start collapsed behind a disclosure button.
+function EvolvesSection({ evolutions, lang, ix, onSelectPokemon }) {
+  const collapsible = evolutions.length >= 3
+  const [expanded, setExpanded] = useState(!collapsible)
+  const listId = useId()
+  const list = (
+    <ul className={styles.chips}>
+      {evolutions.map(([from, to]) => (
+        <li key={`${from.slug}-${to.slug}`} className={styles.evoPair}>
+          {[from, to].map((mon, i) => {
+            const monName = mon.names[lang] || mon.names.en
+            return (
+              <span key={mon.slug} className={styles.evoSide}>
+                {i === 1 && (
+                  <span className={styles.evoArrow} aria-hidden="true">
+                    →
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className={styles.holderChip}
+                  onClick={() => onSelectPokemon(mon.slug)}
+                  aria-label={ix.viewPokemon.replace('{name}', monName)}
+                >
+                  <img
+                    src={pokemonSprite(getPokemonSpriteId(mon))}
+                    alt=""
+                    width="32"
+                    height="32"
+                    loading="lazy"
+                  />
+                  {monName}
+                </button>
+              </span>
+            )
+          })}
+        </li>
+      ))}
+    </ul>
+  )
+  if (!collapsible) {
+    return (
+      <section>
+        <h3 className={styles.heading}>{ix.evolves}</h3>
+        {list}
+      </section>
+    )
+  }
+  return (
+    <section>
+      <h3 className={styles.heading}>
+        <button
+          type="button"
+          className={styles.evoToggle}
+          aria-expanded={expanded}
+          aria-controls={listId}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {ix.evolves} ({evolutions.length})
+          <span className={styles.evoChevron} aria-hidden="true">
+            ▾
+          </span>
+        </button>
+      </h3>
+      {/* Collapsed content is inert so its buttons can't be tabbed to */}
+      <div
+        id={listId}
+        className={`${styles.evoPanel} ${expanded ? styles.evoPanelOpen : ''}`}
+        inert={!expanded}
+      >
+        <div className={styles.evoPanelInner}>{list}</div>
+      </div>
+    </section>
   )
 }

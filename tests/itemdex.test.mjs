@@ -403,3 +403,75 @@ test('item evolutions only reference Pokémon in pokemonIndex.json', () => {
   }
   assert.deepEqual(ITEM_EVOLUTIONS['fire-stone'][0], ['vulpix', 'ninetales'])
 })
+
+const { ITEM_FORM_CHANGES, getItemEvolutions, getPokemonSpriteId } =
+  await import('../src/data/itemEvolutions.js')
+
+const hasPair = (slug, from, to) =>
+  getItemEvolutions(slug).some(([a, b]) => a === from && b === to)
+
+test('category browsing lists only curated items of that category', () => {
+  for (const category of ITEM_CATEGORIES) {
+    const list = getCuratedCatalog(category)
+    assert.ok(list.length > 0, category)
+    for (const slug of list) {
+      assert.ok(getCuratedCatalog().includes(slug), slug)
+      assert.ok(getLocalItem(slug).names.en, slug)
+    }
+  }
+  assert.ok(getCuratedCatalog('healing').includes('antidote'))
+  assert.ok(!getCuratedCatalog('healing').includes('master-ball'))
+})
+
+test('evolution stones list all standard evolutions with known slugs', () => {
+  assert.ok(hasPair('moon-stone', 'munna', 'musharna'))
+  assert.ok(hasPair('fire-stone', 'pansear', 'simisear'))
+  assert.ok(hasPair('fire-stone', 'capsakid', 'scovillain'))
+  assert.ok(hasPair('water-stone', 'panpour', 'simipour'))
+  assert.ok(hasPair('leaf-stone', 'pansage', 'simisage'))
+  assert.ok(hasPair('sun-stone', 'helioptile', 'heliolisk'))
+  assert.ok(hasPair('ice-stone', 'vulpix-alola', 'ninetales-alola'))
+  for (const stone of [
+    'fire-stone',
+    'water-stone',
+    'leaf-stone',
+    'moon-stone',
+    'sun-stone',
+    'thunder-stone',
+    'shiny-stone',
+    'dusk-stone',
+    'ice-stone',
+  ]) {
+    assert.ok(getItemEvolutions(stone).length >= 3, stone)
+  }
+})
+
+test('mid-battle form items map to valid base and transformed forms', () => {
+  const held = Object.values(heldItemsData).map((i) => i.slug)
+  const stones = held.filter(
+    (slug) =>
+      (/ite(-[xyz])?$/.test(slug) && slug !== 'eviolite') ||
+      ['red-orb', 'blue-orb', 'ultranecrozium-z'].includes(slug),
+  )
+  assert.ok(stones.length >= 90, String(stones.length))
+  for (const slug of stones) {
+    assert.ok(ITEM_FORM_CHANGES[slug], `missing form change for ${slug}`)
+  }
+  for (const [item, pairs] of Object.entries(ITEM_FORM_CHANGES)) {
+    assert.ok(getLocalItem(item), item)
+    assert.ok(pairs.length > 0, item)
+    for (const [from, to] of pairs) {
+      assert.ok(getEntryBySlug(from), `${item}: ${from}`)
+      assert.ok(getEntryBySlug(to), `${item}: ${to}`)
+      // Transformed forms use their own PokéAPI sprite id, not the species id
+      const spriteId = getPokemonSpriteId(getEntryBySlug(to))
+      assert.ok(spriteId > 10000, `${item}: ${to} sprite ${spriteId}`)
+    }
+  }
+  assert.deepEqual(getItemEvolutions('charizardite-x'), [
+    ['charizard', 'charizard-mega-x'],
+  ])
+  assert.equal(getPokemonSpriteId(getEntryBySlug('charizard-mega-x')), 10034)
+  assert.equal(getPokemonSpriteId(getEntryBySlug('groudon-primal')), 10078)
+  assert.equal(getPokemonSpriteId(getEntryBySlug('charizard')), 6)
+})
