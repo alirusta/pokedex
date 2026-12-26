@@ -318,9 +318,9 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
           </section>
         )}
         {evolutions.length > 0 && (
-          // Keyed by item so the collapsed state resets when the item changes
+          // Distinct key per section+item so sibling keys never collide when both render
           <EvolvesSection
-            key={item.slug}
+            key={`evo-${item.slug}`}
             evolutions={evolutions}
             lang={lang}
             ix={ix}
@@ -328,9 +328,9 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
           />
         )}
         {item.heldBy.length > 0 && (
-          // Keyed by item so the expanded holder list resets when switching items
+          // Distinct key per section+item so expanded state resets cleanly on item switch
           <HeldBySection
-            key={item.slug}
+            key={`held-${item.slug}`}
             holders={item.heldBy}
             lang={lang}
             ix={ix}
