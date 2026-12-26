@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { teamsMatch } from '../services/teamShare'
-import { isGmaxEligible } from '../services/battleForms'
+import { canHoldItem, isGmaxEligible } from '../services/battleForms'
 import {
   DEFAULT_EDITION,
   getEdition,
@@ -135,7 +135,9 @@ export function useTeams(defaultTeamName, initialSharedTeam = null) {
           next.abilitySlug = patch.abilitySlug || null
         }
         if ('item' in patch) {
-          next.item = String(patch.item ?? '').slice(0, 40)
+          const item = String(patch.item ?? '').slice(0, 40)
+          // Ignore species-locked items this Pokémon cannot use
+          if (canHoldItem(m.formSlug || m.slug, item)) next.item = item
         }
         if ('moves' in patch && Array.isArray(patch.moves)) {
           const seen = new Set()

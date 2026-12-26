@@ -185,6 +185,32 @@ for (const species of pokemonIndex) {
 addBaseRule('necrozma-dusk', BATTLE_FORM_RULES['necrozma-ultra'])
 addBaseRule('necrozma-dawn', BATTLE_FORM_RULES['necrozma-ultra'])
 
+// Species-locked held items: item (lowercase English name) -> slugs allowed to hold it.
+// Built from the Mega Stone / Orb rules; Ultranecrozium Z only works on the fused formes.
+const ITEM_USERS = new Map()
+for (const [baseSlug, rules] of RULES_BY_BASE) {
+  for (const rule of rules) {
+    if (!rule.item) continue
+    const key = rule.item.toLowerCase()
+    if (!ITEM_USERS.has(key)) ITEM_USERS.set(key, new Set())
+    ITEM_USERS.get(key).add(baseSlug)
+  }
+}
+ITEM_USERS.get('ultranecrozium z')?.delete('necrozma')
+
+/**
+ * False when an item is species-locked (Mega Stone, Red/Blue Orb, Ultranecrozium Z)
+ * and this Pokémon/form cannot use it. Generic items are always allowed.
+ */
+export function canHoldItem(memberSlug, item) {
+  const users = ITEM_USERS.get(
+    String(item ?? '')
+      .trim()
+      .toLowerCase(),
+  )
+  return !users || users.has(memberSlug)
+}
+
 /**
  * If anySlug is a battle-only transformation (Mega, Primal, Ultra, G-Max),
  * returns its base species/form slug plus the pre-equipped item, move, or gmax flag.
@@ -252,8 +278,15 @@ export function getActiveBattleBadge(member) {
  */
 export function getItemSuggestions(memberSlug) {
   const rules = RULES_BY_BASE.get(memberSlug) ?? []
-  const special = rules.map((r) => r.item).filter(Boolean)
-  if (!special.length) return CURATED_ITEMS
+  const special = rules
+    .map((r) => r.item)
+    .filter((item) => item && canHoldItem(memberSlug, item))
   const seen = new Set(special)
-  return [...special, ...CURATED_ITEMS.filter((item) => !seen.has(item))]
+  // Hide species-locked items (orbs, Ultranecrozium Z) this Pokémon cannot use
+  return [
+    ...special,
+    ...CURATED_ITEMS.filter(
+      (item) => !seen.has(item) && canHoldItem(memberSlug, item),
+    ),
+  ]
 }

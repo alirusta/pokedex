@@ -228,6 +228,9 @@ export function TrainerCardDialog({
               </div>
             </div>
 
+            {/* Badges need one of the player's own Team Lab teams */}
+            <p className={styles.badgeRuleNote}>{tc.badgeRuleNote}</p>
+
             <dl className={styles.stats}>
               {stats.map(([label, value]) => (
                 <div key={label} className={styles.stat}>

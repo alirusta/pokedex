@@ -454,19 +454,23 @@ export const en = {
       'The dice button picks a random Pokémon; Previous and Next step through the Pokédex.',
       'Tap ☆ to keep a Pokémon in Favorites.',
       'Switch forms and Shiny sprites right on the Pokémon screen.',
+      "The grid button opens Type Chart & Coverage: Defense for weaknesses of any type combo and your team, Offense for the full chart and your team's STAB coverage.",
     ],
     teamLab: [
       'Up to 6 Pokémon per team, each with EVs, IVs, Nature, held item and moves.',
-      'The type matrix updates live as you change the team.',
+      'Weaknesses & Advantages and Competitive stats open with a click on their heading.',
+      'The item picker only offers Mega Stones, Orbs and Ultranecrozium Z to the Pokémon that can use them. Ultranecrozium Z works on Dusk Mane and Dawn Wings Necrozma.',
       'Share Link copies a URL that opens your team anywhere.',
       'Export / Import handles Showdown .txt and a full JSON backup.',
     ],
     battleArena: [
       'Play 1v1 or 6v6 against preset teams or 30 trainers.',
       'Turn order follows move priority, then Speed. Trick Room reverses Speed.',
+      'Move details: hover or focus a move on desktop; tap ⓘ on touch screens.',
+      'Mega Evolve, Primal Reversion and Ultra Burst need the matching stone, orb or Ultranecrozium Z.',
       'Only held items count: there are no Bag items.',
       'Auto-Battle plays for you; choose 1x, 2x or Instant.',
-      'Badges and your win/loss record are kept on the Trainer Card.',
+      'Wins and losses always count on the Trainer Card, but badges can only be earned with your own Team Lab teams.',
     ],
     data: [
       'Saved only in this browser: teams, favorites, Trainer Card (record and badges), avatars, language and sound settings.',
@@ -487,6 +491,10 @@ export const en = {
     opponentTeam: 'Opponent Team (P2)',
     savedTeamsGroup: 'Saved Team Lab Teams',
     starterTeamsGroup: 'Starter Demo Teams',
+    savedTeamsGroupBadges: 'Your Team Lab Teams (Earn Badges)',
+    starterTeamsGroupPractice: 'Preset Teams (Practice, No Badges)',
+    badgeRuleNote:
+      'Badges can only be earned with your own Team Lab teams. Preset, random and trainer teams still count toward wins and losses.',
     formatLabel: 'Format',
     format6v6: '6v6',
     format1v1: '1v1',
@@ -557,6 +565,8 @@ export const en = {
       namePlaceholder: 'Your name',
       edit: 'Edit',
       save: 'Save',
+      badgeRuleNote:
+        'Badges can only be earned with your own Team Lab teams. Other teams still count toward wins and losses.',
       rankLabel: 'Rank',
       ranks: {
         rookie: 'Rookie',

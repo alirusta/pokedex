@@ -1,4 +1,4 @@
-import { isGmaxEligible, resolveBattleForm } from './battleForms'
+import { canHoldItem, isGmaxEligible, resolveBattleForm } from './battleForms'
 import { DEFAULT_EDITION, normalizeEdition } from './editions'
 import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
 import { LEGACY_KEYS, STORAGE_KEYS, readStorage } from './storageKeys'
@@ -282,6 +282,8 @@ export function createMember(
   }
 
   const effectiveSlug = entry.isForm ? entry.slug : species.slug
+  // Drop species-locked items this Pokémon cannot use (storage, imports, form picks)
+  if (nextItem && !canHoldItem(effectiveSlug, nextItem)) nextItem = ''
   const nextGmax =
     isGmaxEligible(effectiveSlug) && Boolean(battleForm?.gmax || gmax)
 

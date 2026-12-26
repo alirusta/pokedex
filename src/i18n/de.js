@@ -456,19 +456,23 @@ export const de = {
       'Der Würfel wählt ein zufälliges Pokémon; Zurück und Weiter blättern durch den Pokédex.',
       'Mit ☆ merkst du dir ein Pokémon als Favorit.',
       'Formen und Shiny-Sprites wechselst du direkt auf dem Pokémon-Bildschirm.',
+      'Der Raster-Button öffnet Typentabelle & Abdeckung: Defensive für Schwächen jeder Typkombination und deines Teams, Offensive für die ganze Tabelle und die STAB-Abdeckung deines Teams.',
     ],
     teamLab: [
       'Bis zu 6 Pokémon pro Team, jeweils mit EVs, IVs, Wesen, Item und Attacken.',
-      'Die Typenmatrix aktualisiert sich live.',
+      'Schwächen & Vorteile und Wettkampfwerte öffnest du mit einem Klick auf die Überschrift.',
+      'Die Item-Auswahl bietet Mega-Steine, Orb und Ultranecrozium Z nur den Pokémon an, die sie nutzen können. Ultranecrozium Z wirkt bei Abendmähne- und Morgenschwingen-Necrozma.',
       'Der Teilen-Link öffnet dein Team überall.',
       'Export / Import kann Showdown-.txt und die komplette JSON-Sicherung.',
     ],
     battleArena: [
       '1v1 oder 6v6 gegen fertige Teams oder 30 Trainer.',
       'Zuerst zählt die Priorität der Attacke, dann die Initiative. Bizarroraum dreht die Initiative um.',
+      'Attacken-Details: am Desktop über eine Attacke fahren oder sie fokussieren, auf Touchscreens auf ⓘ tippen.',
+      'Mega-Entwicklung, Protomorphose und Ultra-Burst brauchen den passenden Stein, das passende Orb oder Ultranecrozium Z.',
       'Nur getragene Items wirken, Beutel-Items gibt es nicht.',
       'Auto-Kampf spielt für dich; wähle 1x, 2x oder Sofort.',
-      'Orden und Kampfbilanz stehen im Trainerpass.',
+      'Siege und Niederlagen zählen immer im Trainerpass, Orden gibt es aber nur mit deinen eigenen Team-Labor-Teams.',
     ],
     data: [
       'Nur in diesem Browser gespeichert: Teams, Favoriten, Trainerpass (Bilanz und Orden), Avatare, Sprache und Toneinstellungen.',
@@ -489,6 +493,10 @@ export const de = {
     opponentTeam: 'Gegner-Team (P2)',
     savedTeamsGroup: 'Gespeicherte Team-Labor-Teams',
     starterTeamsGroup: 'Starter-Demo-Teams',
+    savedTeamsGroupBadges: 'Deine Team-Labor-Teams (mit Orden)',
+    starterTeamsGroupPractice: 'Vorlagen-Teams (Übung, ohne Orden)',
+    badgeRuleNote:
+      'Orden gibt es nur mit deinen eigenen Team-Labor-Teams. Vorlagen-, Zufalls- und Trainer-Teams zählen trotzdem für Siege und Niederlagen.',
     formatLabel: 'Format',
     format6v6: '6v6',
     format1v1: '1v1',
@@ -559,6 +567,8 @@ export const de = {
       namePlaceholder: 'Dein Name',
       edit: 'Ändern',
       save: 'Speichern',
+      badgeRuleNote:
+        'Orden gibt es nur mit deinen eigenen Team-Labor-Teams. Andere Teams zählen trotzdem für Siege und Niederlagen.',
       rankLabel: 'Rang',
       ranks: {
         rookie: 'Neuling',

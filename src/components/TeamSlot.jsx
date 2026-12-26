@@ -391,13 +391,18 @@ export function TeamSlot({
       </div>
 
       {/* This slot's weaknesses, resistances and STAB advantages (chosen ability immunities included) */}
+      {/* Collapsed by default, like Competitive stats, so slot cards stay lean */}
       {info?.status === 'ok' ? (
-        <PokemonMatchups
-          types={info.types}
-          abilitySlug={member.abilitySlug}
-          t={t}
-          idPrefix={'slot-' + member.uid}
-        />
+        <details className={styles.compStats}>
+          <summary>{t.matchups.heading}</summary>
+          <PokemonMatchups
+            types={info.types}
+            abilitySlug={member.abilitySlug}
+            t={t}
+            idPrefix={'slot-' + member.uid}
+            hideHeading
+          />
+        </details>
       ) : null}
 
       <button

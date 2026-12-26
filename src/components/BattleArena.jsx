@@ -231,6 +231,7 @@ export default function BattleArena({
       winner: battleState.winner,
       opponentTrainerId: meta.opponentTrainerId,
       format: meta.format,
+      awardBadge: meta.awardBadge,
     })
     setTrainerCard(card)
     setLastBadgeEvent(event)
@@ -292,6 +293,9 @@ export default function BattleArena({
         ? selectedP2.id.replace('trainer:', '')
         : null,
       format,
+      // Only the player's own Team Lab teams can earn badges
+      awardBadge:
+        !randomP1 && usableSavedTeams.some((tm) => tm.id === resolvedP1Id),
     }
     setLastBadgeEvent(null)
     sessionRef.current?.destroy()

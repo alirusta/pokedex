@@ -480,3 +480,12 @@
     transition: none;
   }
 }
+
+/* Short note about which teams can earn badges */
+.badgeRuleNote {
+  margin: 0.3rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  /* Light text: this note sits on the dark trainer card */
+  color: #cbd5e1;
+}
