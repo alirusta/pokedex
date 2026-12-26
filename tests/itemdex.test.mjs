@@ -244,3 +244,162 @@ test('document title shows the active item in Items mode', () => {
     'Pikachu (#025) — Grand Pokédex',
   )
 })
+
+const {
+  ITEM_CATEGORIES,
+  getCuratedCatalog,
+  getAdjacentItemSlug,
+  getRandomItemSlug,
+  cleanItemText,
+  resolveMachineMove,
+  getLocalItem,
+} = await import('../src/services/itemdex.js')
+const { ITEM_EVOLUTIONS } = await import('../src/data/itemEvolutions.js')
+const { getEntryBySlug } = await import('../src/services/pokemonSearch.js')
+const heldItemsData = (
+  await import('../src/data/heldItems.json', { with: { type: 'json' } })
+).default
+
+test('curated catalog has ~200-220 items with categories and EN/DE/JA names', () => {
+  const all = getCuratedCatalog()
+  assert.ok(all.length >= 200 && all.length <= 240, String(all.length))
+  assert.equal(new Set(all).size, all.length)
+  const held = new Set(Object.values(heldItemsData).map((i) => i.slug))
+  for (const slug of held) assert.ok(all.includes(slug), slug)
+  for (const slug of [
+    'beast-ball',
+    'quick-ball',
+    'linking-cord',
+    'peat-block',
+    'antidote',
+    'gold-bottle-cap',
+    'exp-candy-xl',
+    'helix-fossil',
+    'armor-fossil',
+  ]) {
+    assert.ok(all.includes(slug), slug)
+  }
+  const counts = ITEM_CATEGORIES.map((c) => getCuratedCatalog(c).length)
+  assert.equal(
+    counts.reduce((a, b) => a + b, 0),
+    all.length,
+  )
+  for (const n of counts) assert.ok(n > 0)
+  for (const slug of all) {
+    const local = getLocalItem(slug)
+    for (const lang of ['en', 'de', 'ja'])
+      assert.ok(local.names[lang], `${slug} ${lang}`)
+  }
+})
+
+test('prev / next / random walk the curated catalog and category subsets', () => {
+  const all = getCuratedCatalog()
+  assert.equal(getAdjacentItemSlug(all[0], -1), all[all.length - 1])
+  assert.equal(getAdjacentItemSlug(all[all.length - 1], 1), all[0])
+  assert.equal(getAdjacentItemSlug(all[3], 1), all[4])
+  assert.equal(getAdjacentItemSlug(all[3], -1), all[2])
+  // Items outside the curated list start at an end
+  assert.equal(getAdjacentItemSlug('tm01', 1), all[0])
+  assert.equal(getAdjacentItemSlug(null, -1), all[all.length - 1])
+
+  const balls = getCuratedCatalog('balls')
+  assert.ok(balls.includes('beast-ball') && !balls.includes('leftovers'))
+  assert.equal(
+    getAdjacentItemSlug(balls[0], -1, 'balls'),
+    balls[balls.length - 1],
+  )
+  assert.equal(getAdjacentItemSlug('leftovers', 1, 'balls'), balls[0])
+  for (let i = 0; i < 20; i++) {
+    const pick = getRandomItemSlug('oran-berry', 'berries', () => i / 20)
+    assert.ok(getCuratedCatalog('berries').includes(pick))
+    assert.notEqual(pick, 'oran-berry')
+  }
+  assert.ok(all.includes(getRandomItemSlug(null)))
+})
+
+test('placeholder texts are dropped and missing descriptions stay empty', () => {
+  for (const s of ['N/A', ' n/a ', '---', '--', 'None']) {
+    assert.equal(cleanItemText(s), '', s)
+  }
+  assert.equal(cleanItemText('A tasty\nberry.'), 'A tasty berry.')
+  const item = normalizeItemData({
+    name: 'tm147',
+    cost: 0,
+    flavor_text_entries: [
+      { text: 'Old real text.', language: { name: 'en' } },
+      { text: 'N/A', language: { name: 'en' } },
+    ],
+    effect_entries: [
+      { short_effect: '---', effect: 'N/A', language: { name: 'en' } },
+    ],
+  })
+  // Latest entry is a placeholder, so the older real text wins
+  assert.equal(item.flavor.en, 'Old real text.')
+  assert.equal(item.effect.en, '')
+  assert.equal(item.cost, null)
+
+  const empty = normalizeItemData({
+    name: 'tm999',
+    flavor_text_entries: [{ text: 'N/A', language: { name: 'en' } }],
+  })
+  assert.equal(empty.flavor.en, '')
+  assert.equal(empty.flavor.de, '')
+})
+
+test('TM machines resolve the latest taught move with localized text', async () => {
+  const calls = []
+  const realFetch = globalThis.fetch
+  globalThis.fetch = async (url) => {
+    calls.push(String(url))
+    if (String(url).endsWith('/machine/9001/')) {
+      return Response.json({
+        move: {
+          name: 'flamethrower',
+          url: 'https://pokeapi.co/api/v2/move/9002/',
+        },
+      })
+    }
+    if (String(url).endsWith('/move/9002/')) {
+      return Response.json({
+        name: 'flamethrower',
+        type: { name: 'fire' },
+        names: [{ name: 'Flamethrower', language: { name: 'en' } }],
+        flavor_text_entries: [
+          { flavor_text: 'The target is scorched.', language: { name: 'en' } },
+          { flavor_text: 'Das Ziel wird versengt.', language: { name: 'de' } },
+        ],
+        effect_entries: [],
+      })
+    }
+    return new Response('', { status: 404 })
+  }
+  try {
+    assert.equal(await resolveMachineMove([]), null)
+    const move = await resolveMachineMove([
+      { machine: { url: 'https://pokeapi.co/api/v2/machine/1/' } },
+      { machine: { url: 'https://pokeapi.co/api/v2/machine/9001/' } },
+    ])
+    assert.equal(move.slug, 'flamethrower')
+    assert.equal(move.type, 'fire')
+    assert.equal(move.names.de, 'Flammenwurf')
+    assert.ok(move.names.ja)
+    assert.equal(move.desc.de, 'Das Ziel wird versengt.')
+    assert.equal(move.desc.ja, 'The target is scorched.')
+    assert.ok(!calls.some((u) => u.endsWith('/machine/1/')))
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})
+
+test('item evolutions only reference Pokémon in pokemonIndex.json', () => {
+  const items = Object.keys(ITEM_EVOLUTIONS)
+  assert.ok(items.length >= 35)
+  for (const item of items) {
+    assert.ok(getLocalItem(item), item)
+    for (const [from, to] of ITEM_EVOLUTIONS[item]) {
+      assert.ok(getEntryBySlug(from), `${item}: ${from}`)
+      assert.ok(getEntryBySlug(to), `${item}: ${to}`)
+    }
+  }
+  assert.deepEqual(ITEM_EVOLUTIONS['fire-stone'][0], ['vulpix', 'ninetales'])
+})

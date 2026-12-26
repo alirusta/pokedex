@@ -9,8 +9,12 @@ import { triggerRotomPulse } from './services/rotomActivity'
 import { SearchBar } from './components/SearchBar'
 import { PokemonCard } from './components/PokemonCard'
 import { TeamLab } from './components/TeamLab'
-import { ItemQuickPicks, ItemdexCard } from './components/Itemdex'
-import { searchItems } from './services/itemdex'
+import { ItemBrowse, ItemdexCard } from './components/Itemdex'
+import {
+  getAdjacentItemSlug,
+  getRandomItemSlug,
+  searchItems,
+} from './services/itemdex'
 import itemStyles from './components/Itemdex.module.css'
 
 const BattleArena = lazy(() => import('./components/BattleArena'))
@@ -89,6 +93,8 @@ export function App() {
   // Itemdex: Pokémon | Items switch inside the Pokédex tab
   const [dexMode, setDexMode] = useState('pokemon')
   const itemsMode = dexMode === 'items'
+  // Active Itemdex category chip; Random and ◀ / ▶ stay inside it
+  const [itemCategory, setItemCategory] = useState('all')
   const {
     item,
     isItemOpen,
@@ -234,6 +240,53 @@ export function App() {
     searchItem(rawQuery, best)
   }
 
+  // Item navigation over the curated catalog (or the active category)
+  const currentItemSlug = itemsMode && isItemOpen && item ? item.slug : null
+  const prevItemSlug = itemsMode
+    ? getAdjacentItemSlug(currentItemSlug, -1, itemCategory)
+    : null
+  const nextItemSlug = itemsMode
+    ? getAdjacentItemSlug(currentItemSlug, 1, itemCategory)
+    : null
+  function openItem(slug) {
+    if (!slug) return
+    searchItem(slug, slug)
+  }
+  function handleItemRandom() {
+    scan()
+    openItem(getRandomItemSlug(currentItemSlug, itemCategory))
+  }
+
+  // Arrow keys step through items, unless typing or a dialog is open
+  useEffect(() => {
+    if (!itemsMode || mode !== 'pokedex') return
+    function onKey(event) {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      const el = event.target
+      if (
+        el instanceof HTMLElement &&
+        (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
+      )
+        return
+      if (document.querySelector('dialog[open]')) return
+      event.preventDefault()
+      openItem(event.key === 'ArrowRight' ? nextItemSlug : prevItemSlug)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  // Evolution item badges on Pokémon cards switch to Items mode and open the item
+  function handleEvolutionItem(slug) {
+    setMode('pokedex')
+    setDexMode('items')
+    setSearchResetKey((k) => k + 1)
+    loadItemList()
+    scan()
+    searchItem(slug, slug)
+  }
+
   // A "held by" pill jumps back to Pokémon mode and opens that Pokémon
   function handleHolderSelect(slug) {
     setDexMode('pokemon')
@@ -318,10 +371,22 @@ export function App() {
             isLoading={itemsMode ? isItemLoading : isLoading || isFormLoading}
             isOpen={screenOpen}
             onClose={handleClose}
-            prevId={itemsMode ? null : prevId}
-            nextId={itemsMode ? null : nextId}
-            onNavigate={(id) => search(String(id))}
-            onRandom={itemsMode ? undefined : handleRandom}
+            prevId={
+              itemsMode ? (currentItemSlug ? prevItemSlug : null) : prevId
+            }
+            nextId={itemsMode ? nextItemSlug : nextId}
+            onNavigate={(id) => (itemsMode ? openItem(id) : search(String(id)))}
+            onRandom={itemsMode ? handleItemRandom : handleRandom}
+            navLabels={
+              itemsMode
+                ? {
+                    nav: t.itemdex.navLabel,
+                    prev: t.itemdex.prevItem,
+                    next: t.itemdex.nextItem,
+                    random: t.itemdex.randomItem,
+                  }
+                : null
+            }
             searchSlot={
               <>
                 <div
@@ -361,10 +426,13 @@ export function App() {
                       : null
                   }
                 />
-                {itemsMode && !screenOpen && (
-                  <ItemQuickPicks
+                {itemsMode && (
+                  <ItemBrowse
                     lang={lang}
                     t={t}
+                    category={itemCategory}
+                    onCategory={setItemCategory}
+                    showItems={!screenOpen}
                     disabled={isItemLoading}
                     onSelect={(slug) => {
                       scan()
@@ -395,6 +463,7 @@ export function App() {
                   isFormLoading={isFormLoading}
                   onSelectForm={selectForm}
                   onSelectPokemon={(query) => search(String(query))}
+                  onSelectItem={handleEvolutionItem}
                   onPlayCry={playCry}
                   isFavorite={store.favorites.some(
                     (f) => f.slug === pokemon.slug,

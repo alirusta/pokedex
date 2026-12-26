@@ -284,3 +284,192 @@
     height: 120px;
   }
 }
+
+/* Category filter chips above the quick picks / category list */
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-bottom: 0.55rem;
+}
+
+.categoryChip {
+  border: 1px solid rgba(248, 250, 252, 0.35);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.35);
+  color: #fff1f2;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.18rem 0.65rem;
+  cursor: pointer;
+}
+
+.categoryChip[aria-pressed='true'] {
+  background: #f8fafc;
+  border-color: #f8fafc;
+  color: var(--dex-red-deep);
+}
+
+/* Sprite button opens the pixel zoom lightbox */
+.spriteBtn {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  padding: 0.25rem;
+  cursor: zoom-in;
+}
+
+.spriteBtn:focus-visible {
+  outline: 2px solid var(--dex-red);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.zoomDialog {
+  position: relative;
+  margin: auto;
+  max-width: min(92vw, 360px);
+  border: 3px solid #1e293b;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--dex-screen-ink);
+  padding: 1.5rem 1.25rem 1.1rem;
+  text-align: center;
+}
+
+.zoomDialog::backdrop {
+  background: rgba(10, 14, 24, 0.84);
+}
+
+.zoomClose {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  border: 0;
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #475569;
+  cursor: pointer;
+}
+
+.zoomSprite {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.zoomName {
+  margin: 0.6rem 0 0;
+  font-weight: 800;
+}
+
+/* ⓘ info tooltip on facts and attribute pills */
+.tip {
+  position: relative;
+  display: inline-flex;
+  margin-left: 0.25rem;
+  vertical-align: middle;
+}
+
+.tipBtn {
+  border: 0;
+  background: transparent;
+  color: #0369a1;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0 0.1rem;
+  cursor: help;
+}
+
+.tipText {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(220px, 70vw);
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  padding: 0.4rem 0.55rem;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+}
+
+.tipOpen .tipText {
+  display: block;
+}
+
+.attribute {
+  display: inline-flex;
+  align-items: center;
+}
+
+.fact dt {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* TM / TR taught move */
+.teaches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.moveName {
+  font-weight: 800;
+}
+
+.typeBadge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.12rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Evolution pairs: base -> evolved sprite chips */
+.evoPair,
+.evoSide {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.evoArrow {
+  font-weight: 800;
+  color: var(--dex-screen-muted);
+}
+
+.holderChip img,
+.evoSide img {
+  image-rendering: pixelated;
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .categoryChip:hover:not([aria-pressed='true']) {
+    background: rgba(15, 23, 42, 0.7);
+  }
+}
+
+@media (pointer: coarse) {
+  .categoryChip {
+    min-height: 36px;
+  }
+}

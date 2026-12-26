@@ -32,7 +32,13 @@ function getTypeColor(typeKey) {
  * - Evolutions tab (lazy-loaded interactive evolution chain)
  * Mounted inside PokemonCard (keyed by pokemon.slug), so switching Pokémon resets cleanly.
  */
-export function PokemonInspector({ pokemon, lang, t, onSelectPokemon }) {
+export function PokemonInspector({
+  pokemon,
+  lang,
+  t,
+  onSelectPokemon,
+  onSelectItem,
+}) {
   const levelUpMoves = useMemo(
     () => pokemon.moves.filter((move) => move.levelUpLevel !== null),
     [pokemon.moves],
@@ -777,6 +783,7 @@ export function PokemonInspector({ pokemon, lang, t, onSelectPokemon }) {
             evolutionChainUrl={pokemon.evolutionChainUrl}
             currentSpeciesId={pokemon.id}
             onSelectPokemon={onSelectPokemon}
+            onSelectItem={onSelectItem}
             lang={lang}
             t={t}
           />

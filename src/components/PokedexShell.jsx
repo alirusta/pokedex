@@ -22,6 +22,8 @@ export function PokedexShell({
   nextId,
   onNavigate,
   onRandom,
+  // Optional overrides so Items mode can show ◀ / ▶ instead of Pokédex numbers
+  navLabels = null,
   searchSlot,
   screenSlot,
 }) {
@@ -65,7 +67,7 @@ export function PokedexShell({
             <button
               type="button"
               className={styles.muteBtn}
-              aria-label={t.randomAria}
+              aria-label={navLabels?.random ?? t.randomAria}
               title={t.randomLabel}
               onClick={onRandom}
               disabled={isLoading}
@@ -208,22 +210,28 @@ export function PokedexShell({
                 <div className={styles.bezelBottom}>
                   <span className={styles.powerDot} aria-hidden="true" />
                   {prevId && (
-                    <nav className={styles.dexNav} aria-label="Pokédex">
+                    <nav
+                      className={styles.dexNav}
+                      aria-label={navLabels?.nav ?? 'Pokédex'}
+                    >
                       <button
                         type="button"
                         className={styles.navBtn}
                         onClick={() => onNavigate(prevId)}
                         disabled={isLoading}
-                        aria-label={t.prevAria.replace('{id}', pad(prevId))}
+                        aria-label={
+                          navLabels?.prev ??
+                          t.prevAria.replace('{id}', pad(prevId))
+                        }
                       >
-                        ◀ #{pad(prevId)}
+                        {navLabels ? '◀' : `◀ #${pad(prevId)}`}
                       </button>
                       <button
                         type="button"
                         className={styles.navBtn}
                         onClick={onRandom}
                         disabled={isLoading}
-                        aria-label={t.randomAria}
+                        aria-label={navLabels?.random ?? t.randomAria}
                       >
                         {t.randomLabel}
                       </button>
@@ -232,9 +240,12 @@ export function PokedexShell({
                         className={styles.navBtn}
                         onClick={() => onNavigate(nextId)}
                         disabled={isLoading}
-                        aria-label={t.nextAria.replace('{id}', pad(nextId))}
+                        aria-label={
+                          navLabels?.next ??
+                          t.nextAria.replace('{id}', pad(nextId))
+                        }
                       >
-                        #{pad(nextId)} ▶
+                        {navLabels ? '▶' : `#${pad(nextId)} ▶`}
                       </button>
                     </nav>
                   )}
