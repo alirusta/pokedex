@@ -1,0 +1,286 @@
+/* Itemdex: quick-pick chips in the Pokédex header and the item detail card */
+
+.quickPicks {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+.quickLabel {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fee2e2;
+}
+
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+}
+
+.quickChip,
+.holderChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.quickChip {
+  border: 1px solid rgba(248, 250, 252, 0.35);
+  background: rgba(15, 23, 42, 0.55);
+  color: #f8fafc;
+  padding-left: 0.35rem;
+}
+
+.quickChip img {
+  image-rendering: pixelated;
+  flex: none;
+}
+
+.quickChip:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Segmented Pokémon | Items toggle above the search bar */
+.modeToggle {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 0.6rem;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(248, 250, 252, 0.35);
+}
+
+.modeBtn {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff1f2;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.3rem 1rem;
+  cursor: pointer;
+}
+
+.modeBtn[aria-pressed='true'] {
+  background: #f8fafc;
+  color: var(--dex-red-deep);
+}
+
+/* Item detail card */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  color: var(--dex-screen-ink);
+  min-width: 0;
+}
+
+.lead,
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.spriteBox {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.sprite {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.placeholder {
+  width: 64px;
+  height: 64px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+
+.englishName {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--dex-screen-muted);
+}
+
+.category {
+  display: inline-block;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0c4a6e;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.15rem 0.65rem;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  border-radius: 8px;
+  background: #f1f5f9;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.fact dt {
+  color: var(--dex-screen-muted);
+  font-weight: 600;
+}
+
+.fact dd {
+  margin: 0;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.attributes {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+}
+
+.attribute {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.12rem 0.6rem;
+}
+
+.details section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.heading {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--dex-screen-muted);
+}
+
+.text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.details .chips {
+  justify-content: flex-start;
+}
+
+.holderChip {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--dex-screen-ink);
+}
+
+.more {
+  align-self: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--dex-screen-muted);
+}
+
+.loading {
+  margin: 0;
+  padding: 2rem 1rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--dex-screen-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quickChip:hover:not(:disabled) {
+    background: rgba(15, 23, 42, 0.8);
+  }
+
+  .holderChip:hover {
+    border-color: var(--dex-red);
+  }
+
+  .modeBtn:hover:not([aria-pressed='true']) {
+    color: #ffffff;
+  }
+}
+
+@media (pointer: coarse) {
+  .quickChip,
+  .holderChip,
+  .modeBtn {
+    min-height: 40px;
+  }
+}
+
+/* Wide screens: sprite and facts left, description and holders right */
+@media (min-width: 1100px) {
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 1rem 1.25rem;
+  }
+
+  .spriteBox {
+    min-height: 220px;
+  }
+
+  .sprite {
+    width: 120px;
+    height: 120px;
+  }
+}
