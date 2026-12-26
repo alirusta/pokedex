@@ -7,6 +7,7 @@ import {
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import { EvolutionChain } from './EvolutionChain'
 import { TypeIcon } from './TypeIcon'
+import { PokemonMatchups } from './PokemonMatchups'
 import styles from './PokemonInspector.module.css'
 
 const MAX_BASE_STAT = 255
@@ -435,6 +436,9 @@ export function PokemonInspector({ pokemon, lang, t, onSelectPokemon }) {
                 })}
               </ul>
             </section>
+
+            {/* Defensive weaknesses/resistances and STAB advantages of this Pokémon */}
+            <PokemonMatchups types={pokemon.types} t={t} idPrefix="pokedex" />
           </div>
         )}
 

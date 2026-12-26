@@ -13,10 +13,12 @@ const BattleArena = lazy(() => import('./components/BattleArena'))
 import {
   FavoritesShelf,
   GuideButton,
+  TypeMatrixButton,
   LangSwitch,
   ModeSwitch,
 } from './components/AppModes'
 import { QuickGuideDialog } from './components/QuickGuideDialog'
+import { TypeMatrixDialog } from './components/TypeMatrixDialog'
 import { useTeams } from './hooks/useTeams'
 import { useTrainerProfile } from './hooks/useTrainerProfile'
 import { downloadText } from './services/download'
@@ -52,6 +54,7 @@ export function App() {
   const store = useTeams(t.lab.defaultTeamName, initialTeamShare?.team ?? null)
   const profile = useTrainerProfile()
   const [guideOpen, setGuideOpen] = useState(false)
+  const [typeMatrixOpen, setTypeMatrixOpen] = useState(false)
   // Full JSON backup, shared by Team Lab, the Trainer Card and the Quick Guide
   const backup = {
     download() {
@@ -201,6 +204,7 @@ export function App() {
               </svg>
               <span>GitHub</span>
             </a>
+            <TypeMatrixButton onClick={() => setTypeMatrixOpen(true)} t={t} />
             <GuideButton onClick={() => setGuideOpen(true)} t={t} />
           </div>
         </div>
@@ -309,6 +313,15 @@ export function App() {
           t={t}
           onDownload={backup.download}
           onClose={() => setGuideOpen(false)}
+        />
+      )}
+      {typeMatrixOpen && (
+        <TypeMatrixDialog
+          pokemon={pokemon}
+          lang={lang}
+          teamMembers={store.activeTeam.members}
+          t={t}
+          onClose={() => setTypeMatrixOpen(false)}
         />
       )}
     </>

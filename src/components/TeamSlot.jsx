@@ -11,6 +11,7 @@ import { getEntryBySlug } from '../services/pokemonSearch'
 import { MAX_MOVES, clampLevel, spriteUrl } from '../services/teams'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import { TypeIcon } from './TypeIcon'
+import { PokemonMatchups } from './PokemonMatchups'
 import { CompetitiveStats } from './CompetitiveStats'
 import { ItemPickerDialog } from './ItemPickerDialog'
 import { getHeldItemDesc, getHeldItemName } from '../services/nameSearch'
@@ -388,6 +389,16 @@ export function TeamSlot({
           })}
         </div>
       </div>
+
+      {/* This slot's weaknesses, resistances and STAB advantages (chosen ability immunities included) */}
+      {info?.status === 'ok' ? (
+        <PokemonMatchups
+          types={info.types}
+          abilitySlug={member.abilitySlug}
+          t={t}
+          idPrefix={'slot-' + member.uid}
+        />
+      ) : null}
 
       <button
         type="button"

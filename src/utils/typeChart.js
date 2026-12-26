@@ -289,3 +289,48 @@ export function analyzeTeamTypes(members, bySlug, moveDetails) {
     sharedWeaknesses,
   }
 }
+
+/**
+ * One Pokémon's matchups from its types: defensive 4x/2x weaknesses,
+ * 1/2x, 1/4x resistances and 0x immunities, plus the types its STAB hits for 2x.
+ */
+export function getPokemonMatchups(types, abilitySlug = null) {
+  const defendTypes = (types ?? []).filter(Boolean)
+  const result = {
+    weak4: [],
+    weak2: [],
+    resistHalf: [],
+    resistQuarter: [],
+    immune: [],
+    stab: [],
+  }
+  if (!defendTypes.length) return result
+
+  for (const attackType of ALL_TYPES) {
+    const mult = getDefensiveMultiplier(attackType, defendTypes, abilitySlug)
+    if (mult >= 4) result.weak4.push(attackType)
+    else if (mult > 1) result.weak2.push(attackType)
+    else if (mult === 0) result.immune.push(attackType)
+    else if (mult <= 0.25) result.resistQuarter.push(attackType)
+    else if (mult < 1) result.resistHalf.push(attackType)
+  }
+
+  for (const defendType of ALL_TYPES) {
+    if (
+      defendTypes.some((stab) => getTypeEffectiveness(stab, defendType) > 1)
+    ) {
+      result.stab.push(defendType)
+    }
+  }
+  return result
+}
+
+// Team offense from STAB only: for each defending type, how many members hit it super-effectively
+export function getTeamStabCoverage(memberTypes) {
+  return ALL_TYPES.map((defendType) => ({
+    type: defendType,
+    count: memberTypes.filter((types) =>
+      (types ?? []).some((stab) => getTypeEffectiveness(stab, defendType) > 1),
+    ).length,
+  }))
+}

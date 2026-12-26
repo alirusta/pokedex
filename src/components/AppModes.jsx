@@ -87,6 +87,29 @@ export function GuideButton({ onClick, t }) {
   )
 }
 
+// Opens the Type Chart & Coverage dialog (grid icon, same round style as "?")
+export function TypeMatrixButton({ onClick, t }) {
+  return (
+    <button
+      type="button"
+      className={styles.guideBtn}
+      aria-haspopup="dialog"
+      aria-label={t.typeMatrix.open}
+      title={t.typeMatrix.open}
+      onClick={onClick}
+    >
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+        <path
+          d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+        />
+      </svg>
+    </button>
+  )
+}
+
 // Global EN / DE / JA switch, shared by Pokédex and Team Lab
 export function LangSwitch({ lang, onChange, t }) {
   return (
