@@ -106,6 +106,16 @@ function resolveSimMoves(dex, member, species) {
   return moves
 }
 
+function clampLevel(level) {
+  return Math.min(100, Math.max(1, Number(level) || 50))
+}
+
+// Highest level on the player's team (1-100), so the opponent never gets an unfair level gap
+export function highestTeamLevel(members) {
+  if (!members?.length) return 50
+  return Math.max(...members.map((m) => clampLevel(m.level)))
+}
+
 export function memberToPokemonSet(dex, member) {
   const species = resolveSimSpecies(dex, member)
   const moves = resolveSimMoves(dex, member, species)
@@ -122,7 +132,7 @@ export function memberToPokemonSet(dex, member) {
     if (it?.exists) item = it.name
   }
 
-  const level = Math.min(100, Math.max(1, Number(member.level) || 50))
+  const level = clampLevel(member.level)
 
   // Iconic trainers bring their own nature/EVs; Team Lab members keep the defaults
   const nature = dex.natures.get(member.nature)
@@ -343,11 +353,13 @@ export class BattleSession {
       format,
       p1FighterIndex,
     )
+    // Scale the whole opponent team to the player's highest level (uses the full team, even in 1v1)
+    const opponentLevel = highestTeamLevel(p1Team.members)
     const p2Members = pickMembersForFormat(
       p2Team.members,
       format,
       p2FighterIndex,
-    )
+    ).map((m) => ({ ...m, level: opponentLevel }))
 
     const p1Sets = p1Members.map((m) => memberToPokemonSet(this.dex, m))
     const p2Sets = p2Members.map((m) => memberToPokemonSet(this.dex, m))

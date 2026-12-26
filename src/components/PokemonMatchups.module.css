@@ -1,0 +1,82 @@
+/* Compact matchup block: label column + wrapping type chips */
+.matchups {
+  min-width: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.title {
+  margin: 0 0 0.15rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dex-screen-muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.25rem 0.4rem;
+  min-width: 0;
+}
+
+.rowLabel {
+  flex: none;
+  min-width: 6.2rem;
+  padding-top: 0.1rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--dex-screen-muted);
+}
+
+.rowLabel b {
+  font-weight: 800;
+}
+
+.weak b {
+  color: #dc2626;
+}
+
+.resist b,
+.immune b {
+  color: #15803d;
+}
+
+.stab b {
+  color: #b45309;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+  min-width: 0;
+  flex: 1 1 8rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: 100%;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.chipIcon {
+  width: 0.7rem;
+  height: 0.7rem;
+  flex: none;
+}
+
+.none {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--dex-screen-muted);
+}
