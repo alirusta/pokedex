@@ -61,55 +61,57 @@ export function PokedexShell({
         </div>
 
         <div className={styles.controlsCluster}>
-          <button
-            type="button"
-            className={styles.muteBtn}
-            aria-label={t.randomAria}
-            title={t.randomLabel}
-            onClick={onRandom}
-            disabled={isLoading}
-          >
-            <svg
-              className={styles.muteIcon}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+          {onRandom && (
+            <button
+              type="button"
+              className={styles.muteBtn}
+              aria-label={t.randomAria}
+              title={t.randomLabel}
+              onClick={onRandom}
+              disabled={isLoading}
             >
-              <rect x="3" y="3" width="18" height="18" rx="4.5" />
-              <circle
-                cx="8.6"
-                cy="8.6"
-                r="1.7"
-                fill="currentColor"
-                stroke="none"
-              />
-              <circle
-                cx="15.4"
-                cy="8.6"
-                r="1.7"
-                fill="currentColor"
-                stroke="none"
-              />
-              <circle
-                cx="8.6"
-                cy="15.4"
-                r="1.7"
-                fill="currentColor"
-                stroke="none"
-              />
-              <circle
-                cx="15.4"
-                cy="15.4"
-                r="1.7"
-                fill="currentColor"
-                stroke="none"
-              />
-            </svg>
-          </button>
+              <svg
+                className={styles.muteIcon}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="4.5" />
+                <circle
+                  cx="8.6"
+                  cy="8.6"
+                  r="1.7"
+                  fill="currentColor"
+                  stroke="none"
+                />
+                <circle
+                  cx="15.4"
+                  cy="8.6"
+                  r="1.7"
+                  fill="currentColor"
+                  stroke="none"
+                />
+                <circle
+                  cx="8.6"
+                  cy="15.4"
+                  r="1.7"
+                  fill="currentColor"
+                  stroke="none"
+                />
+                <circle
+                  cx="15.4"
+                  cy="15.4"
+                  r="1.7"
+                  fill="currentColor"
+                  stroke="none"
+                />
+              </svg>
+            </button>
+          )}
           {/* Global sound mute toggle persisted in localStorage */}
           <button
             type="button"

@@ -1,6 +1,7 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from './hooks/useLanguage'
 import { usePokemon } from './hooks/usePokemon'
+import { useItemdex } from './hooks/useItemdex'
 import { useSound } from './hooks/useSound'
 import { PokedexShell } from './components/PokedexShell'
 import { LegalFooter } from './components/LegalFooter'
@@ -8,6 +9,9 @@ import { triggerRotomPulse } from './services/rotomActivity'
 import { SearchBar } from './components/SearchBar'
 import { PokemonCard } from './components/PokemonCard'
 import { TeamLab } from './components/TeamLab'
+import { ItemQuickPicks, ItemdexCard } from './components/Itemdex'
+import { searchItems } from './services/itemdex'
+import itemStyles from './components/Itemdex.module.css'
 
 const BattleArena = lazy(() => import('./components/BattleArena'))
 import {
@@ -82,6 +86,23 @@ export function App() {
     initialTeamShare ? { kind: initialTeamShare.kind } : null,
   )
   const [searchResetKey, setSearchResetKey] = useState(0)
+  // Itemdex: Pokémon | Items switch inside the Pokédex tab
+  const [dexMode, setDexMode] = useState('pokemon')
+  const itemsMode = dexMode === 'items'
+  const {
+    item,
+    isItemOpen,
+    isItemLoading,
+    itemError,
+    catalog,
+    loadItemList,
+    searchItem,
+    closeItem,
+  } = useItemdex()
+  const suggestItems = useCallback(
+    (query, language) => searchItems(query, language, { catalog }),
+    [catalog],
+  )
 
   // Rotom flash only on Search and Random, never Prev/Next
   // Shiny face lasts ~1.2 s so even instant cached results show it
@@ -97,7 +118,16 @@ export function App() {
 
   // Keep the tab title in sync with the active mode, open Pokémon and language;
   // the meta description follows the active language
-  const pageTitle = buildDocumentTitle({ mode, isOpen, pokemon, lang, t })
+  const pageTitle = buildDocumentTitle({
+    mode,
+    isOpen,
+    pokemon,
+    lang,
+    t,
+    dexMode,
+    item,
+    isItemOpen,
+  })
   useEffect(() => {
     document.title = pageTitle
     document
@@ -121,6 +151,7 @@ export function App() {
       const slug = new URLSearchParams(window.location.search).get('pokemon')
       if (slug) {
         replaceUrlRef.current = true
+        setDexMode('pokemon')
         search(slug)
       } else {
         close()
@@ -167,6 +198,7 @@ export function App() {
   // Closing hides the Close button, so move keyboard focus back to the search field
   function handleClose() {
     close()
+    closeItem()
     setSearchResetKey((k) => k + 1)
     const url = new URL(window.location.href)
     if (url.searchParams.has('pokemon')) {
@@ -182,6 +214,36 @@ export function App() {
     setMode('pokedex')
     handleClose()
   }
+
+  // Switching Pokémon | Items clears the search field and loads the item list once
+  function handleDexMode(next) {
+    if (next === dexMode) return
+    setDexMode(next)
+    setSearchResetKey((k) => k + 1)
+    if (next === 'items') loadItemList()
+  }
+
+  function handleItemSearch(rawQuery, suggestion) {
+    if (!rawQuery.trim()) return
+    scan()
+    // Plain submit of a partial name (e.g. "master") opens the top suggestion
+    const best =
+      suggestion?.slug ??
+      searchItems(rawQuery, lang, { catalog, limit: 1 })[0]?.slug ??
+      null
+    searchItem(rawQuery, best)
+  }
+
+  // A "held by" pill jumps back to Pokémon mode and opens that Pokémon
+  function handleHolderSelect(slug) {
+    setDexMode('pokemon')
+    setSearchResetKey((k) => k + 1)
+    scan()
+    search(slug)
+  }
+
+  // The screen is open when the active mode shows a loaded entry
+  const screenOpen = itemsMode ? isItemOpen && Boolean(item) : isOpen
 
   return (
     <>
@@ -239,37 +301,90 @@ export function App() {
           </div>
         )}
         <div className={modeStyles.panel} hidden={mode !== 'pokedex'}>
-          <FavoritesShelf
-            favorites={store.favorites}
-            lang={lang}
-            t={t}
-            wide={isOpen}
-            onSelect={(slug) => search(slug)}
-          />
+          {/* Favorites only apply to Pokémon */}
+          {!itemsMode && (
+            <FavoritesShelf
+              favorites={store.favorites}
+              lang={lang}
+              t={t}
+              wide={isOpen}
+              onSelect={(slug) => search(slug)}
+            />
+          )}
           <PokedexShell
             isMuted={isMuted}
             onToggleMute={toggleMute}
             t={t}
-            isLoading={isLoading || isFormLoading}
-            isOpen={isOpen}
+            isLoading={itemsMode ? isItemLoading : isLoading || isFormLoading}
+            isOpen={screenOpen}
             onClose={handleClose}
-            prevId={prevId}
-            nextId={nextId}
+            prevId={itemsMode ? null : prevId}
+            nextId={itemsMode ? null : nextId}
             onNavigate={(id) => search(String(id))}
-            onRandom={handleRandom}
+            onRandom={itemsMode ? undefined : handleRandom}
             searchSlot={
-              <SearchBar
-                key={searchResetKey}
-                lang={lang}
-                t={t}
-                isLoading={isLoading}
-                isScanning={isScanning}
-                errorCode={errorCode}
-                onSearch={handleSearch}
-              />
+              <>
+                <div
+                  className={itemStyles.modeToggle}
+                  role="group"
+                  aria-label={t.itemdex.modeLabel}
+                >
+                  {['pokemon', 'items'].map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={itemStyles.modeBtn}
+                      aria-pressed={dexMode === key}
+                      onClick={() => handleDexMode(key)}
+                    >
+                      {t.itemdex[key]}
+                    </button>
+                  ))}
+                </div>
+                <SearchBar
+                  key={`${dexMode}-${searchResetKey}`}
+                  lang={lang}
+                  t={t}
+                  isLoading={itemsMode ? isItemLoading : isLoading}
+                  isScanning={isScanning}
+                  errorCode={itemsMode ? itemError : errorCode}
+                  onSearch={itemsMode ? handleItemSearch : handleSearch}
+                  suggest={itemsMode ? suggestItems : null}
+                  labels={
+                    itemsMode
+                      ? {
+                          searchLabel: t.itemdex.searchLabel,
+                          placeholder: t.itemdex.placeholder,
+                          suggestionsLabel: t.itemdex.suggestionsLabel,
+                          notFound: t.itemdex.notFound,
+                        }
+                      : null
+                  }
+                />
+                {itemsMode && !screenOpen && (
+                  <ItemQuickPicks
+                    lang={lang}
+                    t={t}
+                    disabled={isItemLoading}
+                    onSelect={(slug) => {
+                      scan()
+                      searchItem(slug, slug)
+                    }}
+                  />
+                )}
+              </>
             }
             screenSlot={
-              pokemon ? (
+              itemsMode ? (
+                item ? (
+                  <ItemdexCard
+                    item={item}
+                    lang={lang}
+                    t={t}
+                    onSelectPokemon={handleHolderSelect}
+                  />
+                ) : null
+              ) : pokemon ? (
                 // Keyed by species id + searchNonce so switching Pokémon resets the viewer,
                 // while switching forms keeps zoom/pan and viewer state intact
                 <PokemonCard

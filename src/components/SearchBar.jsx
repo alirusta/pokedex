@@ -74,6 +74,9 @@ export function SearchBar({
   isScanning,
   errorCode,
   onSearch,
+  // Optional overrides so the same bar can search items in Itemdex mode
+  suggest = null,
+  labels = null,
 }) {
   const [query, setQuery] = useState('')
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
@@ -82,8 +85,10 @@ export function SearchBar({
 
   const suggestions = useMemo(() => {
     if (!query.trim()) return []
-    return searchPokemonIndex(query, lang, { limit: 10 })
-  }, [query, lang])
+    return suggest
+      ? suggest(query, lang)
+      : searchPokemonIndex(query, lang, { limit: 10 })
+  }, [query, lang, suggest])
 
   const showDropdown = isDropdownOpen && suggestions.length > 0
 
@@ -104,7 +109,8 @@ export function SearchBar({
     setQuery(label)
     setIsDropdownOpen(false)
     setActiveIndex(-1)
-    onSearch(item.slug)
+    // Items have no Pokédex number; pass the suggestion so callers can use its slug
+    onSearch(item.slug, item)
   }
 
   function handleInputChange(event) {
@@ -141,7 +147,9 @@ export function SearchBar({
 
   // Error codes from the API layer map to the message in the current language
   const errorMessage = errorCode
-    ? (t.errors[errorCode] ?? t.errors.NETWORK_ERROR)
+    ? (errorCode === 'NOT_FOUND' && labels?.notFound) ||
+      t.errors[errorCode] ||
+      t.errors.NETWORK_ERROR
     : null
 
   const activeOptionId =
@@ -154,7 +162,7 @@ export function SearchBar({
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <div className={styles.inputWrap}>
           <label htmlFor="pokedex-search" className="sr-only">
-            {t.searchLabel}
+            {labels?.searchLabel ?? t.searchLabel}
           </label>
           <input
             id="pokedex-search"
@@ -175,7 +183,7 @@ export function SearchBar({
               if (query.trim()) setIsDropdownOpen(true)
             }}
             onKeyDown={handleKeyDown}
-            placeholder={t.searchPlaceholder}
+            placeholder={labels?.placeholder ?? t.searchPlaceholder}
             autoComplete="off"
             spellCheck="false"
           />
@@ -184,7 +192,7 @@ export function SearchBar({
             <ul
               id={LISTBOX_ID}
               role="listbox"
-              aria-label={t.suggestionsLabel}
+              aria-label={labels?.suggestionsLabel ?? t.suggestionsLabel}
               className={styles.dropdown}
             >
               {suggestions.map((item, idx) => {
@@ -214,9 +222,11 @@ export function SearchBar({
                       selectSuggestion(item)
                     }}
                   >
-                    <span className={styles.optionId}>
-                      #{String(item.id).padStart(3, '0')}
-                    </span>
+                    {item.id != null && (
+                      <span className={styles.optionId}>
+                        #{String(item.id).padStart(3, '0')}
+                      </span>
+                    )}
                     <span className={styles.optionName}>{primaryName}</span>
                     {secondaryName && (
                       <span className={styles.optionSecondary}>
