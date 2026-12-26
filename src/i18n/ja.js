@@ -460,6 +460,7 @@ export const ja = {
     effect: '効果',
     heldBy: '野生のポケモンの持ち物',
     moreHolders: '他{count}匹',
+    lessHolders: '折りたたむ',
     viewPokemon: '{name}を図鑑で見る',
     notSold: '非売品',
     noItemDescription: 'このどうぐの公式な説明はありません。',

@@ -150,7 +150,6 @@ test('normalizes a held item and prefers localized heldItems.json effect text', 
   assert.deepEqual(slugs(item.heldBy), ['snorlax', 'munchlax'])
   assert.equal(item.heldBy[0].names.de, 'Relaxo')
   assert.equal(item.heldBy[0].id, 143)
-  assert.equal(item.heldByMore, 0)
 })
 
 test('handles missing sprite, cost, flavor text and lists', () => {
@@ -170,7 +169,7 @@ test('handles missing sprite, cost, flavor text and lists', () => {
   assert.equal(free.flingPower, null)
 })
 
-test('reads the buy price from PokéAPI prices and caps wild holders', () => {
+test('reads the buy price from PokéAPI prices and keeps all wild holders', () => {
   const holders = Array.from({ length: 11 }, (_, i) => ({
     pokemon: {
       name: `mon-${i}`,
@@ -190,8 +189,7 @@ test('reads the buy price from PokéAPI prices and caps wild holders', () => {
     ],
   })
   assert.equal(item.cost, 600)
-  assert.equal(item.heldBy.length, 8)
-  assert.equal(item.heldByMore, 3)
+  assert.equal(item.heldBy.length, 11)
   // Curated item without held-item text uses the English PokéAPI effect
   assert.equal(item.effect.de, 'Catches Pokémon.')
   assert.equal(item.names.de, 'Hyperball')

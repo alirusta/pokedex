@@ -229,11 +229,24 @@
   color: var(--dex-screen-ink);
 }
 
-.more {
-  align-self: center;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--dex-screen-muted);
+.moreBtn {
+  padding: 0.28rem 0.65rem;
+  border: 1px dashed #94a3b8;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #334155;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.moreBtn:hover,
+.moreBtn:focus-visible {
+  border-color: #dc2626;
+  color: #b91c1c;
+  background: #fef2f2;
+  outline: none;
 }
 
 .loading {

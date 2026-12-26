@@ -458,6 +458,7 @@ export const en = {
     effect: 'Effect',
     heldBy: 'Held by wild Pokémon',
     moreHolders: '+{count} more',
+    lessHolders: 'Show less',
     viewPokemon: 'View {name} in the Pokédex',
     notSold: 'Not sold',
     noItemDescription: 'No official description available for this item.',

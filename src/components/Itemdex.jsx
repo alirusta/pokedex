@@ -328,31 +328,14 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
           />
         )}
         {item.heldBy.length > 0 && (
-          <section>
-            <h3 className={styles.heading}>{ix.heldBy}</h3>
-            <ul className={styles.chips}>
-              {item.heldBy.map((mon) => (
-                <li key={mon.slug}>
-                  <button
-                    type="button"
-                    className={styles.holderChip}
-                    onClick={() => onSelectPokemon(mon.slug)}
-                    aria-label={ix.viewPokemon.replace(
-                      '{name}',
-                      mon.names[lang] || mon.names.en,
-                    )}
-                  >
-                    {mon.names[lang] || mon.names.en}
-                  </button>
-                </li>
-              ))}
-              {item.heldByMore > 0 && (
-                <li className={styles.more}>
-                  {ix.moreHolders.replace('{count}', item.heldByMore)}
-                </li>
-              )}
-            </ul>
-          </section>
+          // Keyed by item so the expanded holder list resets when switching items
+          <HeldBySection
+            key={item.slug}
+            holders={item.heldBy}
+            lang={lang}
+            ix={ix}
+            onSelectPokemon={onSelectPokemon}
+          />
         )}
       </div>
     </article>
@@ -432,6 +415,108 @@ function EvolvesSection({ evolutions, lang, ix, onSelectPokemon }) {
       >
         <div className={styles.evoPanelInner}>{list}</div>
       </div>
+    </section>
+  )
+}
+
+// Wild holder chips: fits on 1 row by measuring chip positions; "+X more" toggles the rest
+function HeldBySection({ holders, lang, ix, onSelectPokemon }) {
+  const [expanded, setExpanded] = useState(false)
+  const [rowCap, setRowCap] = useState(holders.length)
+  const listRef = useRef(null)
+
+  // Measure how many chips fit on row 1 alongside the "+X more" pill
+  useLayoutEffect(() => {
+    const ul = listRef.current
+    if (!ul || expanded) return
+
+    function measure() {
+      const items = Array.from(ul.querySelectorAll('[data-holder-chip]'))
+      if (items.length === 0) return
+
+      // Reveal all chips briefly to measure natural single-row positions
+      items.forEach((el) => {
+        el.style.display = ''
+      })
+
+      const firstTop = items[0].offsetTop
+      const overflowIdx = items.findIndex((el) => el.offsetTop > firstTop + 2)
+
+      let nextCap = holders.length
+      if (overflowIdx !== -1) {
+        const listRight = ul.getBoundingClientRect().right
+        const toggleEl = ul.querySelector('[data-holder-toggle]')
+        // Use actual button width if rendered, else safe estimate (~96px + gap)
+        const reserve = toggleEl
+          ? toggleEl.getBoundingClientRect().width + 12
+          : 108
+        let cap = overflowIdx
+        while (cap > 1) {
+          const lastRect = items[cap - 1].getBoundingClientRect()
+          if (lastRect.right + reserve <= listRight) break
+          cap -= 1
+        }
+        nextCap = Math.max(1, cap)
+      }
+
+      // Immediately restore visibility so ResizeObserver re-runs never leave hidden chips visible
+      items.forEach((el, idx) => {
+        el.style.display = idx >= nextCap ? 'none' : ''
+      })
+      setRowCap(nextCap)
+    }
+
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(ul)
+    return () => ro.disconnect()
+  }, [holders, lang, expanded])
+
+  const isCollapsed = !expanded && rowCap < holders.length
+  const hiddenCount = isCollapsed ? holders.length - rowCap : 0
+  const showToggle = hiddenCount > 0 || (expanded && rowCap < holders.length)
+
+  return (
+    <section>
+      <h3 className={styles.heading}>{ix.heldBy}</h3>
+      <ul ref={listRef} className={styles.chips}>
+        {holders.map((mon, idx) => (
+          <li
+            key={mon.slug}
+            data-holder-chip=""
+            style={
+              isCollapsed && idx >= rowCap ? { display: 'none' } : undefined
+            }
+          >
+            <button
+              type="button"
+              className={styles.holderChip}
+              onClick={() => onSelectPokemon(mon.slug)}
+              aria-label={ix.viewPokemon.replace(
+                '{name}',
+                mon.names[lang] || mon.names.en,
+              )}
+            >
+              {mon.names[lang] || mon.names.en}
+            </button>
+          </li>
+        ))}
+        {showToggle && (
+          <li data-holder-toggle="">
+            <button
+              type="button"
+              className={styles.moreBtn}
+              aria-expanded={expanded}
+              onClick={() => setExpanded((v) => !v)}
+            >
+              {expanded
+                ? ix.lessHolders
+                : ix.moreHolders.replace('{count}', hiddenCount)}
+            </button>
+          </li>
+        )}
+      </ul>
     </section>
   )
 }
