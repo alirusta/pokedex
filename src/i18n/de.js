@@ -451,7 +451,7 @@ export const de = {
     searchLabel: 'Items nach Name suchen',
     placeholder: 'Überreste, Meisterball, Sinelbeere…',
     suggestionsLabel: 'Item-Vorschläge',
-    quickPicks: 'Probier eines dieser Items',
+    quickPicks: 'Probier eins hiervon',
     loading: 'Item wird geladen…',
     cost: 'Preis',
     flingPower: 'Schleuder-Stärke',
@@ -464,16 +464,6 @@ export const de = {
     notSold: 'Nicht käuflich',
     noItemDescription:
       'Für dieses Item ist keine offizielle Beschreibung verfügbar.',
-    categoryLabel: 'Item-Kategorien',
-    categories: {
-      all: 'Alle',
-      balls: 'Bälle',
-      healing: 'Heilung',
-      evolution: 'Entwicklung',
-      battle: 'Kampf',
-      berries: 'Beeren',
-      vitamins: 'Vitamine',
-    },
     infoAria: 'Mehr Infos',
     flingHint:
       'Basisstärke der Attacke Schleuder, wenn ein Pokémon dieses Item auf das Ziel wirft.',

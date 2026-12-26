@@ -9,10 +9,11 @@ import { triggerRotomPulse } from './services/rotomActivity'
 import { SearchBar } from './components/SearchBar'
 import { PokemonCard } from './components/PokemonCard'
 import { TeamLab } from './components/TeamLab'
-import { ItemBrowse, ItemdexCard } from './components/Itemdex'
+import { ItemQuickPicks, ItemdexCard } from './components/Itemdex'
 import {
   getAdjacentItemSlug,
   getRandomItemSlug,
+  getRandomQuickPicks,
   searchItems,
 } from './services/itemdex'
 import itemStyles from './components/Itemdex.module.css'
@@ -93,8 +94,8 @@ export function App() {
   // Itemdex: Pokémon | Items switch inside the Pokédex tab
   const [dexMode, setDexMode] = useState('pokemon')
   const itemsMode = dexMode === 'items'
-  // Active Itemdex category chip; Random and ◀ / ▶ stay inside it
-  const [itemCategory, setItemCategory] = useState('all')
+  // Random Itemdex quick picks, redrawn on each visit to the closed Itemdex
+  const [quickPicks, setQuickPicks] = useState(() => getRandomQuickPicks(6))
   const {
     item,
     isItemOpen,
@@ -205,6 +206,10 @@ export function App() {
   function handleClose() {
     close()
     closeItem()
+    // Back on the closed Itemdex: show a new random set of quick picks
+    if (itemsMode && (isItemOpen || isItemLoading)) {
+      setQuickPicks(getRandomQuickPicks(6))
+    }
     setSearchResetKey((k) => k + 1)
     const url = new URL(window.location.href)
     if (url.searchParams.has('pokemon')) {
@@ -226,7 +231,10 @@ export function App() {
     if (next === dexMode) return
     setDexMode(next)
     setSearchResetKey((k) => k + 1)
-    if (next === 'items') loadItemList()
+    if (next === 'items') {
+      loadItemList()
+      setQuickPicks(getRandomQuickPicks(6))
+    }
   }
 
   function handleItemSearch(rawQuery, suggestion) {
@@ -240,13 +248,13 @@ export function App() {
     searchItem(rawQuery, best)
   }
 
-  // Item navigation over the curated catalog (or the active category)
+  // Item navigation over the full curated catalog
   const currentItemSlug = itemsMode && isItemOpen && item ? item.slug : null
   const prevItemSlug = itemsMode
-    ? getAdjacentItemSlug(currentItemSlug, -1, itemCategory)
+    ? getAdjacentItemSlug(currentItemSlug, -1)
     : null
   const nextItemSlug = itemsMode
-    ? getAdjacentItemSlug(currentItemSlug, 1, itemCategory)
+    ? getAdjacentItemSlug(currentItemSlug, 1)
     : null
   function openItem(slug) {
     if (!slug) return
@@ -254,7 +262,7 @@ export function App() {
   }
   function handleItemRandom() {
     scan()
-    openItem(getRandomItemSlug(currentItemSlug, itemCategory))
+    openItem(getRandomItemSlug(currentItemSlug))
   }
 
   // Arrow keys step through items, unless typing or a dialog is open
@@ -426,17 +434,11 @@ export function App() {
                       : null
                   }
                 />
-                {itemsMode && (
-                  <ItemBrowse
+                {itemsMode && !screenOpen && (
+                  <ItemQuickPicks
                     lang={lang}
                     t={t}
-                    category={itemCategory}
-                    onCategory={(key) => {
-                      // Show the chosen category's list, closing an open item card
-                      setItemCategory(key)
-                      if (isItemOpen || isItemLoading) closeItem()
-                    }}
-                    showItems={!screenOpen}
+                    picks={quickPicks}
                     disabled={isItemLoading}
                     onSelect={(slug) => {
                       scan()

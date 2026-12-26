@@ -246,8 +246,8 @@ test('document title shows the active item in Items mode', () => {
 })
 
 const {
-  ITEM_CATEGORIES,
   getCuratedCatalog,
+  getRandomQuickPicks,
   getAdjacentItemSlug,
   getRandomItemSlug,
   cleanItemText,
@@ -260,7 +260,7 @@ const heldItemsData = (
   await import('../src/data/heldItems.json', { with: { type: 'json' } })
 ).default
 
-test('curated catalog has ~200-220 items with categories and EN/DE/JA names', () => {
+test('curated catalog has ~200-240 items with EN/DE/JA names', () => {
   const all = getCuratedCatalog()
   assert.ok(all.length >= 200 && all.length <= 240, String(all.length))
   assert.equal(new Set(all).size, all.length)
@@ -279,12 +279,6 @@ test('curated catalog has ~200-220 items with categories and EN/DE/JA names', ()
   ]) {
     assert.ok(all.includes(slug), slug)
   }
-  const counts = ITEM_CATEGORIES.map((c) => getCuratedCatalog(c).length)
-  assert.equal(
-    counts.reduce((a, b) => a + b, 0),
-    all.length,
-  )
-  for (const n of counts) assert.ok(n > 0)
   for (const slug of all) {
     const local = getLocalItem(slug)
     for (const lang of ['en', 'de', 'ja'])
@@ -292,7 +286,7 @@ test('curated catalog has ~200-220 items with categories and EN/DE/JA names', ()
   }
 })
 
-test('prev / next / random walk the curated catalog and category subsets', () => {
+test('prev / next / random walk the full curated catalog', () => {
   const all = getCuratedCatalog()
   assert.equal(getAdjacentItemSlug(all[0], -1), all[all.length - 1])
   assert.equal(getAdjacentItemSlug(all[all.length - 1], 1), all[0])
@@ -302,16 +296,9 @@ test('prev / next / random walk the curated catalog and category subsets', () =>
   assert.equal(getAdjacentItemSlug('tm01', 1), all[0])
   assert.equal(getAdjacentItemSlug(null, -1), all[all.length - 1])
 
-  const balls = getCuratedCatalog('balls')
-  assert.ok(balls.includes('beast-ball') && !balls.includes('leftovers'))
-  assert.equal(
-    getAdjacentItemSlug(balls[0], -1, 'balls'),
-    balls[balls.length - 1],
-  )
-  assert.equal(getAdjacentItemSlug('leftovers', 1, 'balls'), balls[0])
   for (let i = 0; i < 20; i++) {
-    const pick = getRandomItemSlug('oran-berry', 'berries', () => i / 20)
-    assert.ok(getCuratedCatalog('berries').includes(pick))
+    const pick = getRandomItemSlug('oran-berry', () => i / 20)
+    assert.ok(all.includes(pick))
     assert.notEqual(pick, 'oran-berry')
   }
   assert.ok(all.includes(getRandomItemSlug(null)))
@@ -410,17 +397,23 @@ const { ITEM_FORM_CHANGES, getItemEvolutions, getPokemonSpriteId } =
 const hasPair = (slug, from, to) =>
   getItemEvolutions(slug).some(([a, b]) => a === from && b === to)
 
-test('category browsing lists only curated items of that category', () => {
-  for (const category of ITEM_CATEGORIES) {
-    const list = getCuratedCatalog(category)
-    assert.ok(list.length > 0, category)
-    for (const slug of list) {
-      assert.ok(getCuratedCatalog().includes(slug), slug)
-      assert.ok(getLocalItem(slug).names.en, slug)
+test('quick picks are 6 distinct curated slugs with sprites', () => {
+  const all = getCuratedCatalog()
+  const noSprite = ['damprock', 'heatrock', 'smoothrock', 'icyrock']
+  for (const slug of noSprite) assert.ok(all.includes(slug), slug)
+  const seen = new Set()
+  for (let run = 0; run < 30; run++) {
+    const picks = getRandomQuickPicks()
+    assert.equal(picks.length, 6)
+    assert.equal(new Set(picks).size, 6)
+    for (const slug of picks) {
+      assert.ok(all.includes(slug), slug)
+      assert.ok(!noSprite.includes(slug), slug)
     }
+    seen.add(picks.join(','))
   }
-  assert.ok(getCuratedCatalog('healing').includes('antidote'))
-  assert.ok(!getCuratedCatalog('healing').includes('master-ball'))
+  // Different draws should not always return the same set
+  assert.ok(seen.size > 1)
 })
 
 test('evolution stones list all standard evolutions with known slugs', () => {
