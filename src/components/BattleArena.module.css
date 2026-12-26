@@ -2108,9 +2108,18 @@
   }
 }
 
+/* Start Battle with the badge rule note in the empty space beside it */
+.startRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 14px;
+}
+
 /* Short note about which teams can earn badges */
 .badgeRuleNote {
-  margin: 0.3rem 0 0;
+  flex: 1 1 220px;
+  margin: 0;
   font-size: 0.72rem;
   line-height: 1.35;
   color: var(--dex-screen-muted);
