@@ -2,6 +2,7 @@ import { isGmaxEligible, resolveBattleForm } from './battleForms'
 import { DEFAULT_EDITION, normalizeEdition } from './editions'
 import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
 import { LEGACY_KEYS, STORAGE_KEYS, readStorage } from './storageKeys'
+import { clampQuantity } from './trainingPlan'
 
 /*
  * Team schema v1 (shaped so it maps cleanly onto @pkmn/sim sets later):
@@ -206,6 +207,24 @@ export function normalizeTrainingPlan(rawPlan) {
           : null,
       done: Boolean(s.done),
     })
+    // Optional fields: learned / forgotten move slugs and stacked item count (kept only when set)
+    const step = steps[steps.length - 1]
+    if (
+      (s.kind === 'levelMove' || s.kind === 'tm') &&
+      typeof s.move === 'string' &&
+      s.move
+    )
+      step.move = s.move
+    if (
+      s.kind === 'levelMove' &&
+      typeof s.forgetMove === 'string' &&
+      s.forgetMove
+    )
+      step.forgetMove = s.forgetMove
+    if (s.kind === 'item') {
+      const quantity = clampQuantity(s.quantity)
+      if (quantity > 1) step.quantity = quantity
+    }
     if (steps.length >= MAX_TRAINING_STEPS) break
   }
   return steps

@@ -1769,3 +1769,80 @@ ul.detectedSummary {
   appearance: none;
   margin: 0;
 }
+
+/* Round ? button that opens the competitive stats legend */
+.statsLegendRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.statsLegendBtn {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0 0 0.3rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--dex-screen-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.statsLegendBtn[aria-expanded='true'] {
+  border-color: var(--dex-screen-ink);
+  background: var(--dex-screen-ink);
+  color: #ffffff;
+}
+
+.statsLegend {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.4rem 0 0.5rem;
+  padding: 0.45rem 0.6rem 0.45rem 1.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+/* Quantity stepper for stacked item steps in the training plan */
+.qtyStepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.qtyStepper input {
+  width: 3.6rem;
+  min-width: 0;
+  padding: 0.4rem 0.3rem;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: inherit;
+  text-align: center;
+}
+
+.qtyStepper button {
+  min-width: 2.2rem;
+}
+
+@media (pointer: coarse) {
+  .statsLegendBtn {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .qtyStepper input {
+    min-height: 40px;
+  }
+}
+
+.stepQty {
+  white-space: nowrap;
+}

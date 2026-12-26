@@ -19,6 +19,13 @@ import {
   getEditionLearnset,
 } from '../services/trainingData'
 import { formatEvolutionTriggers } from '../utils/evolutionFormat'
+import {
+  MAX_STEP_QUANTITY,
+  clampQuantity,
+  expectedKnownMoves,
+  stepForgottenMove,
+} from '../services/trainingPlan'
+import { getMoveDisplayName } from '../services/nameSearch'
 import { getMoveNames, moveMatchesQuery } from '../services/nameSearch'
 import styles from './TeamLab.module.css'
 
@@ -52,6 +59,7 @@ export function TrainingPlanDialog({
   const [label, setLabel] = useState('')
   const [level, setLevel] = useState('')
   const [forgetMove, setForgetMove] = useState('')
+  const [quantity, setQuantity] = useState('1')
   const [includeEvolved, setIncludeEvolved] = useState(false)
   const [pickedOption, setPickedOption] = useState(null)
 
@@ -68,7 +76,7 @@ export function TrainingPlanDialog({
   const [evolvedMovesBySlug, setEvolvedMovesBySlug] = useState({})
 
   const tp = t.training
-  const steps = member.trainingPlan ?? []
+  const steps = useMemo(() => member.trainingPlan ?? [], [member.trainingPlan])
   const doneCount = steps.filter((s) => s.done).length
   const atCap = steps.length >= MAX_TRAINING_STEPS
 
@@ -350,18 +358,34 @@ export function TrainingPlanDialog({
 
   const setSteps = (next) => onUpdate(member.uid, { trainingPlan: next })
 
+  // Moves the Pokémon should know once every planned step so far is done
+  const knownMoves = useMemo(
+    () => expectedKnownMoves(member.moves, steps),
+    [member.moves, steps],
+  )
+
+  // Step text in the list: forgotten move and stacked item count shown from stored fields
+  function stepText(step) {
+    const forgotten = stepForgottenMove(step)
+    return (
+      <>
+        {step.label}
+        {step.forgetMove && forgotten
+          ? ` · ${tp.forgetTemplate.replace(
+              '{forget}',
+              getMoveDisplayName(forgotten, lang),
+            )}`
+          : null}
+        {/* Kept together so narrow screens never split "×" from the count */}
+        {step.kind === 'item' && step.quantity > 1 ? (
+          <span className={styles.stepQty}> × {step.quantity}</span>
+        ) : null}
+      </>
+    )
+  }
+
   function buildStepLabel(rawClean) {
     if (kind === 'levelMove' && pickedOption?.fillValue === rawClean) {
-      if (forgetMove) {
-        const forgetDetail = moveDetails[forgetMove]
-        const forgetName =
-          forgetDetail?.names?.[lang] ||
-          forgetDetail?.names?.en ||
-          formatSlug(forgetMove)
-        return tp.learnForgetTemplate
-          .replace('{move}', rawClean)
-          .replace('{forget}', forgetName)
-      }
       return tp.learnTemplate.replace('{move}', rawClean)
     }
     if (kind === 'tm' && pickedOption?.fillValue === rawClean) {
@@ -377,13 +401,26 @@ export function TrainingPlanDialog({
     const stepLevel =
       kind === 'levelMove' && level.trim() !== '' ? clampLevel(level) : null
     const finalLabel = buildStepLabel(clean).slice(0, 120)
-    setSteps([
-      ...steps,
-      { id: makeId(), kind, label: finalLabel, level: stepLevel, done: false },
-    ])
+    const step = {
+      id: makeId(),
+      kind,
+      label: finalLabel,
+      level: stepLevel,
+      done: false,
+    }
+    // Remember the taught move slug so later steps know which moves it has
+    const learned =
+      pickedOption?.fillValue === clean ? pickedOption.move?.slug : null
+    if (learned && (kind === 'levelMove' || kind === 'tm')) step.move = learned
+    if (kind === 'levelMove' && forgetMove && knownMoves.includes(forgetMove))
+      step.forgetMove = forgetMove
+    const qty = clampQuantity(quantity)
+    if (kind === 'item' && qty > 1) step.quantity = qty
+    setSteps([...steps, step])
     setLabel('')
     setLevel('')
     setForgetMove('')
+    setQuantity('1')
     setPickedOption(null)
     setDropdownOpen(false)
   }
@@ -592,28 +629,78 @@ export function TrainingPlanDialog({
               {tp.add}
             </button>
 
-            {kind === 'levelMove' && member.moves.length > 0 ? (
+            {kind === 'levelMove' && knownMoves.length > 0 ? (
               <label className={styles.trainingSubRow}>
                 <span className={styles.fieldLabel}>{tp.forgetMoveLabel}</span>
                 <select
-                  value={forgetMove}
+                  value={knownMoves.includes(forgetMove) ? forgetMove : ''}
                   onChange={(e) => setForgetMove(e.target.value)}
                 >
                   <option value="">{tp.forgetNone}</option>
-                  {member.moves.map((mvSlug) => {
-                    const detail = moveDetails[mvSlug]
-                    const mvName =
-                      detail?.names?.[lang] ||
-                      detail?.names?.en ||
-                      formatSlug(mvSlug)
-                    return (
-                      <option key={mvSlug} value={mvSlug}>
-                        {mvName}
-                      </option>
-                    )
-                  })}
+                  {knownMoves.map((mvSlug) => (
+                    <option key={mvSlug} value={mvSlug}>
+                      {getMoveDisplayName(mvSlug, lang)}
+                    </option>
+                  ))}
                 </select>
               </label>
+            ) : null}
+
+            {kind === 'item' ? (
+              <div className={styles.trainingSubRow}>
+                <span className={styles.fieldLabel}>{tp.quantity}</span>
+                <div className={styles.qtyStepper}>
+                  <button
+                    type="button"
+                    aria-label={tp.quantityLess}
+                    disabled={clampQuantity(quantity) <= 1}
+                    onClick={() =>
+                      setQuantity(String(clampQuantity(quantity) - 1))
+                    }
+                  >
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    min={1}
+                    max={MAX_STEP_QUANTITY}
+                    inputMode="numeric"
+                    aria-label={tp.quantity}
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
+                    onBlur={() => setQuantity(String(clampQuantity(quantity)))}
+                  />
+                  <button
+                    type="button"
+                    aria-label={tp.quantityMore}
+                    disabled={clampQuantity(quantity) >= MAX_STEP_QUANTITY}
+                    onClick={() =>
+                      setQuantity(String(clampQuantity(quantity) + 1))
+                    }
+                  >
+                    +
+                  </button>
+                  {[5, 10].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={clampQuantity(quantity) >= MAX_STEP_QUANTITY}
+                      onClick={() =>
+                        setQuantity(
+                          String(
+                            Math.min(
+                              MAX_STEP_QUANTITY,
+                              clampQuantity(quantity) + n,
+                            ),
+                          ),
+                        )
+                      }
+                    >
+                      +{n}
+                    </button>
+                  ))}
+                </div>
+              </div>
             ) : null}
 
             {(kind === 'levelMove' || kind === 'tm') &&
@@ -670,7 +757,9 @@ export function TrainingPlanDialog({
                     <span className={styles.trainingBadge}>
                       {badgeText(step)}
                     </span>
-                    <span className={styles.trainingLabel}>{step.label}</span>
+                    <span className={styles.trainingLabel}>
+                      {stepText(step)}
+                    </span>
                   </label>
                   <div className={styles.slotActions}>
                     <button

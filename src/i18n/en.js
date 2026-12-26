@@ -191,6 +191,10 @@ export const en = {
     notesPlaceholder: 'Personal notes, e.g. where to catch it or EV spread…',
     hasNotes: 'Has notes',
     fullyEvolved: 'Already fully evolved.',
+    forgetTemplate: 'Forget {forget}',
+    quantity: 'Quantity',
+    quantityLess: 'Decrease quantity',
+    quantityMore: 'Increase quantity',
     forgetMoveLabel: 'Forget move (optional)',
     forgetNone: 'None / open slot',
     includeEvolvedMoves: "Include evolved form's moves",
@@ -343,6 +347,16 @@ export const en = {
     guideStock:
       'Nintendo encrypts console saves and offers no web access, so they cannot connect directly. Enter your team by hand in Team Lab with the Competitive stats controls.',
     competitiveStats: 'Competitive stats',
+    statsLegend: {
+      legend: 'Explain competitive stats',
+      ivs: 'IVs (0–31): innate genetics of each stat. 31 is the best (maximum).',
+      evs: 'EVs (0–252 per stat, 510 total): effort gained by training. Every 4 EVs give about +1 stat at Lv. 100; 252 maxes one stat.',
+      nature:
+        'Nature: raises one stat by 10% and lowers another by 10%, or is neutral.',
+      friendship:
+        'Friendship (0–255): happiness, needed for some evolutions and for moves like Return and Frustration.',
+      tera: 'Tera Type: the type the Pokémon becomes when it Terastallizes.',
+    },
     nature: 'Nature',
     natureDefault: 'Default / Neutral',
     gender: 'Gender',
