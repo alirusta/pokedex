@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMoveDetails } from '../hooks/useTeamPokemonData'
 import {
   getActiveBattleBadge,
@@ -12,6 +12,8 @@ import { MAX_MOVES, clampLevel, spriteUrl } from '../services/teams'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import { TypeIcon } from './TypeIcon'
 import { CompetitiveStats } from './CompetitiveStats'
+import { ItemPickerDialog } from './ItemPickerDialog'
+import { getHeldItemDesc, getHeldItemName } from '../services/nameSearch'
 import styles from './TeamLab.module.css'
 
 /**
@@ -36,7 +38,6 @@ export function TeamSlot({
   onOpenMovePicker,
   onOpenTraining,
 }) {
-  const itemListId = useId()
   const slug = member.formSlug || member.slug
   const entry = getEntryBySlug(slug)
   const name = entry?.names[lang] || entry?.names.en || member.slug
@@ -50,6 +51,7 @@ export function TeamSlot({
   const hasCry = Boolean(info?.cries?.latest || info?.cries?.legacy)
 
   const [draftLevel, setDraftLevel] = useState(null)
+  const [itemPickerOpen, setItemPickerOpen] = useState(false)
 
   // Auto-default ability to the first real PokéAPI ability when none is selected yet
   const abilities = info?.status === 'ok' ? info.abilities : []
@@ -73,6 +75,8 @@ export function TeamSlot({
   const battleBadgeKey = getActiveBattleBadge(member)
   const canGmax = isGmaxEligible(slug)
   const itemSuggestions = useMemo(() => getItemSuggestions(slug), [slug])
+  const itemName = member.item ? getHeldItemName(member.item, lang) : ''
+  const itemDesc = member.item ? getHeldItemDesc(member.item, lang) : ''
 
   function handleLevelChange(e) {
     const raw = e.target.value
@@ -304,19 +308,25 @@ export function TeamSlot({
       </div>
 
       <div className={styles.itemField}>
-        <label className={styles.fieldLabel} htmlFor={`item-${member.uid}`}>
-          {t.lab.heldItem}
-        </label>
+        <span className={styles.fieldLabel}>{t.lab.heldItem}</span>
         <div className={styles.itemInputWrap}>
-          <input
-            id={`item-${member.uid}`}
-            type="text"
-            list={itemListId}
-            maxLength={40}
-            value={member.item}
-            placeholder={t.lab.itemPlaceholder}
-            onChange={(e) => onUpdate(member.uid, { item: e.target.value })}
-          />
+          {/* Opens the searchable item picker (works on touch screens, shows effects) */}
+          <button
+            type="button"
+            className={
+              member.item
+                ? styles.itemBtn
+                : `${styles.itemBtn} ${styles.itemBtnEmpty}`
+            }
+            aria-haspopup="dialog"
+            aria-label={`${t.lab.heldItem}: ${member.item ? itemName : t.lab.itemPlaceholder}`}
+            title={itemDesc || undefined}
+            onClick={() => setItemPickerOpen(true)}
+          >
+            <span className={styles.moveBtnText}>
+              {member.item ? itemName : t.lab.itemPlaceholder}
+            </span>
+          </button>
           {member.item ? (
             <button
               type="button"
@@ -328,11 +338,8 @@ export function TeamSlot({
             </button>
           ) : null}
         </div>
-        <datalist id={itemListId}>
-          {itemSuggestions.map((itemName) => (
-            <option key={itemName} value={itemName} />
-          ))}
-        </datalist>
+        {/* Effect caption stays visible on touch screens, where title tooltips never show */}
+        {itemDesc ? <p className={styles.itemDesc}>{itemDesc}</p> : null}
       </div>
 
       <div className={styles.movesSection}>
@@ -410,6 +417,20 @@ export function TeamSlot({
         ) : null}
       </button>
       <CompetitiveStats member={member} info={info} t={t} onUpdate={onUpdate} />
+      {itemPickerOpen ? (
+        <ItemPickerDialog
+          pokemonName={name}
+          items={itemSuggestions}
+          currentItem={member.item}
+          lang={lang}
+          t={t}
+          onSelect={(item) => {
+            onUpdate(member.uid, { item })
+            setItemPickerOpen(false)
+          }}
+          onClose={() => setItemPickerOpen(false)}
+        />
+      ) : null}
     </li>
   )
 }

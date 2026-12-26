@@ -1,2 +1,4 @@
 dist
 src/data/pokemonIndex.json
+src/data/moveNames.json
+src/data/heldItems.json
