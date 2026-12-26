@@ -153,7 +153,7 @@ function WeatherBurst({ effect }) {
       <svg
         className={styles.sunFlare}
         viewBox="0 0 1000 400"
-        preserveAspectRatio="none"
+        preserveAspectRatio="xMinYMin slice"
         aria-hidden="true"
       >
         <defs>
