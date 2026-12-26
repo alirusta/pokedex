@@ -1,4 +1,4 @@
-import '/workspace/pokedex/tests/vite-compat.mjs'
+import './vite-compat.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 const { loadSim, BattleSession, weatherKeyFromId } =
