@@ -53,6 +53,78 @@
   cursor: pointer;
 }
 
+/* GitHub CTA: dark metallic pill with gold/cyan rim and a periodic diagonal sheen */
+.githubBtn {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.1rem;
+  padding: 0 0.8rem;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(180deg, #334155 0%, #0f172a 55%, #020617 100%) padding-box,
+    linear-gradient(120deg, #fbbf24, #fde68a 35%, #22d3ee 70%, #fbbf24)
+      border-box;
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 1px rgba(251, 191, 36, 0.25),
+    0 0 14px rgba(34, 211, 238, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.githubBtn svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+/* Sheen sweeps across once every few seconds, then rests */
+.githubBtn::after {
+  content: '';
+  position: absolute;
+  inset: -40% -60%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 58%
+  );
+  transform: translateX(-60%);
+  animation: githubSheen 4.5s ease-in-out infinite;
+}
+
+@keyframes githubSheen {
+  0%,
+  55% {
+    transform: translateX(-60%);
+  }
+  85%,
+  100% {
+    transform: translateX(60%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .githubBtn:hover {
+    color: #fde68a;
+  }
+}
+
+.githubBtn:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
 .modeSwitch,
 .langSwitch {
   display: inline-flex;
@@ -155,7 +227,13 @@
   }
 }
 
+/* 320px phones: tighter pill so the top bar never overflows */
 @media (max-width: 380px) {
+  .githubBtn {
+    padding: 0 0.6rem;
+    font-size: 0.75rem;
+  }
+
   .modeBtn {
     padding: 0.4rem 0.75rem;
   }
@@ -166,6 +244,10 @@
 }
 
 @media (pointer: coarse) {
+  .githubBtn {
+    height: 40px;
+  }
+
   .modeBtn {
     min-width: 40px;
   }
@@ -183,6 +265,11 @@
 
   .modeBtn {
     transition: none;
+  }
+
+  .githubBtn::after {
+    animation: none;
+    opacity: 0;
   }
 }
 

@@ -1,9 +1,6 @@
 export const de = {
-  rotomOverheat: {
-    title: 'Bzzt—immer langsam, Kumpel!',
-    body: 'Whoa, Trainer! Meine Plasma-Schaltkreise laufen heiß—alles okay bei dir? Die Pokémon laufen dir schon nicht weg. Gib mir 5 Sekunden zum Abkühlen!',
-    button: 'Okay, ich mach langsam',
-  },
+  // Header link to the public GitHub repository
+  githubAria: 'Quellcode auf GitHub ansehen',
   legal: {
     fanProject: 'Inoffizielles Fanprojekt',
     close: 'Schließen',
@@ -583,7 +580,8 @@ export const de = {
     },
     vsLabel: 'VS',
     skipIntro: 'Intro überspringen',
-    moveInfoIdle: 'Über eine Attacke fahren für Details.',
+    moveInfoIdle: 'Tippe auf ⓘ oder fahre über eine Attacke für Details.',
+    moveInfoAria: 'Details zu {move} anzeigen',
     accuracyShort: 'Gen.',
     powerShort: 'Stärke',
     priorityShort: 'Prio',
