@@ -97,6 +97,10 @@
   /* Keep the vertical scrollbar off the right edge of the content */
   scrollbar-gutter: stable;
   padding-right: 0.5rem;
+  /* Room for the leftmost pills' borders and 2px selected rings, which the
+     scroll container would otherwise clip */
+  padding-left: 3px;
+  padding-top: 3px;
   scrollbar-width: thin;
 }
 
@@ -203,14 +207,22 @@
   color: var(--dex-screen-muted);
 }
 
-/* Full chart scrolls sideways on narrow screens instead of widening the dialog */
-/* Horizontal scroll only: overflow-y clip stops this box becoming a vertical
-   scroll container, which trapped mouse-wheel scrolling over the chart */
+/* Full chart fits the dialog from 580px up, so no scroll container there:
+   any overflow other than visible would trap vertical mouse-wheel scrolling
+   over the chart in Chromium */
 .chartScroll {
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: clip;
-  overscroll-behavior-x: contain;
+  overflow: visible;
+}
+
+/* Below 580px the chart is wider than the dialog: scroll it sideways */
+@media (max-width: 579px) {
+  .chartScroll {
+    overflow-x: auto;
+    overflow-y: clip;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
 }
 
 .chart {

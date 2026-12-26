@@ -199,3 +199,24 @@
     padding: 0.38rem 0.58rem;
   }
 }
+
+/* Desktop to ultrawide: match the Pokédex shell, compact when closed, wide when open */
+@media (min-width: 1024px) {
+  .shelf {
+    max-width: clamp(560px, 38vw, 630px);
+  }
+
+  .shelfWide {
+    max-width: clamp(630px, 76vw, 1400px);
+  }
+}
+
+.shelf {
+  transition: max-width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf {
+    transition: none;
+  }
+}

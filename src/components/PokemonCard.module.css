@@ -398,3 +398,40 @@
     min-height: 40px;
   }
 }
+
+/* Narrow screens: the lead wrapper is invisible to layout, so the card stays a single column */
+.cardLead {
+  display: contents;
+}
+
+/* Wide screens: sprite side on the left, inspector tabs on the right, less vertical scrolling */
+@media (min-width: 1100px) {
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 1rem 1.25rem;
+  }
+
+  .cardLead {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  /* Give the artwork more presence in the wider left column */
+  .spriteTrigger {
+    min-height: 240px;
+  }
+
+  .spritePixel {
+    width: 210px;
+    height: 210px;
+  }
+
+  .spriteArtwork {
+    width: 230px;
+    height: 230px;
+  }
+}

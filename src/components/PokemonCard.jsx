@@ -324,114 +324,121 @@ export function PokemonCard({
 
   return (
     <article className={styles.card} aria-label={displayName}>
-      <header className={styles.header}>
-        <div className={styles.identity}>
-          <span className={styles.dexNumber}>{dexNumber}</span>
-          <h2 className={styles.name}>{displayName}</h2>
-        </div>
-        {genus && <p className={styles.genus}>{genus}</p>}
+      {/* Lead column on wide screens: identity, actions, forms and sprite stage */}
+      <div className={styles.cardLead}>
+        <header className={styles.header}>
+          <div className={styles.identity}>
+            <span className={styles.dexNumber}>{dexNumber}</span>
+            <h2 className={styles.name}>{displayName}</h2>
+          </div>
+          {genus && <p className={styles.genus}>{genus}</p>}
 
-        <div className={styles.types}>
-          {pokemon.types.map((typeKey) => {
-            const palette = TYPE_COLORS[typeKey] ?? FALLBACK_TYPE_COLOR
-            const label = t.types[typeKey] ?? formatSlug(typeKey)
-            return (
-              <span
-                key={typeKey}
-                className={styles.typePill}
-                style={{ backgroundColor: palette.bg, color: palette.text }}
-              >
-                {label}
-              </span>
-            )
-          })}
-        </div>
-      </header>
+          <div className={styles.types}>
+            {pokemon.types.map((typeKey) => {
+              const palette = TYPE_COLORS[typeKey] ?? FALLBACK_TYPE_COLOR
+              const label = t.types[typeKey] ?? formatSlug(typeKey)
+              return (
+                <span
+                  key={typeKey}
+                  className={styles.typePill}
+                  style={{ backgroundColor: palette.bg, color: palette.text }}
+                >
+                  {label}
+                </span>
+              )
+            })}
+          </div>
+        </header>
 
-      {/* Favorite + quick add to the active Team Lab team */}
-      <div className={styles.quickActions}>
-        <button
-          type="button"
-          className={styles.quickBtn}
-          aria-pressed={isFavorite}
-          onClick={() => onToggleFavorite(pokemon)}
-        >
-          {isFavorite ? '★' : '☆'} {t.lab.favorite}
-        </button>
-        <button
-          type="button"
-          className={styles.quickBtn}
-          onClick={handleAddToTeam}
-        >
-          + {t.lab.team}
-        </button>
-        <span className={styles.quickNote} role="status" aria-live="polite">
-          {teamNote ? t.lab[teamNote] : null}
-        </span>
-      </div>
-
-      {/* Special-form switcher (Mega, Gigantamax, regional forms, etc.) */}
-      {formSwitcherElement}
-
-      {/* Interactive sprite stage + compact controls */}
-      <div
-        className={`${styles.stage} ${isShiny && hasShiny ? styles.stageShiny : ''}`}
-      >
-        {isStageSpriteLoading && (
-          <span className={styles.loadingPill} role="status" aria-live="polite">
-            {t.spriteLoading}
-          </span>
-        )}
-
-        <button
-          ref={expandBtnRef}
-          type="button"
-          className={styles.expandBtn}
-          onClick={() => src && setIsViewerOpen(true)}
-          disabled={!src}
-          aria-label={t.viewerOpenAria}
-          title={t.viewerOpenLabel}
-        >
-          <svg
-            className={styles.expandIcon}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+        {/* Favorite + quick add to the active Team Lab team */}
+        <div className={styles.quickActions}>
+          <button
+            type="button"
+            className={styles.quickBtn}
+            aria-pressed={isFavorite}
+            onClick={() => onToggleFavorite(pokemon)}
           >
-            <polyline points="15 3 21 3 21 9" />
-            <polyline points="9 21 3 21 3 15" />
-            <line x1="21" y1="3" x2="14" y2="10" />
-            <line x1="3" y1="21" x2="10" y2="14" />
-          </svg>
-        </button>
+            {isFavorite ? '★' : '☆'} {t.lab.favorite}
+          </button>
+          <button
+            type="button"
+            className={styles.quickBtn}
+            onClick={handleAddToTeam}
+          >
+            + {t.lab.team}
+          </button>
+          <span className={styles.quickNote} role="status" aria-live="polite">
+            {teamNote ? t.lab[teamNote] : null}
+          </span>
+        </div>
 
-        <button
-          type="button"
-          className={styles.spriteTrigger}
-          onClick={() => src && setIsViewerOpen(true)}
-          disabled={!src}
-          aria-label={t.viewerOpenAria}
-          title={t.viewerOpenLabel}
+        {/* Special-form switcher (Mega, Gigantamax, regional forms, etc.) */}
+        {formSwitcherElement}
+
+        {/* Interactive sprite stage + compact controls */}
+        <div
+          className={`${styles.stage} ${isShiny && hasShiny ? styles.stageShiny : ''}`}
         >
-          {src ? (
-            <img
-              ref={stageImgRef}
-              src={src}
-              alt={spriteAlt}
-              className={`${isHighRes ? styles.spriteArtwork : styles.spritePixel} ${isStageSpriteLoading ? styles.spriteLoading : ''}`}
-              onLoad={handleStageSpriteLoad}
-              onError={handleSpriteError}
-            />
-          ) : (
-            <span className={styles.noSprite}>{t.noSprite}</span>
+          {isStageSpriteLoading && (
+            <span
+              className={styles.loadingPill}
+              role="status"
+              aria-live="polite"
+            >
+              {t.spriteLoading}
+            </span>
           )}
-        </button>
 
-        {stageControlsElement}
+          <button
+            ref={expandBtnRef}
+            type="button"
+            className={styles.expandBtn}
+            onClick={() => src && setIsViewerOpen(true)}
+            disabled={!src}
+            aria-label={t.viewerOpenAria}
+            title={t.viewerOpenLabel}
+          >
+            <svg
+              className={styles.expandIcon}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            className={styles.spriteTrigger}
+            onClick={() => src && setIsViewerOpen(true)}
+            disabled={!src}
+            aria-label={t.viewerOpenAria}
+            title={t.viewerOpenLabel}
+          >
+            {src ? (
+              <img
+                ref={stageImgRef}
+                src={src}
+                alt={spriteAlt}
+                className={`${isHighRes ? styles.spriteArtwork : styles.spritePixel} ${isStageSpriteLoading ? styles.spriteLoading : ''}`}
+                onLoad={handleStageSpriteLoad}
+                onError={handleSpriteError}
+              />
+            ) : (
+              <span className={styles.noSprite}>{t.noSprite}</span>
+            )}
+          </button>
+
+          {stageControlsElement}
+        </div>
       </div>
 
       {/* Lower LCD tabbed inspector: keyed by slug so form changes refresh moves/abilities */}

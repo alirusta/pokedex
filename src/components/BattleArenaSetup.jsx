@@ -245,10 +245,6 @@ function TeamPicker({ side, picker, savedTeams, defeated, format, lang, t }) {
         {isPlayer ? starterGroup : savedGroup}
         <TrainerOptions lang={lang} t={t} defeated={defeated} />
       </select>
-      {/* Explains which P1 teams can earn badges */}
-      {isPlayer && (
-        <p className={styles.badgeRuleNote}>{t.battle.badgeRuleNote}</p>
-      )}
       <TrainerBadge
         side={picker.trainer}
         badgeId={picker.badgeId}
@@ -382,14 +378,18 @@ export function BattleArenaSetup({
         </div>
       </div>
 
-      <button
-        type="button"
-        className={styles.startBtn}
-        disabled={loadingSim}
-        onClick={onStart}
-      >
-        {loadingSim ? t.battle.loadingEngine : t.battle.startBattle}
-      </button>
+      {/* Start button with the badge rule note beside it, so both team cards line up */}
+      <div className={styles.startRow}>
+        <button
+          type="button"
+          className={styles.startBtn}
+          disabled={loadingSim}
+          onClick={onStart}
+        >
+          {loadingSim ? t.battle.loadingEngine : t.battle.startBattle}
+        </button>
+        <p className={styles.badgeRuleNote}>{t.battle.badgeRuleNote}</p>
+      </div>
     </div>
   )
 }

@@ -1846,3 +1846,10 @@ ul.detectedSummary {
 .stepQty {
   white-space: nowrap;
 }
+
+/* Wide desktop to ultrawide: let the lab grow with the viewport, capped at ~1400px */
+@media (min-width: 1369px) {
+  .chassis {
+    max-width: clamp(1040px, 76vw, 1400px);
+  }
+}
