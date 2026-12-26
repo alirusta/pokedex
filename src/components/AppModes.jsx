@@ -4,9 +4,10 @@ import { spriteUrl } from '../services/teams'
 import styles from './AppModes.module.css'
 
 // Collapsible shelf of favorited Pokémon; native <details> handles open/close
-export function FavoritesShelf({ favorites, lang, t, onSelect }) {
+// `wide` follows the open Pokédex shell so the shelf keeps the same width as it
+export function FavoritesShelf({ favorites, lang, t, onSelect, wide = false }) {
   return (
-    <details className={styles.shelf}>
+    <details className={`${styles.shelf} ${wide ? styles.shelfWide : ''}`}>
       <summary>
         ★ {t.lab.favorites} ({favorites.length})
       </summary>

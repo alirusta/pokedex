@@ -24,6 +24,7 @@ import { useTrainerProfile } from './hooks/useTrainerProfile'
 import { downloadText } from './services/download'
 import { decodeTeamParam, exportAllTeamsBackup } from './services/teamShare'
 import modeStyles from './components/AppModes.module.css'
+import { buildDocumentTitle } from './utils/documentTitle'
 
 // Root component: connects language, sound, and Pokémon search state to the
 // Pokédex shell, the autocomplete search bar, and the Pokémon card.
@@ -94,10 +95,9 @@ export function App() {
     scanTimer.current = setTimeout(() => setIsScanning(false), 1200)
   }
 
-  // Keep the tab title and meta description in the active language and Pokémon
-  const pageTitle = pokemon
-    ? `${pokemon.names[lang] || pokemon.slug} (#${String(pokemon.id).padStart(3, '0')}) — Grand Pokédex`
-    : t.seoTitle
+  // Keep the tab title in sync with the active mode, open Pokémon and language;
+  // the meta description follows the active language
+  const pageTitle = buildDocumentTitle({ mode, isOpen, pokemon, lang, t })
   useEffect(() => {
     document.title = pageTitle
     document
@@ -243,6 +243,7 @@ export function App() {
             favorites={store.favorites}
             lang={lang}
             t={t}
+            wide={isOpen}
             onSelect={(slug) => search(slug)}
           />
           <PokedexShell

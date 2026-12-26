@@ -404,14 +404,25 @@
   }
 }
 
-/* Desktop to ultrawide: grow with the viewport, capped so it never gets huge */
+/* Desktop to ultrawide: the closed shell stays compact so the search bar
+   never stretches awkwardly; the open shell widens up to ~1400px */
 @media (min-width: 1024px) {
   .shell {
     max-width: clamp(560px, 38vw, 630px);
   }
+
+  .shell:not(.shellClosed) {
+    max-width: clamp(630px, 76vw, 1400px);
+  }
+}
+
+/* Ease the width change while the bay unfolds (skipped for reduced motion) */
+.shell {
+  transition: max-width 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shell,
   .bay,
   .flap,
   .muteBtn,

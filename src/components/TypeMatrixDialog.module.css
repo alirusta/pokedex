@@ -97,6 +97,10 @@
   /* Keep the vertical scrollbar off the right edge of the content */
   scrollbar-gutter: stable;
   padding-right: 0.5rem;
+  /* Room for the leftmost pills' borders and 2px selected rings, which the
+     scroll container would otherwise clip */
+  padding-left: 3px;
+  padding-top: 3px;
   scrollbar-width: thin;
 }
 
