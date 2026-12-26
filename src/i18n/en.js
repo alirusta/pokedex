@@ -32,7 +32,7 @@ export const en = {
       ],
     },
   },
-  title: '~ GRAND POKÉDEX ~',
+  title: 'GRAND POKÉDEX',
   subtitle: 'Search by name or number',
   seoTitle: 'Grand Pokédex — Search All 1,025 Pokémon, Forms, Sprites & Cries',
   seoDescription:
@@ -425,6 +425,11 @@ export const en = {
     attackShort: 'Atk',
     defendShort: 'Def',
     teamOffense: 'Active team STAB coverage (members hitting 2×)',
+    coverageCovered: 'Hit super-effectively (2×)',
+    coverageGaps: 'Not covered',
+    coverageMembers: '{count} team members hit this type super-effectively',
+    coverageHint:
+      '×N = how many team members hit that type super-effectively with a STAB move.',
   },
   matchups: {
     heading: 'Weaknesses & Advantages',
@@ -621,6 +626,7 @@ export const en = {
     },
     vsLabel: 'VS',
     skipIntro: 'Skip intro',
+    moveInfoIdleHover: 'Hover or focus a move to see its effect.',
     moveInfoIdle: 'Tap ⓘ or hover a move to see its effect.',
     moveInfoAria: 'Show details for {move}',
     accuracyShort: 'Acc',

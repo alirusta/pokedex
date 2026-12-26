@@ -46,7 +46,10 @@ export function PokedexShell({
   }, [isOpen])
 
   return (
-    <main ref={shellRef} className={styles.shell}>
+    <main
+      ref={shellRef}
+      className={`${styles.shell} ${isOpen ? '' : styles.shellClosed}`}
+    >
       <div className={styles.topBar}>
         <div className={styles.hardwareCluster}>
           <RotomLens
@@ -153,7 +156,12 @@ export function PokedexShell({
 
       <div className={styles.body}>
         <header className={styles.header}>
-          <h1 className={styles.title}>{t.title}</h1>
+          <h1 className={styles.title}>
+            {/* Small Poké Ball marks flanking the title, decorative only */}
+            <span className={styles.titleMark} aria-hidden="true" />
+            <span>{t.title}</span>
+            <span className={styles.titleMark} aria-hidden="true" />
+          </h1>
           {!isOpen && <p className={styles.subtitle}>{t.subtitle}</p>}
         </header>
 

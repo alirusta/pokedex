@@ -140,11 +140,35 @@
 }
 
 .title {
-  font-size: clamp(1.2rem, 4.2vw, 1.55rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin: 0;
+  font-size: clamp(1.15rem, 4.2vw, 1.55rem);
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
   color: #ffffff;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* Tiny Poké Ball: white disc, dark band and center button */
+.titleMark {
+  flex: none;
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 50%;
+  border: 1.5px solid rgba(30, 6, 6, 0.7);
+  background:
+    radial-gradient(
+      circle at center,
+      #ffffff 0 14%,
+      #1e293b 16% 27%,
+      transparent 29%
+    ),
+    linear-gradient(180deg, #ffffff 0 42%, #1e293b 42% 58%, #f1f5f9 58% 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .subtitle {
@@ -171,6 +195,11 @@
   );
   border-top: 1px solid rgba(0, 0, 0, 0.45);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Closed: the hinge is the shell's bottom edge, so round it to the shell corners */
+.shellClosed .hinge {
+  border-radius: 0 0 19px 19px;
 }
 
 .hingeNotch {

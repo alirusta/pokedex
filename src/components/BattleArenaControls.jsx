@@ -260,7 +260,13 @@ export function BattleArenaControls({
                       </>
                     ) : (
                       <p className={styles.moveInfoIdle}>
-                        {t.battle.moveInfoIdle}
+                        {/* Desktop hint omits ⓘ, which is hidden for mouse users */}
+                        <span className={styles.moveInfoIdleHover}>
+                          {t.battle.moveInfoIdleHover}
+                        </span>
+                        <span className={styles.moveInfoIdleTap}>
+                          {t.battle.moveInfoIdle}
+                        </span>
                       </p>
                     )}
                   </div>
