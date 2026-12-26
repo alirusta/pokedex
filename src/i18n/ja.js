@@ -1,9 +1,6 @@
 export const ja = {
-  rotomOverheat: {
-    title: 'ビビッ—ちょっと落ち着いて、相棒！',
-    body: 'わわっ、トレーナー！プラズマ回路がオーバーヒート寸前だよ—大丈夫？ポケモンたちは逃げないって！5秒だけクールダウンさせてね。',
-    button: 'わかった、落ち着くよ',
-  },
+  // Header link to the public GitHub repository
+  githubAria: 'GitHubでソースコードを見る',
   legal: {
     fanProject: '非公式ファンプロジェクト',
     close: '閉じる',
@@ -582,7 +579,8 @@ export const ja = {
     },
     vsLabel: 'VS',
     skipIntro: 'イントロをスキップ',
-    moveInfoIdle: 'わざにカーソルを合わせて効果を確認',
+    moveInfoIdle: 'ⓘをタップするか、わざにカーソルを合わせて効果を確認',
+    moveInfoAria: '{move}の詳細を表示',
     accuracyShort: '命中',
     powerShort: '威力',
     priorityShort: '優先度',

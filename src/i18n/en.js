@@ -1,9 +1,6 @@
 export const en = {
-  rotomOverheat: {
-    title: 'Bzzt—take it slow, pal!',
-    body: "Whoa there, Trainer! My plasma circuits are overheating—are you okay? Those Pokémon aren't going anywhere. Give me 5 seconds to cool down!",
-    button: "Okay, I'll chill",
-  },
+  // Header link to the public GitHub repository
+  githubAria: 'View source code on GitHub',
   legal: {
     fanProject: 'Unofficial fan project',
     close: 'Close',
@@ -581,7 +578,8 @@ export const en = {
     },
     vsLabel: 'VS',
     skipIntro: 'Skip intro',
-    moveInfoIdle: 'Hover a move to inspect its effect.',
+    moveInfoIdle: 'Tap ⓘ or hover a move to see its effect.',
+    moveInfoAria: 'Show details for {move}',
     accuracyShort: 'Acc',
     powerShort: 'Pow',
     priorityShort: 'Prio',

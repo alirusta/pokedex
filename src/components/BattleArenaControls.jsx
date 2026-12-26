@@ -79,6 +79,12 @@ export function BattleArenaControls({
   const requestId = battleState.requestId ?? 0
   const activeInspectedIdx =
     inspectedMove?.requestId === requestId ? inspectedMove.idx : null
+  // Desktop hover/focus preview; a pinned ⓘ description stays until unpinned or the turn ends
+  const pinnedActive =
+    inspectedMove?.requestId === requestId && Boolean(inspectedMove.pinned)
+  function previewMove(idx) {
+    if (!pinnedActive) setInspectedMove({ requestId, idx })
+  }
   const inspectedMoveData =
     activeInspectedIdx !== null
       ? (activeReq?.moves?.[activeInspectedIdx] ?? null)
@@ -141,44 +147,68 @@ export function BattleArenaControls({
                             ? t.battle.catSpecial
                             : t.battle.catStatus
                       const isInspected = activeInspectedIdx === idx
+                      const isPinned =
+                        isInspected && Boolean(inspectedMove?.pinned)
                       return (
-                        <button
-                          key={`${m.id}-${idx}`}
-                          type="button"
-                          className={`${styles.moveBtn} ${isInspected ? styles.moveBtnInspected : ''}`}
-                          style={{
-                            background: c.tint,
-                            borderColor: c.border,
-                          }}
-                          disabled={Boolean(m.disabled)}
-                          onMouseEnter={() =>
-                            setInspectedMove({ requestId, idx })
-                          }
-                          onFocus={() => setInspectedMove({ requestId, idx })}
-                          onClick={() => onMove(idx)}
-                        >
-                          <span className={styles.moveName}>{m.move}</span>
-                          <span className={styles.moveMeta}>
-                            <span
-                              className={styles.moveType}
-                              style={{
-                                background: c.bg,
-                                color: c.text,
-                              }}
-                            >
-                              {t.types[m.type] || m.type}
-                            </span>
-                            <span className={styles.moveStats}>
-                              {catLabel}
-                              {m.basePower ? ` ${m.basePower}` : ''}
-                            </span>
-                            {m.pp !== undefined && (
-                              <span className={styles.movePp}>
-                                {t.battle.pp} {m.pp}/{m.maxpp}
+                        // Move button + separate ⓘ button (siblings, so ⓘ never fires the move)
+                        <div key={`${m.id}-${idx}`} className={styles.moveCard}>
+                          <button
+                            type="button"
+                            className={`${styles.moveBtn} ${isInspected ? styles.moveBtnInspected : ''}`}
+                            style={{
+                              background: c.tint,
+                              borderColor: c.border,
+                            }}
+                            disabled={Boolean(m.disabled)}
+                            onMouseEnter={() => previewMove(idx)}
+                            onFocus={() => previewMove(idx)}
+                            onClick={() => onMove(idx)}
+                          >
+                            <span className={styles.moveName}>{m.move}</span>
+                            <span className={styles.moveMeta}>
+                              <span
+                                className={styles.moveType}
+                                style={{
+                                  background: c.bg,
+                                  color: c.text,
+                                }}
+                              >
+                                {t.types[m.type] || m.type}
                               </span>
+                              <span className={styles.moveStats}>
+                                {catLabel}
+                                {m.basePower ? ` ${m.basePower}` : ''}
+                              </span>
+                              {m.pp !== undefined && (
+                                <span className={styles.movePp}>
+                                  {t.battle.pp} {m.pp}/{m.maxpp}
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            className={`${styles.moveInfoBtn} ${isPinned ? styles.moveInfoBtnPinned : ''}`}
+                            aria-pressed={isPinned}
+                            aria-label={t.battle.moveInfoAria.replace(
+                              '{move}',
+                              m.move,
                             )}
-                          </span>
-                        </button>
+                            title={t.battle.moveInfoAria.replace(
+                              '{move}',
+                              m.move,
+                            )}
+                            onClick={() =>
+                              setInspectedMove(
+                                isPinned
+                                  ? null
+                                  : { requestId, idx, pinned: true },
+                              )
+                            }
+                          >
+                            <span aria-hidden="true">ⓘ</span>
+                          </button>
+                        </div>
                       )
                     })}
                   </div>
@@ -191,6 +221,17 @@ export function BattleArenaControls({
                             {inspectedMoveData.move}
                           </strong>
                           <span className={styles.moveInfoChips}>
+                            <span className={styles.moveInfoChip}>
+                              {t.types[inspectedMoveData.type] ||
+                                inspectedMoveData.type}
+                            </span>
+                            <span className={styles.moveInfoChip}>
+                              {inspectedMoveData.category === 'Physical'
+                                ? t.battle.catPhysical
+                                : inspectedMoveData.category === 'Special'
+                                  ? t.battle.catSpecial
+                                  : t.battle.catStatus}
+                            </span>
                             {inspectedMoveData.basePower > 0 && (
                               <span className={styles.moveInfoChip}>
                                 {t.battle.powerShort}{' '}

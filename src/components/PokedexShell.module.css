@@ -35,6 +35,35 @@
   );
 }
 
+/* Touch devices: gentle ambient sheen sweeping across the red bezel */
+.shell[data-touch-sheen]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.09) 50%,
+    transparent 62%
+  );
+  background-size: 260% 100%;
+  animation: bezelAmbientSheen 9s ease-in-out infinite;
+}
+
+@keyframes bezelAmbientSheen {
+  0%,
+  20% {
+    background-position: 130% 0;
+  }
+  70%,
+  100% {
+    background-position: -30% 0;
+  }
+}
+
 /* Top hardware housing: camera lens, status LEDs, sound toggle, and language switch */
 .topBar {
   position: relative;
@@ -361,7 +390,8 @@
     transition: none;
   }
 
-  .shell::before {
+  .shell::before,
+  .shell[data-touch-sheen]::after {
     display: none;
   }
 }

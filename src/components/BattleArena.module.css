@@ -1241,6 +1241,49 @@
   color: #ffffff;
 }
 
+/* Move card holds the move button and its ⓘ info button side by side */
+.moveCard {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.moveCard .moveBtn {
+  flex: 1;
+  padding-right: 2.6rem;
+}
+
+.moveInfoBtn {
+  position: absolute;
+  top: 50%;
+  right: 0.3rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(15, 23, 42, 0.35);
+  background: rgba(255, 255, 255, 0.75);
+  color: #0f172a;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.moveInfoBtnPinned {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #f8fafc;
+}
+
+.moveInfoBtn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
 .moveGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1532,6 +1575,15 @@
 }
 
 @media (pointer: coarse) {
+  .moveInfoBtn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .moveCard .moveBtn {
+    padding-right: 3.1rem;
+  }
+
   .segBtn,
   .toolBtn,
   .speedBtn,

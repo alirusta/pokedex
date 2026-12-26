@@ -1,18 +1,22 @@
 import { useEffect } from 'react'
 
-// Subtle cursor specular sheen + opposite-side drop shadow on red Rotom bezels
+// Subtle specular sheen + opposite-side drop shadow on the red Rotom bezel.
+// Desktop follows the cursor; touch devices get a finger-tracked spot plus a gentle ambient sweep (CSS).
 export function useBezelLight(ref) {
   useEffect(() => {
-    if (
-      !window.matchMedia('(hover: hover) and (pointer: fine)').matches ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return
-    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const finePointer = window.matchMedia(
+      '(hover: hover) and (pointer: fine)',
+    ).matches
+    const shell = ref.current
+    if (!finePointer) shell?.setAttribute('data-touch-sheen', '')
 
     let rafId = null
     let lastX = 0
     let lastY = 0
+    // Touch: only track while a finger is down
+    const activePointers = new Set()
 
     function applyLight() {
       rafId = null
@@ -41,12 +45,28 @@ export function useBezelLight(ref) {
       el.style.setProperty('--shadow-y', `${sy}px`)
     }
 
-    function handleMove(event) {
-      lastX = event.clientX
-      lastY = event.clientY
+    function scheduleLight() {
       if (rafId === null) {
         rafId = requestAnimationFrame(applyLight)
       }
+    }
+
+    function handleMove(event) {
+      if (!finePointer) {
+        if (event.pointerType === 'mouse') return
+        if (!activePointers.has(event.pointerId)) return
+      }
+      lastX = event.clientX
+      lastY = event.clientY
+      scheduleLight()
+    }
+
+    function handleDown(event) {
+      if (event.pointerType === 'mouse') return
+      activePointers.add(event.pointerId)
+      lastX = event.clientX
+      lastY = event.clientY
+      scheduleLight()
     }
 
     function handleReset() {
@@ -61,14 +81,30 @@ export function useBezelLight(ref) {
       el.style.setProperty('--shadow-y', '20px')
     }
 
+    // Finger lifted or the gesture turned into a scroll: fade the spot back out
+    function handleUp(event) {
+      activePointers.delete(event.pointerId)
+      if (activePointers.size === 0) handleReset()
+    }
+
     document.addEventListener('pointermove', handleMove, { passive: true })
-    document.documentElement.addEventListener('pointerleave', handleReset)
+    if (finePointer) {
+      document.documentElement.addEventListener('pointerleave', handleReset)
+    } else {
+      document.addEventListener('pointerdown', handleDown, { passive: true })
+      document.addEventListener('pointerup', handleUp, { passive: true })
+      document.addEventListener('pointercancel', handleUp, { passive: true })
+    }
     window.addEventListener('blur', handleReset)
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId)
       document.removeEventListener('pointermove', handleMove)
       document.documentElement.removeEventListener('pointerleave', handleReset)
+      document.removeEventListener('pointerdown', handleDown)
+      document.removeEventListener('pointerup', handleUp)
+      document.removeEventListener('pointercancel', handleUp)
       window.removeEventListener('blur', handleReset)
+      shell?.removeAttribute('data-touch-sheen')
     }
   }, [ref])
 }
