@@ -95,7 +95,13 @@ export function MatchupRows({ matchups, t, showStab = true }) {
  * Compact weaknesses, resistances/immunities and STAB advantages
  * for one Pokémon, shown in the Pokédex overview and each Team Lab slot.
  */
-export function PokemonMatchups({ types, abilitySlug = null, t, idPrefix }) {
+export function PokemonMatchups({
+  types,
+  abilitySlug = null,
+  t,
+  idPrefix,
+  hideHeading = false,
+}) {
   const matchups = useMemo(
     () => getPokemonMatchups(types, abilitySlug),
     [types, abilitySlug],
@@ -104,11 +110,14 @@ export function PokemonMatchups({ types, abilitySlug = null, t, idPrefix }) {
   return (
     <section
       className={styles.matchups}
-      aria-labelledby={idPrefix + '-matchups'}
+      aria-labelledby={hideHeading ? undefined : idPrefix + '-matchups'}
+      aria-label={hideHeading ? t.matchups.heading : undefined}
     >
-      <h3 id={idPrefix + '-matchups'} className={styles.title}>
-        {t.matchups.heading}
-      </h3>
+      {!hideHeading && (
+        <h3 id={idPrefix + '-matchups'} className={styles.title}>
+          {t.matchups.heading}
+        </h3>
+      )}
       <MatchupRows matchups={matchups} t={t} />
     </section>
   )

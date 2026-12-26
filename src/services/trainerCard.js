@@ -197,9 +197,11 @@ export function saveTrainerName(card, name) {
 }
 
 // Returns { card, event } where event is { trainerId, isNew, wins } | null
+// awardBadge=false (preset, random or trainer team on the player side) still
+// counts the win/loss but never adds a badge
 export function recordBattleResult(
   card,
-  { winner, opponentTrainerId, format },
+  { winner, opponentTrainerId, format, awardBadge = true },
 ) {
   const next = { ...card, defeated: { ...card.defeated } }
   let event = null
@@ -207,7 +209,11 @@ export function recordBattleResult(
     next.wins += 1
     next.currentStreak += 1
     next.bestStreak = Math.max(next.bestStreak, next.currentStreak)
-    if (opponentTrainerId && Object.hasOwn(BADGE_META, opponentTrainerId)) {
+    if (
+      awardBadge &&
+      opponentTrainerId &&
+      Object.hasOwn(BADGE_META, opponentTrainerId)
+    ) {
       const prev = next.defeated[opponentTrainerId]
       const fmt = format === '1v1' ? '1v1' : '6v6'
       next.defeated[opponentTrainerId] = {

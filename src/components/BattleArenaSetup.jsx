@@ -202,7 +202,11 @@ function TeamPicker({ side, picker, savedTeams, defeated, format, lang, t }) {
   const isPlayer = side === 'p1'
   const { team, random } = picker
   const savedGroup = savedTeams.length > 0 && (
-    <optgroup label={t.battle.savedTeamsGroup}>
+    <optgroup
+      label={
+        isPlayer ? t.battle.savedTeamsGroupBadges : t.battle.savedTeamsGroup
+      }
+    >
       {savedTeams.map((tm) => (
         <option key={tm.id} value={tm.id}>
           {tm.name} ({tm.members.length})
@@ -211,7 +215,13 @@ function TeamPicker({ side, picker, savedTeams, defeated, format, lang, t }) {
     </optgroup>
   )
   const starterGroup = (
-    <optgroup label={t.battle.starterTeamsGroup}>
+    <optgroup
+      label={
+        isPlayer
+          ? t.battle.starterTeamsGroupPractice
+          : t.battle.starterTeamsGroup
+      }
+    >
       {STARTER_TEAMS.map((preset) => (
         <option key={preset.id} value={preset.id}>
           {preset.names[lang] || preset.names.en}
@@ -235,6 +245,10 @@ function TeamPicker({ side, picker, savedTeams, defeated, format, lang, t }) {
         {isPlayer ? starterGroup : savedGroup}
         <TrainerOptions lang={lang} t={t} defeated={defeated} />
       </select>
+      {/* Explains which P1 teams can earn badges */}
+      {isPlayer && (
+        <p className={styles.badgeRuleNote}>{t.battle.badgeRuleNote}</p>
+      )}
       <TrainerBadge
         side={picker.trainer}
         badgeId={picker.badgeId}
