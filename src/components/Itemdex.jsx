@@ -328,31 +328,14 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
           />
         )}
         {item.heldBy.length > 0 && (
-          <section>
-            <h3 className={styles.heading}>{ix.heldBy}</h3>
-            <ul className={styles.chips}>
-              {item.heldBy.map((mon) => (
-                <li key={mon.slug}>
-                  <button
-                    type="button"
-                    className={styles.holderChip}
-                    onClick={() => onSelectPokemon(mon.slug)}
-                    aria-label={ix.viewPokemon.replace(
-                      '{name}',
-                      mon.names[lang] || mon.names.en,
-                    )}
-                  >
-                    {mon.names[lang] || mon.names.en}
-                  </button>
-                </li>
-              ))}
-              {item.heldByMore > 0 && (
-                <li className={styles.more}>
-                  {ix.moreHolders.replace('{count}', item.heldByMore)}
-                </li>
-              )}
-            </ul>
-          </section>
+          // Keyed by item so the expanded holder list resets when switching items
+          <HeldBySection
+            key={item.slug}
+            holders={item.heldBy}
+            lang={lang}
+            ix={ix}
+            onSelectPokemon={onSelectPokemon}
+          />
         )}
       </div>
     </article>
@@ -432,6 +415,48 @@ function EvolvesSection({ evolutions, lang, ix, onSelectPokemon }) {
       >
         <div className={styles.evoPanelInner}>{list}</div>
       </div>
+    </section>
+  )
+}
+
+// Wild holder chips: show every holder directly up to 10; longer lists expand on "+N more"
+function HeldBySection({ holders, lang, ix, onSelectPokemon }) {
+  const [expanded, setExpanded] = useState(false)
+  const shouldCollapse = holders.length > 10 && !expanded
+  const visible = shouldCollapse ? holders.slice(0, 8) : holders
+  const hiddenCount = holders.length - visible.length
+
+  return (
+    <section>
+      <h3 className={styles.heading}>{ix.heldBy}</h3>
+      <ul className={styles.chips}>
+        {visible.map((mon) => (
+          <li key={mon.slug}>
+            <button
+              type="button"
+              className={styles.holderChip}
+              onClick={() => onSelectPokemon(mon.slug)}
+              aria-label={ix.viewPokemon.replace(
+                '{name}',
+                mon.names[lang] || mon.names.en,
+              )}
+            >
+              {mon.names[lang] || mon.names.en}
+            </button>
+          </li>
+        ))}
+        {hiddenCount > 0 && (
+          <li>
+            <button
+              type="button"
+              className={styles.moreBtn}
+              onClick={() => setExpanded(true)}
+            >
+              {ix.moreHolders.replace('{count}', hiddenCount)}
+            </button>
+          </li>
+        )}
+      </ul>
     </section>
   )
 }

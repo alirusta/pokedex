@@ -347,8 +347,6 @@ function pickCost(data) {
   return null
 }
 
-const HELD_BY_LIMIT = 8
-
 /**
  * Normalizes a PokéAPI item payload into a language-independent detail object.
  * Missing sprite, cost, flavor text or lists become safe empty values.
@@ -416,8 +414,7 @@ export function normalizeItemData(data, slugHint) {
           ja: local.desc.ja || local.desc.en,
         }
       : { en: apiEffect, de: apiEffect, ja: apiEffect },
-    heldBy: heldAll.slice(0, HELD_BY_LIMIT),
-    heldByMore: Math.max(0, heldAll.length - HELD_BY_LIMIT),
+    heldBy: heldAll,
     machines: Array.isArray(data?.machines) ? data.machines : [],
     teaches: null,
   }
