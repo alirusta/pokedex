@@ -460,6 +460,7 @@ export const de = {
     effect: 'Effekt',
     heldBy: 'Von wilden Pokémon getragen',
     moreHolders: '+{count} weitere',
+    lessHolders: 'Weniger anzeigen',
     viewPokemon: '{name} im Pokédex ansehen',
     notSold: 'Nicht käuflich',
     noItemDescription:

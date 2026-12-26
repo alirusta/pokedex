@@ -419,19 +419,64 @@ function EvolvesSection({ evolutions, lang, ix, onSelectPokemon }) {
   )
 }
 
-// Wild holder chips: show every holder directly up to 10; longer lists expand on "+N more"
+// Wild holder chips: fits on 1 row by measuring chip positions; "+X more" toggles the rest
 function HeldBySection({ holders, lang, ix, onSelectPokemon }) {
   const [expanded, setExpanded] = useState(false)
-  const shouldCollapse = holders.length > 10 && !expanded
-  const visible = shouldCollapse ? holders.slice(0, 8) : holders
-  const hiddenCount = holders.length - visible.length
+  const [rowCap, setRowCap] = useState(holders.length)
+  const listRef = useRef(null)
+
+  // Measure how many chips fit on the first row alongside the "+X more" toggle button
+  useLayoutEffect(() => {
+    const ul = listRef.current
+    if (!ul || expanded) return
+
+    function measure() {
+      const items = Array.from(ul.querySelectorAll('[data-holder-chip]'))
+      if (items.length === 0) return
+      // Temporarily show all chips to measure natural row 1 layout
+      items.forEach((el) => {
+        el.style.display = ''
+      })
+      const firstTop = items[0].offsetTop
+      const overflowIdx = items.findIndex((el) => el.offsetTop > firstTop + 2)
+      if (overflowIdx === -1) {
+        setRowCap(holders.length)
+        return
+      }
+      // Reserve space on row 1 for the "+X more" pill (~92px including gap)
+      const listRight = ul.getBoundingClientRect().right
+      let cap = overflowIdx
+      while (cap > 1) {
+        const lastRect = items[cap - 1].getBoundingClientRect()
+        if (lastRect.right + 92 <= listRight) break
+        cap -= 1
+      }
+      setRowCap(Math.max(1, cap))
+    }
+
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(ul)
+    return () => ro.disconnect()
+  }, [holders, lang, expanded])
+
+  const isCollapsed = !expanded && rowCap < holders.length
+  const hiddenCount = isCollapsed ? holders.length - rowCap : 0
+  const showToggle = hiddenCount > 0 || (expanded && rowCap < holders.length)
 
   return (
     <section>
       <h3 className={styles.heading}>{ix.heldBy}</h3>
-      <ul className={styles.chips}>
-        {visible.map((mon) => (
-          <li key={mon.slug}>
+      <ul ref={listRef} className={styles.chips}>
+        {holders.map((mon, idx) => (
+          <li
+            key={mon.slug}
+            data-holder-chip=""
+            style={
+              isCollapsed && idx >= rowCap ? { display: 'none' } : undefined
+            }
+          >
             <button
               type="button"
               className={styles.holderChip}
@@ -445,14 +490,17 @@ function HeldBySection({ holders, lang, ix, onSelectPokemon }) {
             </button>
           </li>
         ))}
-        {hiddenCount > 0 && (
+        {showToggle && (
           <li>
             <button
               type="button"
               className={styles.moreBtn}
-              onClick={() => setExpanded(true)}
+              aria-expanded={expanded}
+              onClick={() => setExpanded((v) => !v)}
             >
-              {ix.moreHolders.replace('{count}', hiddenCount)}
+              {expanded
+                ? ix.lessHolders
+                : ix.moreHolders.replace('{count}', hiddenCount)}
             </button>
           </li>
         )}
