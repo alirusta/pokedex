@@ -7,6 +7,7 @@ export const ITEM_EVOLUTIONS = {
   'fire-stone': [
     ['vulpix', 'ninetales'],
     ['growlithe', 'arcanine'],
+    ['growlithe-hisui', 'arcanine-hisui'],
     ['eevee', 'flareon'],
     ['pansear', 'simisear'],
     ['capsakid', 'scovillain'],
@@ -21,13 +22,23 @@ export const ITEM_EVOLUTIONS = {
   ],
   'thunder-stone': [
     ['pikachu', 'raichu'],
+    // In Alola, Pikachu becomes Alolan Raichu
+    ['pikachu', 'raichu-alola'],
     ['eevee', 'jolteon'],
     ['eelektrik', 'eelektross'],
+    ['magneton', 'magnezone'],
+    ['nosepass', 'probopass'],
+    ['charjabug', 'vikavolt'],
+    ['tadbulb', 'bellibolt'],
   ],
   'leaf-stone': [
     ['gloom', 'vileplume'],
     ['weepinbell', 'victreebel'],
     ['exeggcute', 'exeggutor'],
+    // In Alola, Exeggcute becomes Alolan Exeggutor
+    ['exeggcute', 'exeggutor-alola'],
+    ['eevee', 'leafeon'],
+    ['voltorb-hisui', 'electrode-hisui'],
     ['nuzleaf', 'shiftry'],
     ['pansage', 'simisage'],
   ],
@@ -44,6 +55,8 @@ export const ITEM_EVOLUTIONS = {
     ['sunkern', 'sunflora'],
     ['cottonee', 'whimsicott'],
     ['petilil', 'lilligant'],
+    // In Hisui, Petilil becomes Hisuian Lilligant
+    ['petilil', 'lilligant-hisui'],
     ['helioptile', 'heliolisk'],
   ],
   'shiny-stone': [
@@ -68,6 +81,7 @@ export const ITEM_EVOLUTIONS = {
     ['darumaka-galar', 'darmanitan-galar-standard'],
     ['crabrawler', 'crabominable'],
     ['vulpix-alola', 'ninetales-alola'],
+    ['cetoddle', 'cetitan'],
   ],
   'kings-rock': [
     ['poliwhirl', 'politoed'],
@@ -83,7 +97,10 @@ export const ITEM_EVOLUTIONS = {
   protector: [['rhydon', 'rhyperior']],
   electirizer: [['electabuzz', 'electivire']],
   magmarizer: [['magmar', 'magmortar']],
-  'razor-claw': [['sneasel', 'weavile']],
+  'razor-claw': [
+    ['sneasel', 'weavile'],
+    ['sneasel-hisui', 'sneasler'],
+  ],
   'razor-fang': [['gligar', 'gliscor']],
   'prism-scale': [['feebas', 'milotic']],
   'oval-stone': [['happiny', 'chansey']],
@@ -92,9 +109,9 @@ export const ITEM_EVOLUTIONS = {
   'reaper-cloth': [['dusclops', 'dusknoir']],
   'deep-sea-tooth': [['clamperl', 'huntail']],
   'deep-sea-scale': [['clamperl', 'gorebyss']],
-  'sweet-apple': [['applin', 'flapple']],
-  'tart-apple': [['applin', 'appletun']],
-  'syrupy-apple': [['dipplin', 'hydrapple']],
+  'sweet-apple': [['applin', 'appletun']],
+  'tart-apple': [['applin', 'flapple']],
+  'syrupy-apple': [['applin', 'dipplin']],
   'cracked-pot': [['sinistea', 'polteageist']],
   'chipped-pot': [['sinistea', 'polteageist']],
   'auspicious-armor': [['charcadet', 'armarouge']],
@@ -107,6 +124,28 @@ export const ITEM_EVOLUTIONS = {
     ['machoke', 'machamp'],
     ['graveler', 'golem'],
     ['haunter', 'gengar'],
+  ],
+  // Gen 8 / 9 evolution items
+  'galarica-cuff': [['slowpoke-galar', 'slowbro-galar']],
+  'galarica-wreath': [['slowpoke-galar', 'slowking-galar']],
+  'unremarkable-teacup': [['poltchageist', 'sinistcha']],
+  'masterpiece-teacup': [['poltchageist', 'sinistcha']],
+  'scroll-of-darkness': [['kubfu', 'urshifu-single-strike']],
+  'scroll-of-waters': [['kubfu', 'urshifu-rapid-strike']],
+  'leaders-crest': [['bisharp', 'kingambit']],
+  // Link Trade pseudo-item: every evolution that happens by trading without a held item
+  'link-trade': [
+    ['kadabra', 'alakazam'],
+    ['machoke', 'machamp'],
+    ['graveler', 'golem'],
+    ['graveler-alola', 'golem-alola'],
+    ['haunter', 'gengar'],
+    ['boldore', 'gigalith'],
+    ['gurdurr', 'conkeldurr'],
+    ['phantump', 'trevenant'],
+    ['pumpkaboo-average', 'gourgeist-average'],
+    ['karrablast', 'escavalier'],
+    ['shelmet', 'accelgor'],
   ],
 }
 
@@ -341,6 +380,20 @@ const FORM_SPRITE_IDS = {
   'sandshrew-alola': 10101,
   'sandslash-alola': 10102,
   'vulpix-alola': 10103,
+  'arcanine-hisui': 10230,
+  'electrode-hisui': 10232,
+  'exeggutor-alola': 10114,
+  'golem-alola': 10111,
+  'graveler-alola': 10110,
+  'growlithe-hisui': 10229,
+  'lilligant-hisui': 10237,
+  'raichu-alola': 10100,
+  'slowbro-galar': 10165,
+  'slowking-galar': 10172,
+  'slowpoke-galar': 10164,
+  'sneasel-hisui': 10235,
+  'urshifu-rapid-strike': 10191,
+  'voltorb-hisui': 10231,
 }
 
 // Evolution or form-change pairs for an item slug, or an empty list

@@ -140,7 +140,68 @@ const CURATED_ITEMS = [
   ['bottle-cap', 'Bottle Cap', 'Silberkronkorken', 'ぎんのおうかん'],
   ['gold-bottle-cap', 'Gold Bottle Cap', 'Goldkronkorken', 'きんのおうかん'],
   ['exp-candy-xl', 'Exp. Candy XL', 'EP-Bonbon XL', 'けいけんアメＸＬ'],
+  // Gen 8 / 9 evolution items
+  ['galarica-cuff', 'Galarica Cuff', 'Galarnuss-Reif', 'ガラナツブレス'],
+  ['galarica-wreath', 'Galarica Wreath', 'Galarnuss-Kranz', 'ガラナツリース'],
+  [
+    'unremarkable-teacup',
+    'Unremarkable Teacup',
+    'Simple Teeschale',
+    'ボンサクのちゃわん',
+  ],
+  [
+    'masterpiece-teacup',
+    'Masterpiece Teacup',
+    'Edle Teeschale',
+    'ケッサクのちゃわん',
+  ],
+  [
+    'scroll-of-darkness',
+    'Scroll of Darkness',
+    'Unlicht-Schriftrolle',
+    'あくのかけじく',
+  ],
+  [
+    'scroll-of-waters',
+    'Scroll of Waters',
+    'Wasser-Schriftrolle',
+    'みずのかけじく',
+  ],
+  ['leaders-crest', 'Leader’s Crest', 'Anführersymbol', 'かしらのしるし'],
+  // Evolution method, not a real bag item (see LOCAL_DETAILS)
+  ['link-trade', 'Link Trade', 'Tausch', '通信交換'],
 ]
+
+// Extra search words for entries whose common nicknames differ from their names
+const SEARCH_ALIASES = {
+  'link-trade': ['trade', 'swap', 'link cable', 'tauschhandel', 'linkkabel'],
+}
+
+/*
+ * Local-only entries that PokéAPI doesn't serve as items, plus local
+ * description overrides. "mechanic" marks an evolution method rather than a bag item.
+ */
+const LOCAL_DETAILS = {
+  // PokéAPI mistakenly stores Unremarkable Teacup's JA name on Masterpiece Teacup
+  'masterpiece-teacup': {
+    names: { ja: 'ケッサクのちゃわん' },
+  },
+  'linking-cord': {
+    flavor: {
+      en: 'A mysterious cord from Pokémon Legends: Arceus. It evolves Kadabra, Machoke, Graveler and Haunter on its own, without a trade.',
+      de: 'Eine geheimnisvolle Schnur aus Pokémon-Legenden: Arceus. Sie entwickelt Kadabra, Maschock, Georok und Alpollo von allein, ganz ohne Tausch.',
+      ja: '『Pokémon LEGENDS アルセウス』の不思議なヒモ。ユンゲラー・ゴーリキー・ゴローン・ゴーストを、通信交換なしでひとりで進化させる。',
+    },
+  },
+  'link-trade': {
+    mechanic: true,
+    flavor: {
+      en: 'An evolution method, not a bag item. Trading with another player, wirelessly or online, replaces the old Link Cable. It evolves Pokémon that evolve by trading, both on their own and while holding a trade item.',
+      de: 'Eine Entwicklungsmethode, kein Item aus der Tasche. Der Tausch mit anderen Spielern, drahtlos oder online, ersetzt das frühere Linkkabel. So entwickeln sich Pokémon, die sich durch Tausch entwickeln – allein oder mit einem Tausch-Item.',
+      ja: 'バッグのどうぐではなく、進化の方法。ほかのプレイヤーとの通信交換（無線・オンライン）は、昔の「リンクケーブル」のかわりになる。通信交換で進化するポケモンと、どうぐを持たせて交換すると進化するポケモンの両方に使える。',
+    },
+  },
+}
 
 // Local catalog keyed by slug: held items first (they carry localized battle text)
 const LOCAL_ITEMS = new Map()
@@ -212,7 +273,13 @@ function toEntry(slug, names, order) {
     de: names?.de,
     ja: names?.ja,
   }
-  const tokens = [slug, safeNames.en, safeNames.de, safeNames.ja]
+  const tokens = [
+    slug,
+    safeNames.en,
+    safeNames.de,
+    safeNames.ja,
+    ...(SEARCH_ALIASES[slug] ?? []),
+  ]
     .filter(Boolean)
     .map(normalizeName)
   return { slug, names: safeNames, tokens, order }
@@ -359,7 +426,8 @@ export function normalizeItemData(data, slugHint) {
   const names = {
     en: local?.names.en || apiNames.en,
     de: apiNames.de || local?.names.de || null,
-    ja: apiNames.ja || local?.names.ja || null,
+    ja:
+      LOCAL_DETAILS[slug]?.names?.ja || apiNames.ja || local?.names.ja || null,
   }
 
   const flavorEn = pickFlavor(data?.flavor_text_entries, ['en'])
@@ -527,11 +595,37 @@ export function fetchItemList() {
 // Item slug -> normalized detail; failed lookups are evicted so retries work
 const detailCache = new Map()
 
+// Builds a detail object for a local-only entry without calling PokéAPI
+function localDetail(slug, local) {
+  const names = getLocalItem(slug)?.names ?? {
+    en: formatSlug(slug),
+    de: null,
+    ja: null,
+  }
+  return {
+    slug,
+    names: { ...names },
+    sprite: null,
+    category: null,
+    isMechanic: Boolean(local.mechanic),
+    cost: null,
+    flingPower: null,
+    attributes: [],
+    flavor: { ...local.flavor },
+    effect: { en: '', de: '', ja: '' },
+    heldBy: [],
+    machines: [],
+    teaches: null,
+  }
+}
+
 // Loads one item's details (cached). Throws PokeApiError NOT_FOUND / NETWORK_ERROR.
 export async function fetchItemDetail(slug, { signal } = {}) {
   const key = String(slug ?? '').trim()
   if (!key) throw new PokeApiError('EMPTY_QUERY')
   if (detailCache.has(key)) return detailCache.get(key)
+  // Local-only entries (Link Trade) never hit the network
+  if (LOCAL_DETAILS[key]?.mechanic) return localDetail(key, LOCAL_DETAILS[key])
   let res
   try {
     const apiSlug = getApiItemSlug(key)
@@ -548,6 +642,8 @@ export async function fetchItemDetail(slug, { signal } = {}) {
   if (res.status === 404) throw new PokeApiError('NOT_FOUND')
   if (!res.ok) throw new PokeApiError('NETWORK_ERROR')
   const item = normalizeItemData(await res.json(), key)
+  // Local description override (e.g. Linking Cord explains its solo trade evolutions)
+  if (LOCAL_DETAILS[key]?.flavor) item.flavor = { ...LOCAL_DETAILS[key].flavor }
   // TMs / TRs: look up the move they teach before caching the item
   if (item.machines.length > 0) {
     item.teaches = await resolveMachineMove(item.machines, { signal })

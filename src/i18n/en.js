@@ -486,6 +486,7 @@ export const en = {
       underground: 'Can be dug up in the Grand Underground.',
     },
     teaches: 'Teaches',
+    evolutionMethod: 'Evolution Method',
     evolves: 'Evolves Pokémon',
     navLabel: 'Item navigation',
     prevItem: 'Previous item',
@@ -502,7 +503,7 @@ export const en = {
       'To restore, use Team Lab → Export / Import or your Trainer Card.',
     pokedex: [
       'Search by name or number. English, German and Japanese names work.',
-      'Use the Pokémon | Items toggle above the search bar to look up items like Poké Balls, berries and held items in English, German or Japanese.',
+      'Use the Pokémon | Items toggle above the search bar to look up items like Poké Balls, berries and held items in English, German or Japanese. Evolution items show which Pokémon they evolve, and Link Trade lists evolutions that happen by trading.',
       'Click the blue Rotom lens to fold the screen back to search.',
       'The dice button picks a random Pokémon; Previous and Next step through the Pokédex.',
       'Tap ☆ to keep a Pokémon in Favorites.',
