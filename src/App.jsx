@@ -282,12 +282,14 @@ export function App() {
     do {
       id = 1 + Math.floor(Math.random() * MAX_DEX)
     } while (id === currentId)
+    setFilterOpen(false)
     scan()
     search(String(id))
   }
 
   function handleSearch(rawQuery) {
     if (rawQuery.trim()) {
+      setFilterOpen(false)
       scan()
     }
     search(rawQuery)
@@ -325,6 +327,7 @@ export function App() {
 
   function handleItemSearch(rawQuery, suggestion) {
     if (!rawQuery.trim()) return
+    setCategoriesOpen(false)
     scan()
     // Plain submit of a partial name (e.g. "master") opens the top suggestion
     const best =
@@ -347,6 +350,7 @@ export function App() {
     searchItem(slug, slug)
   }
   function handleItemRandom() {
+    setCategoriesOpen(false)
     scan()
     openItem(getRandomItemSlug(currentItemSlug))
   }

@@ -131,9 +131,19 @@ export function searchAbilityEffects(abilities, data, query, lang = 'en') {
   const q = normalizeName(query)
   if (!q) return abilities
   const compact = q.replace(/ /g, '')
-  const has = (text) => {
+  const hasName = (text) => {
     const n = normalizeName(text)
     return n.includes(q) || n.replace(/ /g, '').includes(compact)
+  }
+  // Word-start match for Latin effect queries avoids false hits like "rain" in "terrain"/"trainers"
+  // or "sand" across spaces in "moves and", while still matching prefixes like "paraly" -> "paralysis".
+  const isLatin = /^[a-z0-9 ]+$/.test(q)
+  const effectRe = isLatin
+    ? new RegExp(`(?:^|[^a-z0-9])${q.replace(/[.*+?^$()|[\]\\]/g, '\\$&')}`)
+    : null
+  const hasEffect = (text) => {
+    const n = normalizeName(text)
+    return effectRe ? effectRe.test(n) : n.includes(q)
   }
   const weatherQuery =
     q.length >= 3 && WEATHER_WORDS.some((w) => w.startsWith(q) || q.includes(w))
@@ -146,9 +156,9 @@ export function searchAbilityEffects(abilities, data, query, lang = 'en') {
       ability.names.de,
       ability.names.ja,
     ]
-    const nameHit = names.some(has)
+    const nameHit = names.some(hasName)
     const effectHit =
-      (data?.effects[ability.index] ?? []).some(has) ||
+      (data?.effects[ability.index] ?? []).some(hasEffect) ||
       (weatherQuery && weather.has(ability.index))
     if (!nameHit && !effectHit) continue
     const local = normalizeName(ability.names[lang] || ability.names.en)

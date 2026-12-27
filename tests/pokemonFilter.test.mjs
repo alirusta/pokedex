@@ -210,3 +210,51 @@ test('ability browser paginates 12 per page and clamps the page', () => {
   assert.equal(empty.totalPages, 1)
   assert.equal(empty.items.length, 0)
 })
+
+test('searchAbilityEffects avoids mid-word and cross-space false positives', () => {
+  const sample = [
+    {
+      index: 0,
+      slug: 'drizzle',
+      names: { en: 'Drizzle', de: 'Niesel', ja: 'あめふらし' },
+    },
+    {
+      index: 1,
+      slug: 'anticipation',
+      names: { en: 'Anticipation', de: 'Vorahnung', ja: 'きけんよち' },
+    },
+    {
+      index: 2,
+      slug: 'aerilate',
+      names: { en: 'Aerilate', de: 'Zenithaut', ja: 'スカイスキン' },
+    },
+  ]
+  const effectsData = {
+    effects: {
+      0: [
+        'Summons rain upon entering battle.',
+        'Erzeugt Regen.',
+        'あめにする。',
+      ],
+      1: [
+        'Notifies all trainers upon entering battle.',
+        'Warnt vor Attacken.',
+        '危険を察知する。',
+      ],
+      2: [
+        'Turns Normal-type moves and boosts power.',
+        'Wandelt Normal-Attacken um.',
+        'ノーマル技を飛行タイプにする。',
+      ],
+    },
+    weather: [0],
+  }
+  assert.deepEqual(
+    searchAbilityEffects(sample, effectsData, 'rain', 'en').map((a) => a.slug),
+    ['drizzle'],
+  )
+  assert.deepEqual(
+    searchAbilityEffects(sample, effectsData, 'sand', 'en').map((a) => a.slug),
+    [],
+  )
+})
