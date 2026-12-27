@@ -9,11 +9,10 @@ import { triggerRotomPulse } from './services/rotomActivity'
 import { SearchBar } from './components/SearchBar'
 import { PokemonCard } from './components/PokemonCard'
 import { TeamLab } from './components/TeamLab'
-import { ItemQuickPicks, ItemdexCard } from './components/Itemdex'
+import { ItemdexCard } from './components/Itemdex'
 import {
   getAdjacentItemSlug,
   getRandomItemSlug,
-  getRandomQuickPicks,
   searchItems,
 } from './services/itemdex'
 import itemStyles from './components/Itemdex.module.css'
@@ -133,13 +132,32 @@ export function App() {
     )
   }
 
+  // Closes the open Pokémon card and drops ?pokemon= so the URL matches the view
+  function closePokemonCard() {
+    if (!isOpen && !isLoading) return
+    close()
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('pokemon')) {
+      url.searchParams.delete('pokemon')
+      window.history.pushState(null, '', url)
+    }
+  }
+
+  // Opening the filter shows only its roster; filters and page stay as they were
   function toggleFilter() {
+    if (!filterOpen) closePokemonCard()
     setFilterOpen((open) => !open)
     ensureFilterIndex()
   }
 
+  function changeFilters(next) {
+    setFilters(next)
+    closePokemonCard()
+  }
+
   // Ability badge on a Pokémon card: show the filter preset to that ability
   function handleFilterAbility(slug) {
+    closePokemonCard()
     setMode('pokedex')
     setDexMode('pokemon')
     setFilterOpen(true)
@@ -165,8 +183,6 @@ export function App() {
       behavior: reduce ? 'auto' : 'smooth',
     })
   }, [scrollToFilter])
-  // Random Itemdex quick picks, redrawn on each visit to the closed Itemdex
-  const [quickPicks, setQuickPicks] = useState(() => getRandomQuickPicks(6))
   // Item categories panel; category and page stay while an item card is open
   const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [itemCategory, setItemCategory] = useState('all')
@@ -281,10 +297,6 @@ export function App() {
   function handleClose() {
     close()
     closeItem()
-    // Back on the closed Itemdex: show a new random set of quick picks
-    if (itemsMode && (isItemOpen || isItemLoading)) {
-      setQuickPicks(getRandomQuickPicks(6))
-    }
     setSearchResetKey((k) => k + 1)
     const url = new URL(window.location.href)
     if (url.searchParams.has('pokemon')) {
@@ -308,7 +320,6 @@ export function App() {
     setSearchResetKey((k) => k + 1)
     if (next === 'items') {
       loadItemList()
-      setQuickPicks(getRandomQuickPicks(6))
     }
   }
 
@@ -506,7 +517,11 @@ export function App() {
                         aria-expanded={categoriesOpen}
                         aria-controls="itemdex-categories-panel"
                         aria-label={t.itemCategories.toggleAria}
-                        onClick={() => setCategoriesOpen((open) => !open)}
+                        onClick={() => {
+                          // Opening Categories shows only its roster
+                          if (!categoriesOpen) closeItem()
+                          setCategoriesOpen((open) => !open)
+                        }}
                       >
                         {t.itemCategories.toggle}
                         {itemCategory !== 'all' && (
@@ -551,9 +566,11 @@ export function App() {
                     t={t}
                     filters={filters}
                     page={filterPage}
-                    onFilters={setFilters}
+                    onFilters={changeFilters}
                     onPage={setFilterPage}
                     onSelect={(slug) => {
+                      // Show the card alone; the filter stays behind its toggle
+                      setFilterOpen(false)
                       scan()
                       search(slug)
                     }}
@@ -566,22 +583,15 @@ export function App() {
                     t={t}
                     category={itemCategory}
                     page={itemPage}
-                    onCategory={setItemCategory}
+                    onCategory={(category) => {
+                      setItemCategory(category)
+                      closeItem()
+                    }}
                     onPage={setItemPage}
                     disabled={isItemLoading}
                     onSelect={(slug) => {
-                      scan()
-                      searchItem(slug, slug)
-                    }}
-                  />
-                )}
-                {itemsMode && !screenOpen && !categoriesOpen && (
-                  <ItemQuickPicks
-                    lang={lang}
-                    t={t}
-                    picks={quickPicks}
-                    disabled={isItemLoading}
-                    onSelect={(slug) => {
+                      // Show the item alone; category and page stay behind the toggle
+                      setCategoriesOpen(false)
                       scan()
                       searchItem(slug, slug)
                     }}

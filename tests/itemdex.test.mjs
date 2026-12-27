@@ -246,7 +246,6 @@ test('document title shows the active item in Items mode', () => {
 
 const {
   getCuratedCatalog,
-  getRandomQuickPicks,
   getAdjacentItemSlug,
   getRandomItemSlug,
   cleanItemText,
@@ -392,26 +391,6 @@ const { ITEM_FORM_CHANGES, getItemEvolutions, getPokemonSpriteId } =
 
 const hasPair = (slug, from, to) =>
   getItemEvolutions(slug).some(([a, b]) => a === from && b === to)
-
-test('quick picks are 6 distinct curated slugs with sprites', () => {
-  const all = getCuratedCatalog()
-  // Weather rocks now use their hyphenated PokéAPI sprite; Link Trade has an SVG icon
-  const noSprite = ['link-trade']
-  for (const slug of noSprite) assert.ok(all.includes(slug), slug)
-  const seen = new Set()
-  for (let run = 0; run < 30; run++) {
-    const picks = getRandomQuickPicks()
-    assert.equal(picks.length, 6)
-    assert.equal(new Set(picks).size, 6)
-    for (const slug of picks) {
-      assert.ok(all.includes(slug), slug)
-      assert.ok(!noSprite.includes(slug), slug)
-    }
-    seen.add(picks.join(','))
-  }
-  // Different draws should not always return the same set
-  assert.ok(seen.size > 1)
-})
 
 test('evolution stones list all standard evolutions with known slugs', () => {
   assert.ok(hasPair('moon-stone', 'munna', 'musharna'))

@@ -1,56 +1,14 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { formatSlug } from '../services/pokeapi'
 import { getEntryBySlug } from '../services/pokemonSearch'
-import { getItemName, getItemCategory, getLocalItem } from '../services/itemdex'
-import { CategoryIcon, ItemSprite, LinkTradeIcon } from './ItemCategories'
+import { getItemName, getItemCategory } from '../services/itemdex'
+import { CategoryIcon, LinkTradeIcon } from './ItemCategories'
 import { getItemEvolutions, getPokemonSpriteId } from '../data/itemEvolutions'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import styles from './Itemdex.module.css'
 
 const pokemonSprite = (id) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
-
-const localName = (slug, lang) => {
-  const local = getLocalItem(slug)
-  return local?.names[lang] || local?.names.en || formatSlug(slug)
-}
-
-// One clickable item chip with its sprite (quick picks)
-function ItemChip({ slug, lang, onSelect, disabled }) {
-  return (
-    <button
-      type="button"
-      className={styles.quickChip}
-      onClick={() => onSelect(slug)}
-      disabled={disabled}
-    >
-      <ItemSprite slug={slug} size={24} className={styles.quickIcon} />
-      {localName(slug, lang)}
-    </button>
-  )
-}
-
-// Closed Itemdex: "Try one of these" with 6 random curated item chips.
-// App passes a fresh `picks` set when switching to Items or closing a card.
-export function ItemQuickPicks({ lang, t, picks, onSelect, disabled }) {
-  return (
-    <div className={styles.quickPicks}>
-      <p className={styles.quickLabel}>{t.itemdex.quickPicks}</p>
-      <ul className={styles.chips}>
-        {picks.map((slug) => (
-          <li key={slug}>
-            <ItemChip
-              slug={slug}
-              lang={lang}
-              onSelect={onSelect}
-              disabled={disabled}
-            />
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
 
 // ⓘ buttons announce themselves here so opening one tooltip closes the others
 const TIP_OPEN_EVENT = 'itemdex-tip-open'

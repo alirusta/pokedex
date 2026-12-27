@@ -1,16 +1,4 @@
-/* Itemdex: quick-pick chips in the Pokédex header and the item detail card */
-
-.quickPicks {
-  margin-top: 0.75rem;
-  text-align: center;
-}
-
-.quickLabel {
-  margin: 0 0 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #fee2e2;
-}
+/* Itemdex: item detail card and holder chips */
 
 .chips {
   list-style: none;
@@ -22,7 +10,6 @@
   padding: 0;
 }
 
-.quickChip,
 .holderChip {
   display: inline-flex;
   align-items: center;
@@ -34,30 +21,6 @@
   padding: 0.25rem 0.75rem;
   cursor: pointer;
   overflow-wrap: anywhere;
-}
-
-.quickChip {
-  border: 1px solid rgba(248, 250, 252, 0.35);
-  background: rgba(15, 23, 42, 0.55);
-  color: #f8fafc;
-  padding-left: 0.35rem;
-}
-
-.quickChip img {
-  image-rendering: pixelated;
-  flex: none;
-}
-
-/* Inline SVG icon on the Link Trade quick-pick chip */
-.quickIcon {
-  width: 24px;
-  height: 24px;
-  flex: none;
-}
-
-.quickChip:disabled {
-  opacity: 0.7;
-  cursor: wait;
 }
 
 /* Segmented Pokémon | Items toggle above the search bar */
@@ -278,10 +241,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .quickChip:hover:not(:disabled) {
-    background: rgba(15, 23, 42, 0.8);
-  }
-
   .holderChip:hover {
     border-color: var(--dex-red);
   }
@@ -292,7 +251,6 @@
 }
 
 @media (pointer: coarse) {
-  .quickChip,
   .holderChip,
   .modeBtn {
     min-height: 40px;
