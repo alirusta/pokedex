@@ -16,6 +16,31 @@ const localName = (slug, lang) => {
   return local?.names[lang] || local?.names.en || formatSlug(slug)
 }
 
+// Inline trade icon (two opposing arrows) for the Link Trade evolution method,
+// which has no item sprite on PokéAPI
+function LinkTradeIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <circle
+        cx="16"
+        cy="16"
+        r="14"
+        fill="#1e3a5f"
+        stroke="#7dd3fc"
+        strokeWidth="1.6"
+      />
+      <path
+        d="M8 12h13l-3.5-3.5M24 20H11l3.5 3.5"
+        fill="none"
+        stroke="#e0f2fe"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 // One clickable item chip with its sprite (quick picks)
 function ItemChip({ slug, lang, onSelect, disabled }) {
   return (
@@ -25,17 +50,21 @@ function ItemChip({ slug, lang, onSelect, disabled }) {
       onClick={() => onSelect(slug)}
       disabled={disabled}
     >
-      <img
-        src={itemSprite(slug)}
-        alt=""
-        width="24"
-        height="24"
-        loading="lazy"
-        onError={(event) => {
-          // Hide a missing item sprite instead of showing a broken image
-          event.currentTarget.style.visibility = 'hidden'
-        }}
-      />
+      {slug === 'link-trade' ? (
+        <LinkTradeIcon className={styles.quickIcon} />
+      ) : (
+        <img
+          src={itemSprite(slug)}
+          alt=""
+          width="24"
+          height="24"
+          loading="lazy"
+          onError={(event) => {
+            // Hide a missing item sprite instead of showing a broken image
+            event.currentTarget.style.visibility = 'hidden'
+          }}
+        />
+      )}
       {localName(slug, lang)}
     </button>
   )
@@ -217,7 +246,9 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
       {/* Lead column on wide screens: sprite, name, category and facts */}
       <div className={styles.lead}>
         <div className={styles.spriteBox}>
-          {showSprite ? (
+          {item.isMechanic ? (
+            <LinkTradeIcon className={styles.mechanicIcon} />
+          ) : showSprite ? (
             <img
               src={item.sprite}
               alt={name}
@@ -233,27 +264,39 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
         <header className={styles.header}>
           <h2 className={styles.name}>{name}</h2>
           {englishName && <p className={styles.englishName}>{englishName}</p>}
-          {item.category && (
-            <span className={styles.category}>{formatSlug(item.category)}</span>
+          {item.isMechanic ? (
+            // Evolution methods get their own badge instead of an item category
+            <span className={`${styles.category} ${styles.mechanicBadge}`}>
+              {ix.evolutionMethod}
+            </span>
+          ) : (
+            item.category && (
+              <span className={styles.category}>
+                {formatSlug(item.category)}
+              </span>
+            )
           )}
         </header>
-        <dl className={styles.facts}>
-          <div className={styles.fact}>
-            <dt>{ix.cost}</dt>
-            <dd>
-              {item.cost ? `₽${item.cost.toLocaleString(lang)}` : ix.notSold}
-            </dd>
-          </div>
-          {item.flingPower && (
+        {/* Cost and fling power only make sense for real bag items */}
+        {!item.isMechanic && (
+          <dl className={styles.facts}>
             <div className={styles.fact}>
-              <dt>
-                {ix.flingPower}
-                <InfoTip text={ix.flingHint} label={ix.infoAria} />
-              </dt>
-              <dd>{item.flingPower}</dd>
+              <dt>{ix.cost}</dt>
+              <dd>
+                {item.cost ? `₽${item.cost.toLocaleString(lang)}` : ix.notSold}
+              </dd>
             </div>
-          )}
-        </dl>
+            {item.flingPower && (
+              <div className={styles.fact}>
+                <dt>
+                  {ix.flingPower}
+                  <InfoTip text={ix.flingHint} label={ix.infoAria} />
+                </dt>
+                <dd>{item.flingPower}</dd>
+              </div>
+            )}
+          </dl>
+        )}
         {item.attributes.length > 0 && (
           <ul className={styles.attributes} aria-label={ix.attributes}>
             {item.attributes.map((attr) => {

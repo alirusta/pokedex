@@ -491,6 +491,7 @@ export const de = {
       underground: 'Kann im Untergrund ausgegraben werden.',
     },
     teaches: 'Lehrt',
+    evolutionMethod: 'Entwicklungsmethode',
     evolves: 'Entwickelt Pokémon',
     navLabel: 'Item-Navigation',
     prevItem: 'Vorheriges Item',
@@ -507,7 +508,7 @@ export const de = {
       'Wiederherstellen kannst du im Team-Labor unter Export / Import oder im Trainerpass.',
     pokedex: [
       'Suche nach Name oder Nummer. Deutsche, englische und japanische Namen funktionieren.',
-      'Mit dem Schalter Pokémon | Items über der Suche findest du Items wie Pokébälle, Beeren und Trageitems auf Deutsch, Englisch oder Japanisch.',
+      'Mit dem Schalter Pokémon | Items über der Suche findest du Items wie Pokébälle, Beeren und Trageitems auf Deutsch, Englisch oder Japanisch. Entwicklungsitems zeigen, welche Pokémon sie entwickeln, und Tausch listet Entwicklungen durch Tausch auf.',
       'Ein Klick auf die blaue Rotom-Linse klappt den Bildschirm zurück zur Suche.',
       'Der Würfel wählt ein zufälliges Pokémon; Zurück und Weiter blättern durch den Pokédex.',
       'Mit ☆ merkst du dir ein Pokémon als Favorit.',
