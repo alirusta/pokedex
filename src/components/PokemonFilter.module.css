@@ -1,30 +1,26 @@
-/* Filter toggle beside the Pokédex search bar */
-.toggleRow {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0.5rem;
-}
-
+/* Filter toggle inline on the search row, sized like the Search button */
 .toggleBtn {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.35rem;
-  min-height: 34px;
-  padding: 0.3rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid rgba(248, 250, 252, 0.45);
-  background: rgba(15, 23, 42, 0.35);
+  height: 46px;
+  padding: 0 0.9rem;
+  border-radius: 10px;
+  border: 2px solid var(--dex-border);
+  background: rgba(15, 23, 42, 0.55);
   color: #fff1f2;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
 }
 
 .toggleBtn[aria-expanded='true'] {
   background: #f8fafc;
   color: var(--dex-red-deep);
-  border-color: #f8fafc;
 }
 
 /* Active filter count */
@@ -251,7 +247,10 @@
 
 .monName {
   min-width: 0;
-  overflow-wrap: break-word;
+  /* Break only at spaces or hyphens, never in the middle of a word */
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
   line-height: 1.25;
 }
 
@@ -339,6 +338,54 @@
   }
 
   .clearBtn {
+    min-width: 40px;
+  }
+}
+
+/* Narrow screens: sprite above a centered name so long names get the full card width */
+@media (max-width: 480px) {
+  .monBtn {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1rem;
+    padding: 0.25rem 0.2rem 0.35rem;
+    text-align: center;
+  }
+
+  .monName {
+    font-size: 0.72rem;
+  }
+}
+
+/* Failed index load */
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0.2rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.loadError p {
+  margin: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggleBtn:hover {
+    background: rgba(15, 23, 42, 0.75);
+  }
+
+  .toggleBtn[aria-expanded='true']:hover {
+    background: #fee2e2;
+  }
+}
+
+@media (pointer: coarse) {
+  .toggleBtn {
+    min-height: 46px;
     min-width: 40px;
   }
 }

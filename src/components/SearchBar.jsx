@@ -77,6 +77,8 @@ export function SearchBar({
   // Optional overrides so the same bar can search items in Itemdex mode
   suggest = null,
   labels = null,
+  // Optional button placed right after Search (the Pokémon Filter toggle)
+  extraAction = null,
 }) {
   const [query, setQuery] = useState('')
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
@@ -159,7 +161,11 @@ export function SearchBar({
 
   return (
     <div className={styles.wrap} ref={wrapRef}>
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <form
+        className={`${styles.form} ${extraAction ? styles.formWithExtra : ''}`}
+        onSubmit={handleSubmit}
+        noValidate
+      >
         <div className={styles.inputWrap}>
           <label htmlFor="pokedex-search" className="sr-only">
             {labels?.searchLabel ?? t.searchLabel}
@@ -244,6 +250,7 @@ export function SearchBar({
           <RotomIcon excited={isScanning} />
           <span>{isLoading ? t.searching : t.searchButton}</span>
         </button>
+        {extraAction}
       </form>
 
       <div aria-live="polite" aria-atomic="true">

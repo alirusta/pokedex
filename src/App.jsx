@@ -100,6 +100,7 @@ export function App() {
   // Pokémon type / ability filter; its index loads on first open only
   const [filterOpen, setFilterOpen] = useState(false)
   const [filterIndex, setFilterIndex] = useState(null)
+  const [filterError, setFilterError] = useState(false)
   const [filters, setFilters] = useState({
     type1: null,
     type2: null,
@@ -115,6 +116,7 @@ export function App() {
   ).length
 
   function ensureFilterIndex() {
+    setFilterError(false)
     loadFilterIndex().then(
       (index) => {
         setFilterIndex(index)
@@ -126,7 +128,7 @@ export function App() {
         setFilters({ type1: null, type2: null, ability })
         setFilterPage(1)
       },
-      () => {},
+      () => setFilterError(true),
     )
   }
 
@@ -482,25 +484,6 @@ export function App() {
                     </button>
                   ))}
                 </div>
-                {!itemsMode && (
-                  <div className={filterStyles.toggleRow}>
-                    <button
-                      type="button"
-                      className={filterStyles.toggleBtn}
-                      aria-expanded={filterOpen}
-                      aria-controls="pokedex-filter-panel"
-                      aria-label={t.filter.toggleAria}
-                      onClick={toggleFilter}
-                    >
-                      {t.filter.toggle}
-                      {filterCount > 0 && (
-                        <span className={filterStyles.badge}>
-                          {filterCount}
-                        </span>
-                      )}
-                    </button>
-                  </div>
-                )}
                 <SearchBar
                   key={`${dexMode}-${searchResetKey}`}
                   lang={lang}
@@ -510,6 +493,25 @@ export function App() {
                   errorCode={itemsMode ? itemError : errorCode}
                   onSearch={itemsMode ? handleItemSearch : handleSearch}
                   suggest={itemsMode ? suggestItems : null}
+                  extraAction={
+                    itemsMode ? null : (
+                      <button
+                        type="button"
+                        className={filterStyles.toggleBtn}
+                        aria-expanded={filterOpen}
+                        aria-controls="pokedex-filter-panel"
+                        aria-label={t.filter.toggleAria}
+                        onClick={toggleFilter}
+                      >
+                        {t.filter.toggle}
+                        {filterCount > 0 && (
+                          <span className={filterStyles.badge}>
+                            {filterCount}
+                          </span>
+                        )}
+                      </button>
+                    )
+                  }
                   labels={
                     itemsMode
                       ? {
@@ -524,6 +526,8 @@ export function App() {
                 {!itemsMode && filterOpen && (
                   <PokemonFilter
                     index={filterIndex}
+                    loadError={filterError}
+                    onRetry={ensureFilterIndex}
                     lang={lang}
                     t={t}
                     filters={filters}

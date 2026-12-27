@@ -130,8 +130,12 @@ export function findAbilityBySlug(abilities, slug) {
 // Loaded once on first use (Filter button or ability badge) and shared afterwards
 let indexPromise = null
 export function loadFilterIndex() {
-  indexPromise ??= import('../data/pokemonFilterIndex.json').then((mod) =>
-    decodeFilterIndex(mod.default),
+  indexPromise ??= import('../data/pokemonFilterIndex.json').then(
+    (mod) => decodeFilterIndex(mod.default),
+    (err) => {
+      indexPromise = null
+      throw err
+    },
   )
   return indexPromise
 }

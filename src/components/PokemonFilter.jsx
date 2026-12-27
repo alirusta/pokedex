@@ -135,6 +135,8 @@ function AbilityPicker({ abilities, value, lang, f, onChange }) {
  */
 export function PokemonFilter({
   index,
+  loadError = false,
+  onRetry,
   lang,
   t,
   filters,
@@ -207,11 +209,13 @@ export function PokemonFilter({
       <div className={styles.summary}>
         {/* Reserve the line while loading so the count never flashes "0" */}
         <p className={styles.count} aria-live="polite">
-          {!index
-            ? f.loading
-            : results.length === 1
-              ? f.countOne
-              : f.count.replace('{count}', String(results.length))}
+          {loadError && !index
+            ? ''
+            : !index
+              ? f.loading
+              : results.length === 1
+                ? f.countOne
+                : f.count.replace('{count}', String(results.length))}
         </p>
         <button
           type="button"
@@ -226,7 +230,14 @@ export function PokemonFilter({
         </button>
       </div>
 
-      {!index ? (
+      {loadError && !index ? (
+        <div className={styles.loadError} role="alert">
+          <p>{f.loadError}</p>
+          <button type="button" className={styles.resetBtn} onClick={onRetry}>
+            {f.retry}
+          </button>
+        </div>
+      ) : !index ? (
         <div className={styles.gridPlaceholder} aria-hidden="true" />
       ) : results.length === 0 ? (
         <p className={styles.empty}>{f.noResults}</p>
