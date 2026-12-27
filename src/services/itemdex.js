@@ -153,7 +153,7 @@ const CURATED_ITEMS = [
     'masterpiece-teacup',
     'Masterpiece Teacup',
     'Edle Teeschale',
-    'ボンサクのちゃわん',
+    'ケッサクのちゃわん',
   ],
   [
     'scroll-of-darkness',
@@ -182,6 +182,10 @@ const SEARCH_ALIASES = {
  * description overrides. "mechanic" marks an evolution method rather than a bag item.
  */
 const LOCAL_DETAILS = {
+  // PokéAPI mistakenly stores Unremarkable Teacup's JA name on Masterpiece Teacup
+  'masterpiece-teacup': {
+    names: { ja: 'ケッサクのちゃわん' },
+  },
   'linking-cord': {
     flavor: {
       en: 'A mysterious cord from Pokémon Legends: Arceus. It evolves Kadabra, Machoke, Graveler and Haunter on its own, without a trade.',
@@ -422,7 +426,8 @@ export function normalizeItemData(data, slugHint) {
   const names = {
     en: local?.names.en || apiNames.en,
     de: apiNames.de || local?.names.de || null,
-    ja: apiNames.ja || local?.names.ja || null,
+    ja:
+      LOCAL_DETAILS[slug]?.names?.ja || apiNames.ja || local?.names.ja || null,
   }
 
   const flavorEn = pickFlavor(data?.flavor_text_entries, ['en'])
