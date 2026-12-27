@@ -20,7 +20,7 @@ test('local catalog covers held items and curated items without duplicates', () 
   assert.ok(all.length >= 125 + 28)
   for (const slug of [
     'leftovers',
-    'master-ball',
+    'fire-stone',
     'oran-berry',
     'sitrus-berry',
   ]) {
@@ -35,10 +35,10 @@ test('item search matches EN, DE and JA names, case-insensitive', () => {
   assert.equal(searchItems('Über', 'de')[0].slug, 'leftovers')
   assert.equal(searchItems('たべのこ', 'ja')[0].slug, 'leftovers')
   // Curated non-held item, also from another UI language
-  assert.equal(searchItems('meisterball', 'en')[0].slug, 'master-ball')
-  assert.equal(searchItems('マスターボール', 'ja')[0].slug, 'master-ball')
+  assert.equal(searchItems('feuerstein', 'en')[0].slug, 'fire-stone')
+  assert.equal(searchItems('ほのおのいし', 'ja')[0].slug, 'fire-stone')
   // Spaces are ignored
-  assert.equal(searchItems('masterball', 'en')[0].slug, 'master-ball')
+  assert.equal(searchItems('firestone', 'en')[0].slug, 'fire-stone')
 })
 
 test('exact and prefix matches rank before substring matches', () => {
@@ -50,8 +50,8 @@ test('exact and prefix matches rank before substring matches', () => {
   if (prefixCount && firstSubstring !== -1) {
     assert.ok(prefixCount <= firstSubstring)
   }
-  const exact = searchItems('poke ball', 'en')
-  assert.equal(exact[0].slug, 'poke-ball')
+  const exact = searchItems('fire stone', 'en')
+  assert.equal(exact[0].slug, 'fire-stone')
   assert.deepEqual(searchItems('   ', 'en'), [])
   assert.deepEqual(searchItems('qqqqzz', 'en'), [])
 })
@@ -64,7 +64,8 @@ test('lazy PokéAPI list merges by slug and adds remote-only items', () => {
     'nugget',
     null,
   ])
-  assert.equal(catalog.length, LOCAL_ITEM_CATALOG.length + 1)
+  // master-ball is no longer local, so it and nugget are added once each
+  assert.equal(catalog.length, LOCAL_ITEM_CATALOG.length + 2)
   const nugget = searchItems('nugget', 'de', { catalog })
   assert.deepEqual(slugs(nugget), ['nugget'])
   assert.equal(nugget[0].names.en, 'Nugget')
@@ -74,7 +75,7 @@ test('lazy PokéAPI list merges by slug and adds remote-only items', () => {
 
 test('resolveItemSlug maps localized names and falls back to a slug', () => {
   assert.equal(resolveItemSlug('Überreste'), 'leftovers')
-  assert.equal(resolveItemSlug('マスターボール'), 'master-ball')
+  assert.equal(resolveItemSlug('ほのおのいし'), 'fire-stone')
   assert.equal(resolveItemSlug('Big Nugget'), 'big-nugget')
   assert.equal(resolveItemSlug('  '), null)
 })
@@ -177,7 +178,7 @@ test('reads the buy price from PokéAPI prices and keeps all wild holders', () =
     },
   }))
   const item = normalizeItemData({
-    name: 'ultra-ball',
+    name: 'fire-stone',
     prices: [
       { purchase_price: 1200 },
       { purchase_price: null },
@@ -192,7 +193,7 @@ test('reads the buy price from PokéAPI prices and keeps all wild holders', () =
   assert.equal(item.heldBy.length, 11)
   // Curated item without held-item text uses the English PokéAPI effect
   assert.equal(item.effect.de, 'Catches Pokémon.')
-  assert.equal(item.names.de, 'Hyperball')
+  assert.equal(item.names.de, 'Feuerstein')
 })
 
 test('document title shows the active item in Items mode', () => {
@@ -258,22 +259,19 @@ const heldItemsData = (
   await import('../src/data/heldItems.json', { with: { type: 'json' } })
 ).default
 
-test('curated catalog has ~200-250 items with EN/DE/JA names', () => {
+test('strategic catalog has EN/DE/JA names for every item', () => {
   const all = getCuratedCatalog()
-  assert.ok(all.length >= 200 && all.length <= 250, String(all.length))
+  assert.ok(all.length >= 300, String(all.length))
   assert.equal(new Set(all).size, all.length)
   const held = new Set(Object.values(heldItemsData).map((i) => i.slug))
   for (const slug of held) assert.ok(all.includes(slug), slug)
   for (const slug of [
-    'beast-ball',
-    'quick-ball',
+    'loaded-dice',
     'linking-cord',
     'peat-block',
-    'antidote',
     'gold-bottle-cap',
     'exp-candy-xl',
-    'helix-fossil',
-    'armor-fossil',
+    'link-trade',
   ]) {
     assert.ok(all.includes(slug), slug)
   }
@@ -397,7 +395,8 @@ const hasPair = (slug, from, to) =>
 
 test('quick picks are 6 distinct curated slugs with sprites', () => {
   const all = getCuratedCatalog()
-  const noSprite = ['damprock', 'heatrock', 'smoothrock', 'icyrock']
+  // Weather rocks now use their hyphenated PokéAPI sprite; Link Trade has an SVG icon
+  const noSprite = ['link-trade']
   for (const slug of noSprite) assert.ok(all.includes(slug), slug)
   const seen = new Set()
   for (let run = 0; run < 30; run++) {
@@ -638,4 +637,185 @@ test('linking cord explains its solo trade evolutions in EN/DE/JA', async () => 
     globalThis.fetch = realFetch
   }
   assert.equal(getItemEvolutions('linking-cord').length, 4)
+})
+
+const { getItemsByCategory, getItemCategory, paginateItems, getApiItemSlug } =
+  await import('../src/services/itemdex.js')
+const { ITEM_CATEGORIES, STRATEGIC_ITEMS } =
+  await import('../src/data/strategicItems.js')
+const { STRATEGIC_ITEM_TEXT } = await import('../src/data/strategicItemText.js')
+
+const STRATEGIC_BERRIES = {
+  healing:
+    'cheri-berry chesto-berry pecha-berry rawst-berry aspear-berry leppa-berry oran-berry persim-berry lum-berry sitrus-berry figy-berry wiki-berry mago-berry aguav-berry iapapa-berry',
+  resist:
+    'occa-berry passho-berry wacan-berry rindo-berry yache-berry chople-berry kebia-berry shuca-berry coba-berry payapa-berry tanga-berry charti-berry kasib-berry haban-berry colbur-berry babiri-berry chilan-berry roseli-berry',
+  pinch:
+    'liechi-berry ganlon-berry salac-berry petaya-berry apicot-berry lansat-berry starf-berry enigma-berry micle-berry custap-berry jaboca-berry rowap-berry kee-berry maranga-berry',
+  ev: 'pomeg-berry kelpsy-berry qualot-berry hondew-berry grepa-berry tamato-berry',
+}
+
+test('item categories: six tabs, each item in exactly one category', () => {
+  assert.deepEqual(ITEM_CATEGORIES, [
+    'all',
+    'battle',
+    'berries',
+    'evolution',
+    'mega-form',
+    'stat-ev',
+  ])
+  const all = getItemsByCategory('all')
+  const parts = ITEM_CATEGORIES.slice(1).map((c) => getItemsByCategory(c))
+  assert.equal(
+    parts.reduce((n, list) => n + list.length, 0),
+    all.length,
+  )
+  for (const [i, list] of parts.entries()) {
+    assert.ok(list.length > 0, ITEM_CATEGORIES[i + 1])
+    for (const slug of list)
+      assert.equal(getItemCategory(slug), ITEM_CATEGORIES[i + 1])
+  }
+  assert.equal(new Set(STRATEGIC_ITEMS.map((row) => row[0])).size, all.length)
+  assert.equal(getItemCategory('nugget'), null)
+  // Evolution and Mega & form items from the earlier audit stay in the catalog
+  for (const slug of Object.keys(ITEM_EVOLUTIONS))
+    assert.equal(getItemCategory(slug), 'evolution', slug)
+  for (const slug of Object.keys(ITEM_FORM_CHANGES))
+    assert.equal(getItemCategory(slug), 'mega-form', slug)
+  for (const slug of ['teal-mask', 'rusted-sword', 'griseous-orb'])
+    assert.equal(getItemCategory(slug), 'mega-form', slug)
+})
+
+test('category tabs are localized in EN, DE and JA', () => {
+  const expected = {
+    en: ['All', 'Battle', 'Berries', 'Evolution', 'Mega & Form', 'Stat & EV'],
+    de: ['Alle', 'Kampf', 'Beeren', 'Entwicklung', 'Mega & Form', 'Werte & FP'],
+    ja: [
+      'すべて',
+      'バトル',
+      'きのみ',
+      '進化',
+      'メガ・フォルム',
+      '育成・努力値',
+    ],
+  }
+  for (const [lang, labels] of Object.entries(expected)) {
+    const c = TRANSLATIONS[lang].itemCategories
+    assert.deepEqual(
+      ITEM_CATEGORIES.map((key) => c.names[key]),
+      labels,
+      lang,
+    )
+    assert.ok(c.toggle && c.count.includes('{count}'), lang)
+  }
+  assert.equal(TRANSLATIONS.de.itemCategories.toggle, 'Kategorien')
+  assert.equal(TRANSLATIONS.ja.itemCategories.toggle, 'カテゴリ')
+})
+
+test('item pagination uses 12 per page and clamps out-of-range pages', () => {
+  const all = getItemsByCategory('all')
+  const first = paginateItems(all, 1)
+  assert.equal(first.items.length, 12)
+  assert.equal(first.page, 1)
+  assert.equal(first.totalPages, Math.ceil(all.length / 12))
+  const last = paginateItems(all, 999)
+  assert.equal(last.page, last.totalPages)
+  assert.equal(last.items.length, all.length - 12 * (last.totalPages - 1))
+  assert.equal(paginateItems(all, 0).page, 1)
+  assert.equal(paginateItems(all, -3).page, 1)
+  assert.deepEqual(paginateItems([], 4), { page: 1, totalPages: 1, items: [] })
+  const berries = getItemsByCategory('berries')
+  assert.equal(paginateItems(berries, 2).items.length, 12)
+})
+
+test('all strategic berries are listed under berries', () => {
+  const berries = getItemsByCategory('berries')
+  const expected = Object.values(STRATEGIC_BERRIES).flatMap((s) => s.split(' '))
+  assert.equal(expected.length, 53)
+  assert.deepEqual([...berries].sort(), [...expected].sort())
+  // EV-reducing berries stay in berries (one primary category per item)
+  for (const slug of STRATEGIC_BERRIES.ev.split(' '))
+    assert.equal(getItemCategory(slug), 'berries', slug)
+})
+
+test('non-strategic items are pruned from the strategic catalog', () => {
+  const all = getCuratedCatalog()
+  for (const slug of [
+    'poke-ball',
+    'great-ball',
+    'ultra-ball',
+    'master-ball',
+    'potion',
+    'hyper-potion',
+    'max-revive',
+    'revive',
+    'antidote',
+    'full-heal',
+    'repel',
+    'max-repel',
+    'escape-rope',
+    'nugget',
+    'big-nugget',
+    'pearl',
+    'helix-fossil',
+    'old-amber',
+    'razz-berry',
+    'pinap-berry',
+    'sacred-ash',
+  ]) {
+    assert.ok(!all.includes(slug), slug)
+  }
+})
+
+test('every strategic item has EN/DE/JA names and effect descriptions', () => {
+  const held = new Map(Object.values(heldItemsData).map((i) => [i.slug, i]))
+  for (const slug of getCuratedCatalog()) {
+    const local = getLocalItem(slug)
+    const text = held.get(slug)?.desc ?? STRATEGIC_ITEM_TEXT[slug]
+    for (const lang of ['en', 'de', 'ja']) {
+      assert.ok(local.names[lang], slug + ' name ' + lang)
+      assert.ok(text?.[lang], slug + ' desc ' + lang)
+      // Descriptions describe effects, not where to find the item
+      assert.doesNotMatch(
+        text[lang],
+        /Route \d|found (in|on)|gefunden|入手/,
+        slug,
+      )
+    }
+  }
+  assert.equal(
+    getLocalItem('masterpiece-teacup').names.ja,
+    'ケッサクのちゃわん',
+  )
+})
+
+test('strategic item details use local effect text and mapped sprite slugs', async () => {
+  const realFetch = globalThis.fetch
+  globalThis.fetch = async () =>
+    Response.json({
+      name: 'loaded-dice',
+      names: [{ language: { name: 'en' }, name: 'Loaded Dice' }],
+      flavor_text_entries: [
+        { language: { name: 'en' }, text: 'Found on Route 9 in one game.' },
+      ],
+      sprites: { default: null },
+    })
+  try {
+    const item = await fetchItemDetail('loaded-dice')
+    assert.match(item.flavor.en, /Multi-strike/)
+    assert.ok(item.flavor.de && item.flavor.ja)
+    assert.match(item.sprite, /items\/loaded-dice\.png$/)
+  } finally {
+    globalThis.fetch = realFetch
+  }
+  assert.equal(getApiItemSlug('damprock'), 'damp-rock')
+  assert.equal(getApiItemSlug('icyrock'), 'icy-rock')
+})
+
+test('heldItems.json stays intact for Team Lab', () => {
+  const held = Object.values(heldItemsData)
+  assert.equal(held.length, 125)
+  for (const item of held) {
+    assert.ok(item.slug && item.names.de && item.desc.ja, item.slug)
+  }
 })

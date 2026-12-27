@@ -1,4 +1,5 @@
 import heldItems from '../data/heldItems.json'
+import { STRATEGIC_ITEMS } from '../data/strategicItems'
 import { getMoveNames, normalizeName } from './nameSearch'
 import { getEntryBySlug } from './pokemonSearch'
 import { PokeApiError, formatSlug } from './pokeapi'
@@ -6,171 +7,30 @@ import { trackedFetch } from './rotomActivity'
 
 /*
  * Itemdex: item search and details for the Items mode of the Pokédex tab.
- * The local list (all Team Lab held items + a small curated set of iconic items)
- * gives instant EN / DE / JA autocomplete. The full PokéAPI item list is fetched
- * lazily the first time Items mode is used and merged in by slug.
+ * The local list is the strategic catalog (src/data/strategicItems.js): battle,
+ * berry, evolution, Mega & form and stat / EV items with EN / DE / JA names.
+ * Other PokéAPI items stay searchable once the full item list is loaded.
  */
 
 const API_BASE = 'https://pokeapi.co/api/v2'
 
-// PokéAPI stores Z-Crystals with a --held suffix; map our local slug cleanly
+// PokéAPI names these differently from our local slugs (Z-Crystals, weather rocks)
 const API_SLUG_ALIASES = {
   'ultranecrozium-z': 'ultranecrozium-z--held',
+  damprock: 'damp-rock',
+  heatrock: 'heat-rock',
+  smoothrock: 'smooth-rock',
+  icyrock: 'icy-rock',
 }
+
+const LOCAL_SLUG_ALIASES = Object.fromEntries(
+  Object.entries(API_SLUG_ALIASES).map(([local, api]) => [api, local]),
+)
 
 // Returns the PokéAPI endpoint & sprite slug for a local item slug
 export function getApiItemSlug(slug) {
   return API_SLUG_ALIASES[slug] || slug
 }
-
-// Iconic non-held items with official EN / DE / JA names (from PokéAPI)
-const CURATED_ITEMS = [
-  ['master-ball', 'Master Ball', 'Meisterball', 'マスターボール'],
-  ['ultra-ball', 'Ultra Ball', 'Hyperball', 'ハイパーボール'],
-  ['great-ball', 'Great Ball', 'Superball', 'スーパーボール'],
-  ['poke-ball', 'Poké Ball', 'Pokéball', 'モンスターボール'],
-  ['rare-candy', 'Rare Candy', 'Sonderbonbon', 'ふしぎなアメ'],
-  ['fire-stone', 'Fire Stone', 'Feuerstein', 'ほのおのいし'],
-  ['water-stone', 'Water Stone', 'Wasserstein', 'みずのいし'],
-  ['thunder-stone', 'Thunder Stone', 'Donnerstein', 'かみなりのいし'],
-  ['leaf-stone', 'Leaf Stone', 'Blattstein', 'リーフのいし'],
-  ['moon-stone', 'Moon Stone', 'Mondstein', 'つきのいし'],
-  ['sun-stone', 'Sun Stone', 'Sonnenstein', 'たいようのいし'],
-  ['dawn-stone', 'Dawn Stone', 'Funkelstein', 'めざめいし'],
-  ['dusk-stone', 'Dusk Stone', 'Finsterstein', 'やみのいし'],
-  ['shiny-stone', 'Shiny Stone', 'Leuchtstein', 'ひかりのいし'],
-  ['ice-stone', 'Ice Stone', 'Eisstein', 'こおりのいし'],
-  ['oran-berry', 'Oran Berry', 'Sinelbeere', 'オレンのみ'],
-  ['sitrus-berry', 'Sitrus Berry', 'Tsitrubeere', 'オボンのみ'],
-  ['lum-berry', 'Lum Berry', 'Prunusbeere', 'ラムのみ'],
-  ['potion', 'Potion', 'Trank', 'キズぐすり'],
-  ['super-potion', 'Super Potion', 'Supertrank', 'いいキズぐすり'],
-  ['hyper-potion', 'Hyper Potion', 'Hypertrank', 'すごいキズぐすり'],
-  ['max-potion', 'Max Potion', 'Top-Trank', 'まんたんのくすり'],
-  ['full-restore', 'Full Restore', 'Top-Genesung', 'かいふくのくすり'],
-  ['revive', 'Revive', 'Beleber', 'げんきのかけら'],
-  ['max-revive', 'Max Revive', 'Top-Beleber', 'げんきのかたまり'],
-  ['escape-rope', 'Escape Rope', 'Fluchtseil', 'あなぬけのヒモ'],
-  ['repel', 'Repel', 'Schutz', 'むしよけスプレー'],
-  ['max-repel', 'Max Repel', 'Top-Schutz', 'ゴールドスプレー'],
-  ['exp-share', 'Exp. Share', 'EP-Teiler', 'がくしゅうそうち'],
-  ['sacred-ash', 'Sacred Ash', 'Zauberasche', 'せいなるはい'],
-  ['quick-ball', 'Quick Ball', 'Flottball', 'クイックボール'],
-  ['dusk-ball', 'Dusk Ball', 'Finsterball', 'ダークボール'],
-  ['premier-ball', 'Premier Ball', 'Premierball', 'プレミアボール'],
-  ['luxury-ball', 'Luxury Ball', 'Luxusball', 'ゴージャスボール'],
-  ['timer-ball', 'Timer Ball', 'Timerball', 'タイマーボール'],
-  ['dive-ball', 'Dive Ball', 'Tauchball', 'ダイブボール'],
-  ['net-ball', 'Net Ball', 'Netzball', 'ネットボール'],
-  ['repeat-ball', 'Repeat Ball', 'Wiederball', 'リピートボール'],
-  ['nest-ball', 'Nest Ball', 'Nestball', 'ネストボール'],
-  ['heal-ball', 'Heal Ball', 'Heilball', 'ヒールボール'],
-  ['heavy-ball', 'Heavy Ball', 'Schwerball', 'ヘビーボール'],
-  ['love-ball', 'Love Ball', 'Sympaball', 'ラブラブボール'],
-  ['friend-ball', 'Friend Ball', 'Freundesball', 'フレンドボール'],
-  ['lure-ball', 'Lure Ball', 'Köderball', 'ルアーボール'],
-  ['moon-ball', 'Moon Ball', 'Mondball', 'ムーンボール'],
-  ['fast-ball', 'Fast Ball', 'Turboball', 'スピードボール'],
-  ['level-ball', 'Level Ball', 'Levelball', 'レベルボール'],
-  ['dream-ball', 'Dream Ball', 'Traumball', 'ドリームボール'],
-  ['beast-ball', 'Beast Ball', 'Ultraball', 'ウルトラボール'],
-  ['oval-stone', 'Oval Stone', 'Ovaler Stein', 'まんまるいし'],
-  ['prism-scale', 'Prism Scale', 'Schönschuppe', 'きれいなウロコ'],
-  ['whipped-dream', 'Whipped Dream', 'Sahnehäubchen', 'ホイップポップ'],
-  ['sachet', 'Sachet', 'Duftbeutel', 'においぶくろ'],
-  ['sweet-apple', 'Sweet Apple', 'Süßer Apfel', 'あまーいりんご'],
-  ['tart-apple', 'Tart Apple', 'Saurer Apfel', 'すっぱいりんご'],
-  ['syrupy-apple', 'Syrupy Apple', 'Saftiger Apfel', 'みついりりんご'],
-  ['cracked-pot', 'Cracked Pot', 'Rissige Kanne', 'われたポット'],
-  ['chipped-pot', 'Chipped Pot', 'Löchrige Kanne', 'かけたポット'],
-  ['auspicious-armor', 'Auspicious Armor', 'Glorienrüstung', 'イワイノヨロイ'],
-  ['malicious-armor', 'Malicious Armor', 'Fluchrüstung', 'ノロイノヨロイ'],
-  ['metal-alloy', 'Metal Alloy', 'Legierungsmetall', 'ふくごうきんぞく'],
-  ['black-augurite', 'Black Augurite', 'Schwarzaugit', 'くろのきせき'],
-  ['peat-block', 'Peat Block', 'Torfblock', 'ピートブロック'],
-  ['linking-cord', 'Linking Cord', 'Verbindungsschnur', 'つながりのヒモ'],
-  ['metal-coat', 'Metal Coat', 'Metallmantel', 'メタルコート'],
-  ['dragon-scale', 'Dragon Scale', 'Drachenschuppe', 'りゅうのウロコ'],
-  ['up-grade', 'Upgrade', 'Upgrade', 'アップグレード'],
-  ['dubious-disc', 'Dubious Disc', 'Dubiosdisc', 'あやしいパッチ'],
-  ['protector', 'Protector', 'Schützer', 'プロテクター'],
-  ['electirizer', 'Electirizer', 'Stromisierer', 'エレキブースター'],
-  ['magmarizer', 'Magmarizer', 'Magmaisierer', 'マグマブースター'],
-  ['razor-claw', 'Razor Claw', 'Scharfklaue', 'するどいツメ'],
-  ['razor-fang', 'Razor Fang', 'Scharfzahn', 'するどいキバ'],
-  ['reaper-cloth', 'Reaper Cloth', 'Düsterumhang', 'れいかいのぬの'],
-  ['deep-sea-tooth', 'Deep Sea Tooth', 'Abysszahn', 'しんかいのキバ'],
-  ['deep-sea-scale', 'Deep Sea Scale', 'Abyssschuppe', 'しんかいのウロコ'],
-  ['helix-fossil', 'Helix Fossil', 'Helixfossil', 'かいのカセキ'],
-  ['dome-fossil', 'Dome Fossil', 'Domfossil', 'こうらのカセキ'],
-  ['old-amber', 'Old Amber', 'Altbernstein', 'ひみつのコハク'],
-  ['root-fossil', 'Root Fossil', 'Wurzelfossil', 'ねっこのカセキ'],
-  ['claw-fossil', 'Claw Fossil', 'Klauenfossil', 'ツメのカセキ'],
-  ['skull-fossil', 'Skull Fossil', 'Kopffossil', 'ずがいのカセキ'],
-  ['armor-fossil', 'Armor Fossil', 'Panzerfossil', 'たてのカセキ'],
-  ['antidote', 'Antidote', 'Gegengift', 'どくけし'],
-  ['paralyze-heal', 'Paralyze Heal', 'Para-Heiler', 'まひなおし'],
-  ['awakening', 'Awakening', 'Aufwecker', 'ねむけざまし'],
-  ['burn-heal', 'Burn Heal', 'Feuerheiler', 'やけどなおし'],
-  ['ice-heal', 'Ice Heal', 'Eisheiler', 'こおりなおし'],
-  ['full-heal', 'Full Heal', 'Hyperheiler', 'なんでもなおし'],
-  ['ether', 'Ether', 'Äther', 'ピーピーエイド'],
-  ['max-ether', 'Max Ether', 'Top-Äther', 'ピーピーリカバー'],
-  ['elixir', 'Elixir', 'Elixier', 'ピーピーエイダー'],
-  ['max-elixir', 'Max Elixir', 'Top-Elixier', 'ピーピーマックス'],
-  ['fresh-water', 'Fresh Water', 'Tafelwasser', 'おいしいみず'],
-  ['soda-pop', 'Soda Pop', 'Sprudel', 'サイコソーダ'],
-  ['lemonade', 'Lemonade', 'Limonade', 'ミックスオレ'],
-  ['moomoo-milk', 'Moomoo Milk', 'Kuhmuh-Milch', 'モーモーミルク'],
-  ['pp-up', 'PP Up', 'AP-Plus', 'ポイントアップ'],
-  ['pp-max', 'PP Max', 'AP-Top', 'ポイントマックス'],
-  ['hp-up', 'HP Up', 'KP-Plus', 'マックスアップ'],
-  ['protein', 'Protein', 'Protein', 'タウリン'],
-  ['iron', 'Iron', 'Eisen', 'ブロムヘキシン'],
-  ['calcium', 'Calcium', 'Kalzium', 'リゾチウム'],
-  ['zinc', 'Zinc', 'Zink', 'キトサン'],
-  ['carbos', 'Carbos', 'Carbon', 'インドメタシン'],
-  [
-    'ability-capsule',
-    'Ability Capsule',
-    'Fähigkeiten-Kapsel',
-    'とくせいカプセル',
-  ],
-  ['ability-patch', 'Ability Patch', 'Fähigkeiten-Pflaster', 'とくせいパッチ'],
-  ['bottle-cap', 'Bottle Cap', 'Silberkronkorken', 'ぎんのおうかん'],
-  ['gold-bottle-cap', 'Gold Bottle Cap', 'Goldkronkorken', 'きんのおうかん'],
-  ['exp-candy-xl', 'Exp. Candy XL', 'EP-Bonbon XL', 'けいけんアメＸＬ'],
-  // Gen 8 / 9 evolution items
-  ['galarica-cuff', 'Galarica Cuff', 'Galarnuss-Reif', 'ガラナツブレス'],
-  ['galarica-wreath', 'Galarica Wreath', 'Galarnuss-Kranz', 'ガラナツリース'],
-  [
-    'unremarkable-teacup',
-    'Unremarkable Teacup',
-    'Simple Teeschale',
-    'ボンサクのちゃわん',
-  ],
-  [
-    'masterpiece-teacup',
-    'Masterpiece Teacup',
-    'Edle Teeschale',
-    'ケッサクのちゃわん',
-  ],
-  [
-    'scroll-of-darkness',
-    'Scroll of Darkness',
-    'Unlicht-Schriftrolle',
-    'あくのかけじく',
-  ],
-  [
-    'scroll-of-waters',
-    'Scroll of Waters',
-    'Wasser-Schriftrolle',
-    'みずのかけじく',
-  ],
-  ['leaders-crest', 'Leader’s Crest', 'Anführersymbol', 'かしらのしるし'],
-  // Evolution method, not a real bag item (see LOCAL_DETAILS)
-  ['link-trade', 'Link Trade', 'Tausch', '通信交換'],
-]
 
 // Extra search words for entries whose common nicknames differ from their names
 const SEARCH_ALIASES = {
@@ -203,24 +63,48 @@ const LOCAL_DETAILS = {
   },
 }
 
-// Local catalog keyed by slug: held items first (they carry localized battle text)
+// Strategic catalog keyed by slug, in category order (battle, berries, evolution, ...)
+const HELD_BY_SLUG = new Map(
+  Object.values(heldItems).map((item) => [item.slug, item]),
+)
 const LOCAL_ITEMS = new Map()
-for (const item of Object.values(heldItems)) {
-  LOCAL_ITEMS.set(item.slug, {
-    slug: item.slug,
-    names: { ...item.names },
-    desc: { ...item.desc },
+const ITEM_CATEGORY = new Map()
+for (const [slug, category, en, de, ja] of STRATEGIC_ITEMS) {
+  const held = HELD_BY_SLUG.get(slug)
+  LOCAL_ITEMS.set(slug, {
+    slug,
+    names: held ? { ...held.names } : { en, de, ja },
+    desc: held ? { ...held.desc } : null,
   })
+  ITEM_CATEGORY.set(slug, category)
 }
-for (const [slug, en, de, ja] of CURATED_ITEMS) {
-  if (!LOCAL_ITEMS.has(slug))
-    LOCAL_ITEMS.set(slug, { slug, names: { en, de, ja }, desc: null })
+// Team Lab held items outside the strategic catalog stay searchable by name
+for (const item of HELD_BY_SLUG.values()) {
+  if (!LOCAL_ITEMS.has(item.slug))
+    LOCAL_ITEMS.set(item.slug, {
+      slug: item.slug,
+      names: { ...item.names },
+      desc: { ...item.desc },
+    })
 }
 
-// Curated slugs (held + iconic items) in catalog order.
+// Strategic slugs in catalog order.
 // Random and Previous / Next only walk this list, never the 2,000+ remote items.
 export function getCuratedCatalog() {
-  return [...LOCAL_ITEMS.keys()]
+  return [...ITEM_CATEGORY.keys()]
+}
+
+// Primary category of a strategic item, or null
+export function getItemCategory(slug) {
+  return ITEM_CATEGORY.get(slug) ?? null
+}
+
+// Strategic slugs in one category ('all' = the whole strategic catalog)
+export function getItemsByCategory(category = 'all') {
+  const all = getCuratedCatalog()
+  return category === 'all'
+    ? all
+    : all.filter((slug) => ITEM_CATEGORY.get(slug) === category)
 }
 
 // Previous (-1) / next (+1) curated slug, wrapping at both ends.
@@ -242,13 +126,8 @@ export function getRandomItemSlug(currentSlug, rng = Math.random) {
   return pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))]
 }
 
-// Weather rocks use unhyphenated slugs whose PokéAPI sprites 404
-const NO_SPRITE_SLUGS = new Set([
-  'damprock',
-  'heatrock',
-  'smoothrock',
-  'icyrock',
-])
+// Link Trade is an evolution method with its own SVG icon, not a sprite
+const NO_SPRITE_SLUGS = new Set(['link-trade'])
 
 // `count` distinct random curated slugs for the closed Itemdex quick picks
 export function getRandomQuickPicks(count = 6, rng = Math.random) {
@@ -595,6 +474,59 @@ export function fetchItemList() {
 // Item slug -> normalized detail; failed lookups are evicted so retries work
 const detailCache = new Map()
 
+const ITEM_SPRITE_BASE =
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/'
+
+// Official PokéAPI sprite URL for a local item slug
+export function itemSpriteUrl(slug) {
+  return ITEM_SPRITE_BASE + getApiItemSlug(slug) + '.png'
+}
+
+// Strategic items without a PokéAPI sprite file; the UI shows a category icon instead
+const NO_ITEM_SPRITE = new Set(['link-trade'])
+export function hasItemSprite(slug) {
+  return !NO_ITEM_SPRITE.has(slug)
+}
+
+// Page 'page' (1-based, clamped) of a list, 'size' entries per page
+export function paginateItems(list, page, size = 12) {
+  const totalPages = Math.max(1, Math.ceil(list.length / size))
+  const current = Math.min(Math.max(1, Math.floor(page) || 1), totalPages)
+  const start = (current - 1) * size
+  return {
+    page: current,
+    totalPages,
+    items: list.slice(start, start + size),
+  }
+}
+
+// Effect descriptions load lazily, only when an item card is opened
+let strategicTextPromise = null
+function loadStrategicText() {
+  strategicTextPromise ??= import('../data/strategicItemText.js')
+    .then((mod) => mod.STRATEGIC_ITEM_TEXT)
+    .catch(() => {
+      strategicTextPromise = null
+      return {}
+    })
+  return strategicTextPromise
+}
+
+// Strategic items show our concise effect text (EN / DE / JA) instead of PokéAPI flavor text
+async function applyStrategicText(slug, item) {
+  if (!ITEM_CATEGORY.has(slug)) return
+  const local = getLocalItem(slug)?.desc
+  const text = local ?? (await loadStrategicText())[slug]
+  if (!text) return
+  item.flavor = {
+    en: text.en,
+    de: text.de || text.en,
+    ja: text.ja || text.en,
+  }
+  // Drop PokéAPI's English-only effect so it doesn't repeat the description
+  item.effect = { ...item.flavor }
+}
+
 // Builds a detail object for a local-only entry without calling PokéAPI
 function localDetail(slug, local) {
   const names = getLocalItem(slug)?.names ?? {
@@ -621,7 +553,9 @@ function localDetail(slug, local) {
 
 // Loads one item's details (cached). Throws PokeApiError NOT_FOUND / NETWORK_ERROR.
 export async function fetchItemDetail(slug, { signal } = {}) {
-  const key = String(slug ?? '').trim()
+  // PokéAPI slugs for the weather rocks map back to our local slugs
+  const key =
+    LOCAL_SLUG_ALIASES[String(slug ?? '').trim()] ?? String(slug ?? '').trim()
   if (!key) throw new PokeApiError('EMPTY_QUERY')
   if (detailCache.has(key)) return detailCache.get(key)
   // Local-only entries (Link Trade) never hit the network
@@ -644,6 +578,9 @@ export async function fetchItemDetail(slug, { signal } = {}) {
   const item = normalizeItemData(await res.json(), key)
   // Local description override (e.g. Linking Cord explains its solo trade evolutions)
   if (LOCAL_DETAILS[key]?.flavor) item.flavor = { ...LOCAL_DETAILS[key].flavor }
+  else await applyStrategicText(key, item)
+  // Items whose PokéAPI entry has no sprite still get the official sprite file when it exists
+  if (!item.sprite && ITEM_CATEGORY.has(key)) item.sprite = itemSpriteUrl(key)
   // TMs / TRs: look up the move they teach before caching the item
   if (item.machines.length > 0) {
     item.teaches = await resolveMachineMove(item.machines, { signal })

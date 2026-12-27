@@ -18,6 +18,7 @@ import {
 } from './services/itemdex'
 import itemStyles from './components/Itemdex.module.css'
 import { PokemonFilter } from './components/PokemonFilter'
+import { ItemCategories } from './components/ItemCategories'
 import { findAbilityBySlug, loadFilterIndex } from './services/pokemonFilter'
 import filterStyles from './components/PokemonFilter.module.css'
 
@@ -166,6 +167,10 @@ export function App() {
   }, [scrollToFilter])
   // Random Itemdex quick picks, redrawn on each visit to the closed Itemdex
   const [quickPicks, setQuickPicks] = useState(() => getRandomQuickPicks(6))
+  // Item categories panel; category and page stay while an item card is open
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
+  const [itemCategory, setItemCategory] = useState('all')
+  const [itemPage, setItemPage] = useState(1)
   const {
     item,
     isItemOpen,
@@ -494,7 +499,21 @@ export function App() {
                   onSearch={itemsMode ? handleItemSearch : handleSearch}
                   suggest={itemsMode ? suggestItems : null}
                   extraAction={
-                    itemsMode ? null : (
+                    itemsMode ? (
+                      <button
+                        type="button"
+                        className={filterStyles.toggleBtn}
+                        aria-expanded={categoriesOpen}
+                        aria-controls="itemdex-categories-panel"
+                        aria-label={t.itemCategories.toggleAria}
+                        onClick={() => setCategoriesOpen((open) => !open)}
+                      >
+                        {t.itemCategories.toggle}
+                        {itemCategory !== 'all' && (
+                          <span className={filterStyles.badge}>1</span>
+                        )}
+                      </button>
+                    ) : (
                       <button
                         type="button"
                         className={filterStyles.toggleBtn}
@@ -541,7 +560,22 @@ export function App() {
                     panelRef={filterPanelRef}
                   />
                 )}
-                {itemsMode && !screenOpen && (
+                {itemsMode && categoriesOpen && (
+                  <ItemCategories
+                    lang={lang}
+                    t={t}
+                    category={itemCategory}
+                    page={itemPage}
+                    onCategory={setItemCategory}
+                    onPage={setItemPage}
+                    disabled={isItemLoading}
+                    onSelect={(slug) => {
+                      scan()
+                      searchItem(slug, slug)
+                    }}
+                  />
+                )}
+                {itemsMode && !screenOpen && !categoriesOpen && (
                   <ItemQuickPicks
                     lang={lang}
                     t={t}
