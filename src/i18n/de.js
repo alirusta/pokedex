@@ -36,7 +36,7 @@ export const de = {
   subtitle: 'Suche nach Name oder Nummer',
   seoTitle: 'Grand Pokédex — Alle 1.025 Pokémon, Formen, Sprites & Rufe',
   seoDescription:
-    'Durchsuche alle 1.025 Pokémon nach Name oder Nummer: Namen auf Deutsch, Englisch und Japanisch, Werte, Fähigkeiten, Regional- und Mega-Formen, Shiny-Sprites und Rufe.',
+    'Durchsuche alle 1.025 Pokémon auf Englisch, Deutsch und Japanisch mit Werten, Formen, Sprites und Rufen, stelle Teams im Team-Labor zusammen, kämpfe in der Kampfarena gegen bekannte Trainer und sammle Orden in deinem Trainerpass.',
   langSwitcherLabel: 'Sprache',
   soundOnAria: 'Ton an — zum Stummschalten klicken',
   soundOffAria: 'Ton stumm — zum Einschalten klicken',

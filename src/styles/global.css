@@ -23,10 +23,23 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
+/* Metric-matched Arial used while Montserrat loads: same text width and line
+   height, so the font swap doesn't shift the layout */
+@font-face {
+  font-family: 'Montserrat Fallback';
+  src:
+    local('Arial'), local('Helvetica Neue'), local('Liberation Sans'),
+    local('Arimo');
+  size-adjust: 115.9%;
+  ascent-override: 83.5%;
+  descent-override: 21.7%;
+  line-gap-override: 0%;
+}
+
 :root {
   --font-sans:
-    'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    sans-serif;
+    'Montserrat', 'Montserrat Fallback', system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Pokédex hardware palette */
   --dex-red: #dc2626;

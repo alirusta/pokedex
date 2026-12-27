@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://pokedex.alirusta.workers.dev/sitemap.xml
