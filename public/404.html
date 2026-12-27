@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Page not found — Grand Pokédex</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#dc2626" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Self-contained page: same self-hosted Montserrat as the app, inline CSS -->
+    <style>
+      @font-face {
+        font-family: 'Montserrat';
+        font-style: normal;
+        font-weight: 500 800;
+        font-display: swap;
+        src: url('/fonts/montserrat-latin.woff2') format('woff2');
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      body {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        font-family:
+          'Montserrat',
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        color: #f8fafc;
+        background: radial-gradient(
+          circle at 50% 0%,
+          #3b1216 0%,
+          #1a0f14 45%,
+          #0f1218 100%
+        );
+      }
+
+      /* Pokédex-style card: crimson shell with a dark slate screen */
+      .card {
+        width: min(100%, 30rem);
+        padding: clamp(1.25rem, 5vw, 2rem);
+        border: 3px solid #2a0a0a;
+        border-radius: 1.25rem;
+        background: linear-gradient(180deg, #dc2626, #991b1b);
+        box-shadow:
+          0 18px 40px rgba(0, 0, 0, 0.5),
+          inset 0 2px 0 rgba(255, 255, 255, 0.18);
+        text-align: center;
+      }
+
+      /* Cyan lens with the small red, yellow and green LEDs beside it */
+      .lights {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .lens {
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 4px solid #f8fafc;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 30%,
+          #e0f2fe,
+          #38bdf8 55%,
+          #0284c7
+        );
+        box-shadow: 0 0 0 2px #2a0a0a;
+      }
+
+      .led {
+        width: 0.7rem;
+        height: 0.7rem;
+        border: 1.5px solid rgba(42, 10, 10, 0.8);
+        border-radius: 50%;
+      }
+
+      .led-red {
+        background: #ef4444;
+      }
+
+      .led-yellow {
+        background: #facc15;
+      }
+
+      .led-green {
+        background: #4ade80;
+      }
+
+      .screen {
+        padding: clamp(1.25rem, 5vw, 2rem) clamp(0.9rem, 4vw, 1.5rem);
+        border: 3px solid #2a0a0a;
+        border-radius: 0.75rem;
+        background: #0f172a;
+      }
+
+      .code {
+        display: inline-block;
+        padding: 0.2rem 0.8rem;
+        border: 1px solid rgba(56, 189, 248, 0.5);
+        border-radius: 999px;
+        color: #7dd3fc;
+        font-size: 0.85rem;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+      }
+
+      h1 {
+        margin-top: 0.9rem;
+        font-size: clamp(1.4rem, 6vw, 1.9rem);
+        font-weight: 800;
+      }
+
+      p {
+        margin-top: 0.6rem;
+        color: #cbd5e1;
+        font-size: 0.95rem;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+
+      .home {
+        display: inline-block;
+        margin-top: 1.4rem;
+        padding: 0.7rem 1.4rem;
+        border-radius: 999px;
+        background: #dc2626;
+        color: #ffffff;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 4px 0 #7f1d1d;
+      }
+
+      .home:hover {
+        background: #ef4444;
+      }
+
+      .home:focus-visible {
+        outline: 3px solid #38bdf8;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="lights" aria-hidden="true">
+        <span class="lens"></span>
+        <span class="led led-red"></span>
+        <span class="led led-yellow"></span>
+        <span class="led led-green"></span>
+      </div>
+      <div class="screen">
+        <span class="code">404</span>
+        <h1>Page not found</h1>
+        <p>
+          This page isn't in the Pokédex. Head back to search Pokémon, build
+          teams and battle trainers.
+        </p>
+        <a class="home" href="/">Back to Grand Pokédex</a>
+      </div>
+    </main>
+  </body>
+</html>

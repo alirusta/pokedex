@@ -17,6 +17,14 @@
     <meta name="theme-color" content="#dc2626" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
+    <!-- Load the latin Montserrat file early so text rarely swaps fonts after first paint -->
+    <link
+      rel="preload"
+      href="/fonts/montserrat-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
 
     <link rel="canonical" href="https://pokedex.alirusta.workers.dev/" />
 
@@ -34,8 +42,10 @@
     />
     <meta
       property="og:image"
-      content="https://pokedex.alirusta.workers.dev/img/rotom-bg.webp"
+      content="https://pokedex.alirusta.workers.dev/img/og-card.png"
     />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="de_DE" />
     <meta property="og:locale:alternate" content="ja_JP" />
@@ -50,7 +60,7 @@
     />
     <meta
       name="twitter:image"
-      content="https://pokedex.alirusta.workers.dev/img/rotom-bg.webp"
+      content="https://pokedex.alirusta.workers.dev/img/og-card.png"
     />
     <script type="application/ld+json">
       {

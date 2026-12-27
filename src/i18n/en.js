@@ -36,7 +36,7 @@ export const en = {
   subtitle: 'Search by name or number',
   seoTitle: 'Grand Pokédex — Search All 1,025 Pokémon, Forms, Sprites & Cries',
   seoDescription:
-    'Search all 1,025 Pokémon by name or number: localized names in English, German and Japanese, stats, abilities, regional and Mega forms, shiny sprites and cries.',
+    'Search the Pokédex for all 1,025 Pokémon in English, German and Japanese with stats, forms, sprites and cries, build teams in the Team Lab, battle iconic trainers in the Battle Arena, and collect badges on your Trainer Card.',
   langSwitcherLabel: 'Language',
   soundOnAria: 'Sound on — click to mute',
   soundOffAria: 'Sound muted — click to unmute',
