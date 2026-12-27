@@ -405,3 +405,30 @@ export function getItemEvolutions(slug) {
 export function getPokemonSpriteId(entry) {
   return FORM_SPRITE_IDS[entry.slug] ?? entry.id
 }
+
+/*
+ * Fossil items -> revived Pokémon slugs for the "Revives into" section on
+ * Itemdex cards. Galar combo fossils map to the two Pokémon they can revive.
+ */
+export const FOSSIL_REVIVALS = {
+  'helix-fossil': ['omanyte'],
+  'dome-fossil': ['kabuto'],
+  'old-amber': ['aerodactyl'],
+  'root-fossil': ['lileep'],
+  'claw-fossil': ['anorith'],
+  'skull-fossil': ['cranidos'],
+  'armor-fossil': ['shieldon'],
+  'cover-fossil': ['tirtouga'],
+  'plume-fossil': ['archen'],
+  'jaw-fossil': ['tyrunt'],
+  'sail-fossil': ['amaura'],
+  'fossilized-bird': ['dracozolt', 'arctozolt'],
+  'fossilized-fish': ['dracovish', 'arctovish'],
+  'fossilized-drake': ['dracozolt', 'dracovish'],
+  'fossilized-dino': ['arctozolt', 'arctovish'],
+}
+
+// Revived Pokémon slugs for a fossil item, or an empty list
+export function getFossilRevivals(slug) {
+  return FOSSIL_REVIVALS[slug] ?? []
+}

@@ -1,6 +1,6 @@
 /*
- * Concise EN / DE / JA effect descriptions for strategic items that are not in
- * heldItems.json (those carry their own text). Loaded lazily with the item detail.
+ * Concise EN / DE / JA effect descriptions for catalog items that are not in
+ * heldItems.json (those carry their own text). Loaded lazily with item details.
  * Effect only, never game-version locations.
  */
 
@@ -1064,5 +1064,935 @@ export const STRATEGIC_ITEM_TEXT = {
     en: 'The holder always moves last within its priority bracket.',
     de: 'Der Träger ist innerhalb seiner Priorität immer zuletzt dran.',
     ja: '同じ優先度の中で必ず最後に行動する。',
+  },
+  'x-attack': {
+    en: 'An item that sharply boosts the Attack stat of a Pokémon in battle. This effect disappears if the Pokémon leaves the battle.',
+    de: 'Hebt den Angriff eines Pokémon im Kampf stark an. Die Wirkung wird mit dem Austausch des Pokémon beendet.',
+    ja: '戦闘中の ポケモンの攻撃を 大きく あげる 道具。ひっこめると 元に 戻る。',
+  },
+  'x-defense': {
+    en: 'An item that sharply boosts the Defense stat of a Pokémon in battle. This effect disappears if the Pokémon leaves the battle.',
+    de: 'Hebt die Verteidigung eines Pokémon im Kampf stark an. Die Wirkung wird mit dem Austausch des Pokémon beendet.',
+    ja: '戦闘中の ポケモンの防御を 大きく あげる 道具。ひっこめると 元に 戻る。',
+  },
+  'x-sp-atk': {
+    en: 'An item that sharply boosts the Sp. Atk stat of a Pokémon in battle. This effect disappears if the Pokémon leaves the battle.',
+    de: 'Hebt den Spezial-Angriff eines Pokémon im Kampf stark an. Die Wirkung wird mit dem Austausch des Pokémon beendet.',
+    ja: '戦闘中の ポケモンの特攻を 大きく あげる 道具。ひっこめると 元に 戻る。',
+  },
+  'x-sp-def': {
+    en: 'An item that sharply boosts the Sp. Def stat of a Pokémon in battle. This effect disappears if the Pokémon leaves the battle.',
+    de: 'Hebt die Spezial-Verteidigung eines Pokémon im Kampf stark an. Die Wirkung wird mit dem Austausch des Pokémon beendet.',
+    ja: '戦闘中の ポケモンの特防を 大きく あげる 道具。ひっこめると 元に 戻る。',
+  },
+  'x-speed': {
+    en: 'An item that sharply boosts the Speed stat of a Pokémon in battle. This effect disappears if the Pokémon leaves the battle.',
+    de: 'Hebt die Initiative eines Pokémon im Kampf stark an. Die Wirkung wird mit dem Austausch des Pokémon beendet.',
+    ja: '戦闘中の ポケモンの素早さを 大きく あげる 道具。ひっこめると 元に 戻る。',
+  },
+  'x-accuracy': {
+    en: 'An item that sharply boosts a Pokémon’s accuracy in battle. This effect disappears if the Pokémon leaves the battle.',
+    de: 'Hebt die Genauigkeit eines Pokémon im Kampf stark an. Die Wirkung wird mit dem Austausch des Pokémon beendet.',
+    ja: '戦闘中の ポケモンの命中を 大きく あげる 道具。ひっこめると 元に 戻る。',
+  },
+  'guard-spec': {
+    en: 'An item that prevents Pokémon on your side from having their stats lowered in battle for five turns.',
+    de: 'Verhindert im Kampf für fünf Runden, dass die Statuswerte von Pokémon auf der Mitstreiterseite gesenkt werden.',
+    ja: '戦闘中 ５ターンの あいだ味方の 能力をさげられなくする 道具。',
+  },
+  'dire-hit': {
+    en: 'An item that can be used once to sharply boost the critical-hit ratio of a Pokémon in battle. This effect disappears if the Pokémon leaves the battle.',
+    de: 'Hebt einmalig die Volltrefferquote des Pokémon im Kampf stark an. Die Wirkung endet mit dem Austausch des Pokémon.',
+    ja: '急所率が 大きく あがる。１度しか 使うことが できない。ひっこめると 元に 戻る。',
+  },
+  'poke-doll': {
+    en: 'A doll that attracts the attention of Pokémon. It guarantees escape from any battle with wild Pokémon.',
+    de: 'Ein Item, das wilde Pokémon vom Kampfgeschehen ablenkt und garantiert die Flucht ermöglicht.',
+    ja: 'ポケモンの 気をひかせる 道具。野生ポケモンとの 戦闘から絶対に 逃げられる。',
+  },
+  'fluffy-tail': {
+    en: 'A toy that attracts the attention of Pokémon. It guarantees escape from any battle with wild Pokémon.',
+    de: 'Ein Item, das wilde Pokémon vom Kampfgeschehen ablenkt und garantiert die Flucht ermöglicht.',
+    ja: 'ポケモンの 気をひかせる 道具。野生ポケモンとの 戦闘から絶対に 逃げられる。',
+  },
+  'poke-toy': {
+    en: 'A toy that attracts the attention of Pokémon. It guarantees escape from any battle with wild Pokémon.',
+    de: 'Ein Item, das wilde Pokémon vom Kampfgeschehen ablenkt und garantiert die Flucht ermöglicht.',
+    ja: 'ポケモンの気を ひかせる 道具。野生ポケモンとの 戦闘から絶対に 逃げられる。',
+  },
+  'poke-ball': {
+    en: 'A device for catching wild Pokémon. It’s thrown like a ball at a Pokémon, comfortably encapsulating its target.',
+    de: 'Ein Ball, mit dem sich wilde Pokémon fangen lassen, indem man ihn auf sie wirft. Das Design ähnelt dem einer Kapsel.',
+    ja: '野生のポケモンに投げて捕まえるためのボール。カプセル式になっている。',
+  },
+  'great-ball': {
+    en: 'A good, high-performance Poké Ball that provides a higher success rate for catching Pokémon than a standard Poké Ball.',
+    de: 'Ein leistungsfähiger Ball, mit dem sich wilde Pokémon leichter fangen lassen als mit einem normalen Pokéball.',
+    ja: 'モンスターボールよりもさらにポケモンを捕まえやすくなった少し性能のいいボール。',
+  },
+  'ultra-ball': {
+    en: 'An ultra-high-performance Poké Ball that provides a higher success rate for catching Pokémon than a Great Ball.',
+    de: 'Ein sehr leistungsfähiger Ball, mit dem sich wilde Pokémon leichter fangen lassen als mit einem Superball.',
+    ja: 'スーパーボールよりもさらにポケモンを捕まえやすくなったすごく性能のいいボール。',
+  },
+  'master-ball': {
+    en: 'The very best Poké Ball with the ultimate level of performance. With it, you will catch any wild Pokémon without fail.',
+    de: 'Ein extrem leistungsfähiger Ball, mit dem sich garantiert jedes wilde Pokémon fangen lässt.',
+    ja: '野生のポケモンを必ず捕まえることができる最高性能のボール。',
+  },
+  'safari-ball': {
+    en: 'A special Poké Ball designed for catching wild Pokémon in Safari Zone areas.',
+    de: 'Ein spezieller Pokéball zum Fangen wilder Pokémon in Safari-Zonen.',
+    ja: 'サファリゾーンなどで野生のポケモンを捕まえるための特別なボール。',
+  },
+  'premier-ball': {
+    en: 'A somewhat rare Poké Ball made to commemorate a special occasion of some sort.',
+    de: 'Ein eher seltener Ball, der als Reminiszenz an irgendein Ereignis hergestellt wurde.',
+    ja: 'なにかの記念の品として特別につくられたちょっとめずらしいボール。',
+  },
+  'sport-ball': {
+    en: 'A special Poké Ball used in Bug-Catching Contests to catch wild Bug-type Pokémon.',
+    de: 'Ein spezieller Pokéball für Käferturniere zum Fangen wilder Käfer-Pokémon.',
+    ja: 'むしとりたいかいで野生のむしポケモンを捕まえるための特別なボール。',
+  },
+  'net-ball': {
+    en: 'A somewhat different Poké Ball that is more effective when catching Water- or Bug-type Pokémon.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Wasser- und Käfer-Pokémon leichter fangen lassen.',
+    ja: 'みずタイプとむしタイプのポケモンが捕まえやすくなるちょっと変わったボール。',
+  },
+  'dive-ball': {
+    en: 'A somewhat different Poké Ball that is more effective when catching Pokémon in or on the water.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon, die auf oder im Wasser leben, leichter fangen lassen.',
+    ja: '水の世界で暮らしているポケモンが捕まえやすくなるちょっと変わったボール。',
+  },
+  'nest-ball': {
+    en: 'A somewhat different Poké Ball that becomes more effective the lower the level of the wild Pokémon.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon niedrigen Levels leichter fangen lassen.',
+    ja: '捕まえる野生のポケモンが弱いほど捕まえやすくなるちょっと変わったボール。',
+  },
+  'repeat-ball': {
+    en: 'A somewhat different Poké Ball that is more effective when catching a Pokémon of a species that you’ve caught before.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon leichter fangen lassen, wenn ihre Art bereits gefangen wurde.',
+    ja: '捕まえたことのあるポケモンが捕まえやすくなるちょっと変わったボール。',
+  },
+  'timer-ball': {
+    en: 'A somewhat different Poké Ball that becomes more effective at catching a Pokémon the more actions the target has taken.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon umso leichter fangen lassen, je mehr Handlungen das Ziel ausgeführt hat.',
+    ja: '相手が行動するほどポケモンが捕まえやすくなるちょっと変わったボール。',
+  },
+  'luxury-ball': {
+    en: 'A particularly comfortable Poké Ball that makes a wild Pokémon quickly grow friendlier after being caught.',
+    de: 'Ein behaglicher Ball, der wilde Pokémon veranlasst, nach dem Fang schneller zutraulich zu werden.',
+    ja: '捕まえた野生ポケモンがとてもなかよくなりやすくなるいごこちのいいボール。',
+  },
+  'dusk-ball': {
+    en: 'A somewhat different Poké Ball that is more effective when catching Pokémon at night.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon in der Nacht leichter fangen lassen.',
+    ja: '夜だとポケモンが捕まえやすくなるちょっと変わったボール。',
+  },
+  'heal-ball': {
+    en: 'A remedial Poké Ball that restores HP and eliminates status conditions for a Pokémon caught with it.',
+    de: 'Ein wohltuender Ball, der alle KP des gefangenen Pokémon wieder auffüllt und alle Statusprobleme behebt.',
+    ja: '捕まえたポケモンのＨＰと状態異常を回復するちょっと優しいボール。',
+  },
+  'quick-ball': {
+    en: 'A somewhat different Poké Ball that is more effective at catching Pokémon if it is used before they spot you.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon, die dich noch nicht bemerkt haben, leichter fangen lassen.',
+    ja: '相手に気づかれていない状態で使うと捕まえやすくなるちょっと変わったボール。',
+  },
+  'cherish-ball': {
+    en: 'A quite rare Poké Ball made to commemorate a special occasion of some sort.',
+    de: 'Ein seltener Ball, der als Reminiszenz an irgendein Ereignis hergestellt wurde.',
+    ja: 'なにかの記念の品として特別につくられたかなりめずらしいボール。',
+  },
+  'park-ball': {
+    en: 'A special Poké Ball used in the Pal Park.',
+    de: 'Ein Ball, der nur im Park der Freunde eingesetzt wird.',
+    ja: 'パルパークのなかで使う 特別なボール。',
+  },
+  'dream-ball': {
+    en: 'A somewhat different Poké Ball that is more effective when catching Pokémon that are drowsy.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich schläfrige Pokémon leichter fangen lassen.',
+    ja: 'ねむけ状態のポケモンが捕まえやすくなるちょっと変わったボール。',
+  },
+  'beast-ball': {
+    en: 'A somewhat different Poké Ball that is not very effective when catching Pokémon.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon nur schwer fangen lassen.',
+    ja: 'ポケモンが捕まえにくいちょっと変わったボール。',
+  },
+  'fast-ball': {
+    en: 'A somewhat different Poké Ball that is more effective when catching Pokémon that are usually very quick to run away.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon, die schnell weglaufen, leichter fangen lassen.',
+    ja: 'にげあしのはやいポケモンが捕まえやすくなるちょっと変わったボール。',
+  },
+  'level-ball': {
+    en: 'A somewhat different Poké Ball that becomes more effective the lower the level of the Pokémon compared to your own Pokémon.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon umso leichter fangen lassen, je niedriger ihr Level im Vergleich zu deinem Pokémon ist.',
+    ja: '自分のポケモンよりレベルが低いほど捕まえやすくなるちょっと変わったボール。',
+  },
+  'lure-ball': {
+    en: 'A somewhat different Poké Ball that is more effective when catching Pokémon in or on the water.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon, die auf oder im Wasser leben, leichter fangen lassen.',
+    ja: '水の世界で暮らしているポケモンが捕まえやすくなるちょっと変わったボール。',
+  },
+  'heavy-ball': {
+    en: 'A Poké Ball that is better than usual at catching very heavy Pokémon.',
+    de: 'Ein Ball, der sich besonders gut eignet, um Pokémon mit hohem Körpergewicht zu fangen.',
+    ja: '体重の 重い ポケモンが捕まえやすくなるちょっと 変わった ボール。',
+  },
+  'love-ball': {
+    en: 'A somewhat different Poké Ball that is more effective when catching Pokémon of the opposite gender to your own Pokémon.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon leichter fangen lassen, die ein anderes Geschlecht haben als dein Pokémon.',
+    ja: '自分のポケモンと性別が違うと捕まえやすくなるちょっと変わったボール。',
+  },
+  'friend-ball': {
+    en: 'A somewhat different Poké Ball that makes a wild Pokémon more friendly toward you immediately after it’s caught.',
+    de: 'Ein etwas ungewöhnlicher Ball, der die Sympathie von gefangenen Pokémon sofort ansteigen lässt.',
+    ja: '捕まえた野生ポケモンがすぐになついてくれるちょっと変わったボール。',
+  },
+  'moon-ball': {
+    en: 'A somewhat different Poké Ball that is more effective when catching Pokémon that can be evolved using a Moon Stone.',
+    de: 'Ein etwas ungewöhnlicher Ball, mit dem sich Pokémon, die sich durch einen Mondstein entwickeln, leichter fangen lassen.',
+    ja: 'つきのいしで進化するポケモンが捕まえやすくなるちょっと変わったボール。',
+  },
+  'lastrange-ball': {
+    en: '- - -',
+    de: 'ー',
+    ja: 'ーーー',
+  },
+  'laleaden-ball': {
+    en: 'An improvement on the original Heavy Ball design. A ball that is too heavy to fly high or far, but it is highly effective if you manage to hit an unsuspecting Pokémon.',
+    de: 'Eine verbesserte Version des Schwerballs. Dieser schwere Ball kann nicht weit fliegen. Dafür ist die Erfolgsquote hoch, wenn er ein unaufmerksames Pokémon trifft.',
+    ja: '強化されたヘビーボール。重たくて飛ばないが 油断しているポケモンに当てると高い捕獲性能を発揮。',
+  },
+  'lagigaton-ball': {
+    en: 'The ultimate iteration of the Heavy Ball. A ball that is too heavy to fly high or far, but it is highly effective if you manage to hit an unsuspecting Pokémon.',
+    de: 'Die ultimative Version des Schwerballs. Dieser schwere Ball kann nicht weit fliegen. Dafür ist die Erfolgsquote hoch, wenn er ein unaufmerksames Pokémon trifft.',
+    ja: '最高に強化されたヘビーボール。重たくて飛ばないが 油断しているポケモンに当てると高い捕獲性能を発揮。',
+  },
+  'lafeather-ball': {
+    en: 'A ball that flies fast and true—ideal for catching nimble Pokémon or Pokémon that fly high in the air.',
+    de: 'Dieser Ball fliegt schnell und gerade. Er eignet sich besonders zum Fangen flinker oder fliegender Pokémon.',
+    ja: '速くまっすぐに飛ぶボール。素早いポケモンや空高く飛ぶポケモンの捕獲に有効である。',
+  },
+  'lawing-ball': {
+    en: 'An improvement on the original Feather Ball design. A ball that flies fast and true—ideal for catching nimble Pokémon or Pokémon that fly high in the air.',
+    de: 'Eine verbesserte Version des Federballs. Dieser Ball fliegt schnell und gerade. Er eignet sich besonders zum Fangen flinker oder fliegender Pokémon.',
+    ja: '強化されたフェザーボール。速くまっすぐに飛ぶ。素早いポケモンや空高く飛ぶポケモンの捕獲に有効である。',
+  },
+  'lajet-ball': {
+    en: 'The ultimate iteration of the Feather Ball. A ball that flies fast and true—ideal for catching nimble Pokémon or Pokémon that fly high in the air.',
+    de: 'Die ultimative Version des Federballs. Dieser Ball fliegt schnell und gerade. Er eignet sich besonders zum Fangen flinker oder fliegender Pokémon.',
+    ja: '最高に強化されたフェザーボール。速くまっすぐに飛ぶ。素早いポケモンや空高く飛ぶポケモンの捕獲に有効である。',
+  },
+  'laorigin-ball': {
+    en: 'A one-of-a-kind Poké Ball with extraordinary catching power.',
+    de: 'Ein einzigartiger Pokéball mit außergewöhnlicher Fangkraft.',
+    ja: '並外れた捕獲力を持つ唯一無二の特別なモンスターボール。',
+  },
+  potion: {
+    en: 'A spray-type medicine for treating wounds. It can be used to restore 20 HP to a Pokémon.',
+    de: 'Hilft bei Wunden. Füllt die KP eines Pokémon um 20 Punkte auf.',
+    ja: 'スプレー式のキズぐすり。ポケモン１匹のＨＰを２０だけ回復する。',
+  },
+  'super-potion': {
+    en: 'A spray-type medicine for treating wounds. It can be used to restore 60 HP to a Pokémon.',
+    de: 'Hilft bei Wunden. Füllt die KP eines Pokémon um 60 Punkte auf.',
+    ja: 'スプレー式のキズぐすり。ポケモン１匹のＨＰを６０だけ回復する。',
+  },
+  'hyper-potion': {
+    en: 'A spray-type medicine for treating wounds. It can be used to restore 120 HP to a Pokémon.',
+    de: 'Hilft bei Wunden. Füllt die KP eines Pokémon um 120 Punkte auf.',
+    ja: 'スプレー式のキズぐすり。ポケモン１匹のＨＰを１２０だけ回復する。',
+  },
+  'max-potion': {
+    en: 'A spray-type medicine for treating wounds. It can be used to fully restore the max HP of a Pokémon.',
+    de: 'Hilft bei Wunden. Füllt die KP eines Pokémon wieder vollständig auf.',
+    ja: 'スプレー式のキズぐすり。ポケモン１匹のＨＰをすべて回復する。',
+  },
+  'full-restore': {
+    en: 'A medicine that can be used to fully restore the max HP of a Pokémon and cure any status condition it may have.',
+    de: 'Füllt die KP eines Pokémon wieder vollständig auf und behebt alle Statusprobleme.',
+    ja: 'ポケモン１匹のＨＰと状態異常をすべて回復する。',
+  },
+  'fresh-water': {
+    en: 'Water with high mineral content. It can be used to restore 30 HP to a Pokémon.',
+    de: 'Ein stilles Wasser mit hohem Mineralienanteil, das die KP eines Pokémon um 30 Punkte auffüllt.',
+    ja: 'ミネラルたっぷりの水。ポケモン１匹のＨＰを３０だけ回復する。',
+  },
+  'soda-pop': {
+    en: 'A highly carbonated soda drink. It can be used to restore 50 HP to a Pokémon.',
+    de: 'Ein sprudelndes Mineralwasser, das die KP eines Pokémon um 50 Punkte auffüllt.',
+    ja: 'シュワっとはじけるソーダ。ポケモン１匹のＨＰを５０だけ回復する。',
+  },
+  lemonade: {
+    en: 'A very sweet and refreshing drink. It can be used to restore 70 HP to a Pokémon.',
+    de: 'Ein sehr süßes Getränk, das die KP eines Pokémon um 70 Punkte auffüllt.',
+    ja: 'とてもあまいジュース。ポケモン１匹のＨＰを７０だけ回復する。',
+  },
+  'moomoo-milk': {
+    en: 'A bottle of highly nutritious milk. It can be used to restore 100 HP to a Pokémon.',
+    de: 'Eine äußerst nährstoffreiche Milch, die die KP eines Pokémon um 100 Punkte auffüllt.',
+    ja: '栄養満点のミルク。ポケモン１匹のＨＰを１００だけ回復する。',
+  },
+  'berry-juice': {
+    en: 'A 100 percent pure juice made from Berries. It can be used to restore 20 HP to a Pokémon.',
+    de: 'Hundertprozentiger Fruchtsaft, aus Beeren gekeltert. Füllt die KP eines Pokémon um 20 Punkte auf.',
+    ja: 'きのみ １００％の ジュース。ポケモン １匹の ＨＰを２０だけ 回復する。',
+  },
+  'energy-powder': {
+    en: 'A very bitter medicinal powder. It can be used to restore 60 HP to a Pokémon.',
+    de: 'Ein bitteres medizinisches Pulver, das die KP eines Pokémon um 60 Punkte auffüllt.',
+    ja: 'とても にがい 粉薬。ポケモン １匹の ＨＰを６０だけ 回復する。',
+  },
+  'energy-root': {
+    en: 'A very bitter medicinal root. It can be used to restore 120 HP to a Pokémon.',
+    de: 'Eine bittere Wurzel, die die KP eines Pokémon um 120 Punkte auffüllt.',
+    ja: 'とても にがい ねっこ。ポケモン １匹の ＨＰを１２０だけ 回復する。',
+  },
+  'sweet-heart': {
+    en: 'A piece of cloyingly sweet chocolate. It can be used to restore 20 HP to a Pokémon.',
+    de: 'Ein süßer Schokosnack, der die KP eines Pokémon um 20 Punkte auffüllt.',
+    ja: 'とても甘ったるい チョコレート。ポケモン １匹の ＨＰを２０だけ 回復する。',
+  },
+  antidote: {
+    en: 'A spray-type medicine for treating poisoning. It can be used to lift the effects of being poisoned from a Pokémon.',
+    de: 'Ein Spray, das ein Pokémon von Vergiftungen heilt.',
+    ja: 'スプレー式の薬。ポケモン１匹のどくの状態を回復する。',
+  },
+  'paralyze-heal': {
+    en: 'A spray-type medicine for treating paralysis. It can be used to free a Pokémon that has been paralyzed.',
+    de: 'Ein Spray, das ein Pokémon von Paralyse heilt.',
+    ja: 'スプレー式の薬。ポケモン１匹のまひの状態を回復する。',
+  },
+  awakening: {
+    en: 'A spray-type medicine to wake the sleeping. It can be used to rouse a Pokémon that is feeling drowsy.',
+    de: 'Ein Spray, das ein schläfriges Pokémon wieder munter macht.',
+    ja: 'スプレー式の薬。ポケモン１匹のねむけの状態を回復する。',
+  },
+  'burn-heal': {
+    en: 'A spray-type medicine for treating burns. It can be used to cure a Pokémon suffering from a burn.',
+    de: 'Ein Spray, das ein Pokémon von Verbrennungen heilt.',
+    ja: 'スプレー式の薬。ポケモン１匹のやけどの状態を回復する。',
+  },
+  'ice-heal': {
+    en: 'A spray-type medicine for treating freezing. It can be used to thaw out a Pokémon that has been frozen solid.',
+    de: 'Ein Spray, das ein eingefrorenes Pokémon auftaut.',
+    ja: 'スプレー式の薬。ポケモン１匹のこおりの状態を回復する。',
+  },
+  'full-heal': {
+    en: 'A spray-type medicine that is broadly effective. It can be used to cure any status condition a Pokémon may have.',
+    de: 'Ein Spray, das alle Statusprobleme eines Pokémon behebt.',
+    ja: 'スプレー式の薬。ポケモン１匹の状態の異常をすべて回復する。',
+  },
+  'lava-cookie': {
+    en: 'A local specialty snack that cures all status conditions of one Pokémon.',
+    de: 'Eine Spezialität, die alle Statusprobleme eines Pokémon heilt.',
+    ja: 'ポケモン1匹のすべての状態異常を回復する名物のお菓子。',
+  },
+  'old-gateau': {
+    en: 'A traditional sweet that cures all status conditions of one Pokémon.',
+    de: 'Eine Süßigkeit, die alle Statusprobleme eines Pokémon heilt.',
+    ja: 'ポケモン1匹のすべての状態異常を回復する伝統的なお菓子。',
+  },
+  casteliacone: {
+    en: 'Soft-serve ice cream that cures all status conditions of one Pokémon.',
+    de: 'Softeis, das alle Statusprobleme eines Pokémon heilt.',
+    ja: 'ポケモン1匹のすべての状態異常を回復するソフトクリーム。',
+  },
+  'lumiose-galette': {
+    en: 'A crisp pastry treat that cures all status conditions of one Pokémon.',
+    de: 'Ein Gebäck, das alle Statusprobleme eines Pokémon heilt.',
+    ja: 'ポケモン1匹のすべての状態異常を回復する焼き菓子。',
+  },
+  'shalour-sable': {
+    en: 'Shortbread cookies that cure all status conditions of one Pokémon.',
+    de: 'Mürbeteiggebäck, das alle Statusprobleme eines Pokémon heilt.',
+    ja: 'ポケモン1匹のすべての状態異常を回復するサブレ。',
+  },
+  'big-malasada': {
+    en: 'A fried confection that cures all status conditions of one Pokémon.',
+    de: 'Ein Schmalzgebäck, das alle Statusprobleme eines Pokémon heilt.',
+    ja: 'ポケモン1匹のすべての状態異常を回復する揚げ菓子。',
+  },
+  'pewter-crunchies': {
+    en: 'A crunchy snack that cures all status conditions of one Pokémon.',
+    de: 'Ein knuspriger Snack, der alle Statusprobleme eines Pokémon heilt.',
+    ja: 'ポケモン1匹のすべての状態異常を回復するサクサクのお菓子。',
+  },
+  'rage-candy-bar': {
+    en: 'A classic candy bar that cures all status conditions of one Pokémon.',
+    de: 'Ein Riegel, der alle Statusprobleme eines Pokémon heilt.',
+    ja: 'ポケモン1匹のすべての状態異常を回復するお菓子。',
+  },
+  'heal-powder': {
+    en: 'A very bitter medicinal powder. It can be used to cure any status condition a Pokémon may have.',
+    de: 'Ein bitteres medizinisches Pulver, das alle Statusprobleme eines Pokémon behebt.',
+    ja: 'とても にがい 粉薬。ポケモン １匹の 状態の異常を すべて 回復する。',
+  },
+  revive: {
+    en: 'A medicine that can be used to revive a Pokémon that has fainted. It also restores half the Pokémon’s max HP.',
+    de: 'Eine Medizin, die ein kampfunfähiges Pokémon wiederbelebt. Die Hälfte der maximalen KP wird aufgefüllt.',
+    ja: 'ひんしになったポケモン１匹を元気にしたうえでＨＰを半分まで回復する。',
+  },
+  'max-revive': {
+    en: 'A medicine that can be used to revive a Pokémon that has fainted. It also fully restores the Pokémon’s max HP.',
+    de: 'Eine Medizin, die ein kampfunfähiges Pokémon wiederbelebt. Die KP werden vollständig wieder aufgefüllt.',
+    ja: 'ひんしになったポケモン１匹を元気にしたうえでＨＰをすべて回復する。',
+  },
+  'revival-herb': {
+    en: 'A very bitter medicinal herb. It can be used to revive a Pokémon that has fainted. It also fully restores the Pokémon’s max HP.',
+    de: 'Ein bitteres medizinisches Kraut, das ein kampfunfähiges Pokémon wiederbelebt und dessen KP vollständig wieder auffüllt.',
+    ja: 'とても にがい 薬草。ひんしの ポケモン １匹のＨＰを すべて 回復する。',
+  },
+  'sacred-ash': {
+    en: 'Ash that can be used to revive all party Pokémon that have fainted. It also fully restores the Pokémon’s max HP.',
+    de: 'Ein Item, das alle kampfunfähigen Pokémon wiederbelebt und deren KP vollständig wieder auffüllt.',
+    ja: 'ひんしに なってしまったポケモン 全員の ＨＰをすべて 回復する。',
+  },
+  ether: {
+    en: 'A medicine that can be used to restore 10 PP to a single move that a Pokémon knows.',
+    de: 'Füllt die AP einer ausgewählten Attacke eines Pokémon um 10 Punkte auf.',
+    ja: 'ポケモンが 覚えている技のうち １つのＰＰを１０だけ 回復する。',
+  },
+  'max-ether': {
+    en: 'A medicine that can be used to fully restore the max PP of a single move that a Pokémon knows.',
+    de: 'Füllt die AP einer ausgewählten Attacke eines Pokémon vollständig auf.',
+    ja: 'ポケモンが 覚えている技のうち １つのＰＰをすべて 回復する。',
+  },
+  elixir: {
+    en: 'A medicine that can be used to restore 10 PP to all four moves that a Pokémon knows.',
+    de: 'Füllt die AP aller Attacken eines Pokémon um 10 Punkte auf.',
+    ja: 'ポケモンが 覚えている４つの技の ＰＰを１０ずつ 回復する。',
+  },
+  'max-elixir': {
+    en: 'A medicine that can be used to fully restore the max PP of all four moves that a Pokémon knows.',
+    de: 'Füllt die AP aller Attacken eines Pokémon vollständig auf.',
+    ja: 'ポケモンが 覚えている４つの技の ＰＰをすべて 回復する。',
+  },
+  repel: {
+    en: 'An item that prevents low-level wild Pokémon from jumping out at you for a short time.',
+    de: 'Hält für kurze Zeit schwache wilde Pokémon ab.',
+    ja: '使うと 少しのあいだ弱い 野生のポケモンがまったく 出てこなくなる。',
+  },
+  'super-repel': {
+    en: 'An item that prevents low-level wild Pokémon from jumping out at you for a time. It lasts longer than Repel.',
+    de: 'Hält schwache wilde Pokémon ab. Wirkt länger als das Item Schutz.',
+    ja: '弱い 野生のポケモンがまったく 出てこなくなる。むしよけスプレーより 長く 効く。',
+  },
+  'max-repel': {
+    en: 'An item that prevents low-level wild Pokémon from jumping out at you for a time. It lasts longer than Super Repel.',
+    de: 'Hält schwache wilde Pokémon ab. Wirkt länger als das Item Superschutz.',
+    ja: '弱い 野生のポケモンがまったく 出てこなくなる。シルバースプレーより 長く 効く。',
+  },
+  'escape-rope': {
+    en: 'A long and durable rope. Use it to escape instantly from locations like caves or dungeons. It can be used any number of times.',
+    de: 'Ein langes, festes Seil, das die sofortige Flucht aus Höhlen oder Ähnlichem ermöglicht. Kann beliebig oft verwendet werden.',
+    ja: '長くて 丈夫なヒモ。洞窟やダンジョンから 抜け出すことが できる。何度でも 使える。',
+  },
+  honey: {
+    en: 'Honey collected thanks to Pokémon’s efforts. It has a sweet aroma and can be sold at a low price to shops.',
+    de: 'Süß duftender Honig, der von Pokémon gesammelt wurde. Kann für wenig Geld verkauft werden.',
+    ja: 'ポケモンが 集めたあまい においがする ミツ。ショップで 安く 売れる。',
+  },
+  'helix-fossil': {
+    en: 'A fossil from a prehistoric Pokémon that once lived in the sea. It might be a piece of a seashell.',
+    de: 'Das Fossil eines urzeitlichen Pokémon, das in der Tiefsee lebte. Es sieht wie ein Teil einer Muschelschale aus.',
+    ja: '大昔 海に すんでいた古代ポケモンの カセキ。貝殻の一部 らしい。',
+  },
+  'dome-fossil': {
+    en: 'A fossil from a prehistoric Pokémon that once lived in the sea. It could be a shell or carapace.',
+    de: 'Das Fossil eines urzeitlichen Pokémon, das in der Tiefsee lebte. Es sieht wie ein Teil eines Rückenschilds aus.',
+    ja: '大昔 海に すんでいた古代ポケモンの カセキ。こうらの一部 らしい。',
+  },
+  'old-amber': {
+    en: 'A piece of amber that still contains the genetic material of a prehistoric Pokémon. It’s clear with a tawny, reddish tint.',
+    de: 'Ein Stück Bernstein, in dem die Gene eines uralten Pokémon enthalten sind. Es ist durchsichtig.',
+    ja: '古代ポケモンの遺伝子が閉じこめられているコハク。赤みを帯びて透けている。',
+  },
+  'root-fossil': {
+    en: 'A fossil from a prehistoric Pokémon that once lived in the sea. It looks as if it could be part of a plant’s root.',
+    de: 'Das Fossil eines urzeitlichen Pokémon, das in der Tiefsee lebte. Es sieht wie ein Teil einer Pflanzenwurzel aus.',
+    ja: '大昔 海に すんでいた古代ポケモンの カセキ。ねっこの一部 らしい。',
+  },
+  'claw-fossil': {
+    en: 'A fossil from a prehistoric Pokémon that once lived in the sea. It appears to be a fragment of a claw.',
+    de: 'Das Fossil eines urzeitlichen Pokémon, das in der Tiefsee lebte. Es sieht wie ein Teil einer Klaue aus.',
+    ja: '大昔 海に すんでいた古代ポケモンの カセキ。ツメの一部 らしい。',
+  },
+  'skull-fossil': {
+    en: 'A fossil from a prehistoric Pokémon that once lived on the land. It appears as though it’s part of a head.',
+    de: 'Das Fossil eines urzeitlichen Pokémon, das an Land lebte. Es sieht wie ein Teil eines Schädels aus.',
+    ja: '大昔 地上で 暮らした古代ポケモンの カセキ。頭の一部 らしい。',
+  },
+  'armor-fossil': {
+    en: 'A fossil from a prehistoric Pokémon that once lived on the land. It looks to be from some kind of protective collar.',
+    de: 'Das Fossil eines urzeitlichen Pokémon, das an Land lebte. Es sieht wie ein Teil eines Nackenschildes aus.',
+    ja: '大昔 地上で 暮らした古代ポケモンの カセキ。襟飾りの一部 らしい。',
+  },
+  'cover-fossil': {
+    en: 'A fossil from a prehistoric Pokémon that once lived in the sea. It appears as though it could be part of a creature’s back.',
+    de: 'Das Fossil eines urzeitlichen Pokémon, das in der Tiefsee lebte. Es sieht wie ein Teil eines Rückens aus.',
+    ja: '大昔 海に すんでいた古代ポケモンの カセキ。背中の一部 らしい。',
+  },
+  'plume-fossil': {
+    en: 'A fossil from a prehistoric Pokémon said to be an ancestor to modern bird Pokémon. It looks as if it could have come from part of some creature’s wing.',
+    de: 'Das Fossil eines urzeitlichen Pokémon, von dem man annimmt, dass es der Urahn der Vogel-Pokémon sei. Es sieht wie ein Teil eines Flügels aus.',
+    ja: 'とりポケモンの祖先と いわれる古代ポケモンの カセキ。つばさの一部 らしい。',
+  },
+  'jaw-fossil': {
+    en: 'A fossil from a prehistoric Pokémon that once lived on the land. It looks as if it could be a piece of a large jaw.',
+    de: 'Das Fossil eines urzeitlichen Pokémon, das an Land lebte. Es sieht wie ein Teil eines Kieferknochens aus.',
+    ja: '大昔の地上で暮らした古代ポケモンのカセキ。大きなアゴの一部らしい。',
+  },
+  'sail-fossil': {
+    en: 'A fossil from a prehistoric Pokémon that once lived on the land. It looks like the impression from a skin sail.',
+    de: 'Das Fossil eines urzeitlichen Pokémon, das an Land lebte. Es sieht wie ein Teil einer Flosse aus.',
+    ja: '大昔の地上で暮らした古代ポケモンのカセキ。首のヒレの一部らしい。',
+  },
+  'fossilized-bird': {
+    en: 'A fossil piece left behind by a prehistoric Pokémon that once soared through the sky. What it looked like is a mystery.',
+    de: 'Teilstück des Fossils eines urzeitlichen Pokémon, das in grauer Vorzeit durch die Lüfte flog. Wie es zu Lebzeiten aussah, ist ein Rätsel.',
+    ja: '大昔 空を 飛んでいた古代ポケモンの カセキの一部。どんな姿 だったのかは 謎。',
+  },
+  'fossilized-fish': {
+    en: 'A fossil piece left behind by a prehistoric Pokémon that once lived in the sea. What it looked like is a mystery.',
+    de: 'Teilstück des Fossils eines urzeitlichen Pokémon, das in grauer Vorzeit im Meer lebte. Wie es zu Lebzeiten aussah, ist ein Rätsel.',
+    ja: '大昔 海に すんでいた古代ポケモンの カセキの一部。どんな姿 だったのかは 謎。',
+  },
+  'fossilized-drake': {
+    en: 'A fossil piece left behind by a prehistoric Pokémon that once roamed the land. What it looked like is a mystery.',
+    de: 'Teilstück des Fossils eines urzeitlichen Pokémon, das in grauer Vorzeit das Land bevölkerte. Wie es zu Lebzeiten aussah, ist ein Rätsel.',
+    ja: '大昔 陸に すんでいた古代ポケモンの カセキの一部。どんな姿 だったのかは 謎。',
+  },
+  'fossilized-dino': {
+    en: 'A fossil piece left behind by a prehistoric Pokémon that once lived in the sea. What it looked like is a mystery.',
+    de: 'Teilstück des Fossils eines urzeitlichen Pokémon, das in grauer Vorzeit im Meer lebte. Wie es zu Lebzeiten aussah, ist ein Rätsel.',
+    ja: '大昔 海に すんでいた古代ポケモンの カセキの一部。どんな姿 だったのかは 謎。',
+  },
+  'normalium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Normal-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Normal-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。ノーマルタイプの 技をＺワザに グレードアップする。',
+  },
+  'firium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Fire-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Feuer-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。ほのおタイプの 技をＺワザに グレードアップする。',
+  },
+  'waterium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Water-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Wasser-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。みずタイプの 技をＺワザに グレードアップする。',
+  },
+  'electrium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Electric-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Elektro-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。でんきタイプの 技をＺワザに グレードアップする。',
+  },
+  'grassium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Grass-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Pflanzen-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。くさタイプの 技をＺワザに グレードアップする。',
+  },
+  'icium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Ice-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Eis-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。こおりタイプの 技をＺワザに グレードアップする。',
+  },
+  'fightinium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Fighting-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Kampf-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。かくとうタイプの 技をＺワザに グレードアップする。',
+  },
+  'poisonium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Poison-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Gift-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。どくタイプの 技をＺワザに グレードアップする。',
+  },
+  'groundium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Ground-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Boden-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。じめんタイプの 技をＺワザに グレードアップする。',
+  },
+  'flyinium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Flying-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Flug-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。ひこうタイプの 技をＺワザに グレードアップする。',
+  },
+  'psychium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Psychic-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Psycho-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。エスパータイプの 技をＺワザに グレードアップする。',
+  },
+  'buginium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Bug-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Käfer-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。むしタイプの 技をＺワザに グレードアップする。',
+  },
+  'rockium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Rock-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Gesteins-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。いわタイプの 技をＺワザに グレードアップする。',
+  },
+  'ghostium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Ghost-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Geister-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。ゴーストタイプの 技をＺワザに グレードアップする。',
+  },
+  'dragonium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Dragon-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Drachen-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。ドラゴンタイプの 技をＺワザに グレードアップする。',
+  },
+  'darkinium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Dark-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Unlicht-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。あくタイプの 技をＺワザに グレードアップする。',
+  },
+  'steelium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Steel-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Stahl-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。はがねタイプの 技をＺワザに グレードアップする。',
+  },
+  'fairium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Fairy-type moves to Z-Moves.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Feen-Attacken zu Z-Attacken auf.',
+    ja: 'Ｚパワーの 結晶。フェアリータイプの 技をＺワザに グレードアップする。',
+  },
+  'pikanium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Pikachu’s Volt Tackle to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Pikachus Attacke Volttackle zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。ピカチュウの ボルテッカーをＺワザに グレードアップする。',
+  },
+  'decidium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Decidueye’s Spirit Shackle to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Silvarros Attacke Schattenfessel zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。ジュナイパーの かげぬいをＺワザに グレードアップする。',
+  },
+  'incinium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Incineroar’s Darkest Lariat to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Fuegros Attacke Dark Lariat zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。ガオガエンの ＤＤラリアットをＺワザに グレードアップする。',
+  },
+  'primarium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Primarina’s Sparkling Aria to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Primarenes Attacke Schaumserenade zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。アシレーヌの うたかたのアリアをＺワザに グレードアップする。',
+  },
+  'tapunium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades the tapu’s Nature’s Madness to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft die Kapu-Attacke Naturzorn zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。カプたちの しぜんのいかりをＺワザに グレードアップする。',
+  },
+  'marshadium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Marshadow’s Spectral Thief to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Marshadows Attacke Diebesschatten zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。マーシャドーの シャドースチールをＺワザに グレードアップする。',
+  },
+  'aloraichium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Alolan Raichu’s Thunderbolt to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Alola-Raichus Attacke Donnerblitz zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。アローラ地方の ライチュウの１０まんボルトを Ｚワザに 変える。',
+  },
+  'snorlium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Snorlax’s Giga Impact to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Relaxos Attacke Gigastoß zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。カビゴンの ギガインパクトをＺワザに グレードアップする。',
+  },
+  'eevium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Eevee’s Last Resort to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Evolis Attacke Zuflucht zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。イーブイの とっておきをＺワザに グレードアップする。',
+  },
+  'mewnium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Mew’s Psychic to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Mews Attacke Psychokinese zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。ミュウの サイコキネシスをＺワザに グレードアップする。',
+  },
+  'pikashunium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Thunderbolt to a Z-Move when used by a Pikachu wearing a cap.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft die Attacke Donnerblitz des Pikachus mit Kappe zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。キャップを かぶった ピカチュウの１０まんボルトを Ｚワザに 変える。',
+  },
+  'solganium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Solgaleo’s Sunsteel Strike to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Solgaleos Attacke Stahlgestirn zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。ソルガレオの メテオドライブをＺワザに グレードアップする。',
+  },
+  'lunalium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Lunala’s Moongeist Beam to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Lunalas Attacke Schattenstrahl zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。ルナアーラの シャドーレイをＺワザに グレードアップする。',
+  },
+  'mimikium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Mimikyu’s Play Rough to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Mimigmas Attacke Knuddler zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。ミミッキュの じゃれつくをＺワザに グレードアップする。',
+  },
+  'lycanium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Lycanroc’s Stone Edge to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Wolwerocks Attacke Steinkante zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。ルガルガンの ストーンエッジをＺワザに グレードアップする。',
+  },
+  'kommonium-z': {
+    en: 'This is a crystallized form of Z-Power. It upgrades Kommo-o’s Clanging Scales to a Z-Move.',
+    de: 'Ein Kristall, dem Z-Kraft innewohnt. Er stuft Grandiras’ Attacke Schuppenrasseln zu einer Z-Attacke auf.',
+    ja: 'Ｚパワーの 結晶。ジャラランガの スケイルノイズをＺワザに グレードアップする。',
+  },
+  'burn-drive': {
+    en: 'A cassette to be held by Genesect. It changes Genesect’s Techno Blast move so it becomes Fire type.',
+    de: 'Ein Item, das von Genesect getragen werden kann. Es wandelt den Typ der Attacke Techblaster in Feuer um.',
+    ja: 'ゲノセクトに持たせるとテクノバスターという技がほのおタイプになるカセット。',
+  },
+  'chill-drive': {
+    en: 'A cassette to be held by Genesect. It changes Genesect’s Techno Blast move so it becomes Ice type.',
+    de: 'Ein Item, das von Genesect getragen werden kann. Es wandelt den Typ der Attacke Techblaster in Eis um.',
+    ja: 'ゲノセクトに持たせるとテクノバスターという技がこおりタイプになるカセット。',
+  },
+  'douse-drive': {
+    en: 'A cassette to be held by Genesect. It changes Genesect’s Techno Blast move so it becomes Water type.',
+    de: 'Ein Item, das von Genesect getragen werden kann. Es wandelt den Typ der Attacke Techblaster in Wasser um.',
+    ja: 'ゲノセクトに持たせるとテクノバスターという技がみずタイプになるカセット。',
+  },
+  'shock-drive': {
+    en: 'A cassette to be held by Genesect. It changes Genesect’s Techno Blast move so it becomes Electric type.',
+    de: 'Ein Item, das von Genesect getragen werden kann. Es wandelt den Typ der Attacke Techblaster in Elektro um.',
+    ja: 'ゲノセクトに持たせるとテクノバスターという技がでんきタイプになるカセット。',
+  },
+  'flame-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of fire and boosts the power of the holder’s Fire-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Feuer.',
+    ja: 'ほのおのタイプの 石盤。持たせると ほのおタイプの技の威力が 強まる。',
+  },
+  'splash-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of water and boosts the power of the holder’s Water-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Wasser.',
+    ja: 'みずのタイプの 石盤。持たせると みずタイプの技の威力が 強まる。',
+  },
+  'zap-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of electricity and boosts the power of the holder’s Electric-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Elektro.',
+    ja: 'でんきのタイプの 石盤。持たせると でんきタイプの技の威力が 強まる。',
+  },
+  'meadow-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of plants and boosts the power of the holder’s Grass-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Pflanze.',
+    ja: 'くさのタイプの 石盤。持たせると くさタイプの技の威力が 強まる。',
+  },
+  'icicle-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of ice and boosts the power of the holder’s Ice-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Eis.',
+    ja: 'こおりのタイプの 石盤。持たせると こおりタイプの技の威力が 強まる。',
+  },
+  'fist-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of the fighting spirit and boosts the power of the holder’s Fighting-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Kampf.',
+    ja: 'かくとうのタイプの 石盤。持たせると かくとうタイプの技の威力が 強まる。',
+  },
+  'toxic-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of poison and boosts the power of the holder’s Poison-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Gift.',
+    ja: 'どくのタイプの 石盤。持たせると どくタイプの技の威力が 強まる。',
+  },
+  'earth-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of the earth and boosts the power of the holder’s Ground-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Boden.',
+    ja: 'じめんのタイプの 石盤。持たせると じめんタイプの技の威力が 強まる。',
+  },
+  'sky-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of flight and boosts the power of the holder’s Flying-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Flug.',
+    ja: 'ひこうのタイプの 石盤。持たせると ひこうタイプの技の威力が 強まる。',
+  },
+  'mind-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of psychic energy and boosts the power of the holder’s Psychic-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Psycho.',
+    ja: 'エスパーのタイプの 石盤。持たせると エスパータイプの技の威力が 強まる。',
+  },
+  'insect-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of bugs and boosts the power of the holder’s Bug-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Käfer.',
+    ja: 'むしのタイプの 石盤。持たせると むしタイプの技の威力が 強まる。',
+  },
+  'stone-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of rock and boosts the power of the holder’s Rock-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Gestein.',
+    ja: 'いわのタイプの 石盤。持たせると いわタイプの技の威力が 強まる。',
+  },
+  'spooky-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of ghosts and boosts the power of the holder’s Ghost-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Geist.',
+    ja: 'ゴーストのタイプの 石盤。持たせると ゴーストタイプの技の威力が 強まる。',
+  },
+  'draco-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of dragons and boosts the power of the holder’s Dragon-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Drache.',
+    ja: 'ドラゴンのタイプの 石盤。持たせると ドラゴンタイプの技の威力が 強まる。',
+  },
+  'dread-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of darkness and boosts the power of the holder’s Dark-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Unlicht.',
+    ja: 'あくのタイプの 石盤。持たせると あくタイプの技の威力が 強まる。',
+  },
+  'iron-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of steel and boosts the power of the holder’s Steel-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Stahl.',
+    ja: 'はがねのタイプの 石盤。持たせると はがねタイプの技の威力が 強まる。',
+  },
+  'pixie-plate': {
+    en: 'An item to be held by a Pokémon. This stone tablet is imbued with the essence of fairies and boosts the power of the holder’s Fairy-type moves.',
+    de: 'Ein Item zum Tragen. Diese Steintafel verstärkt Attacken vom Typ Fee.',
+    ja: 'フェアリーのタイプの 石盤。持たせると フェアリータイプの技の威力が 強まる。',
+  },
+  'blank-plate': {
+    en: 'A stone tablet imbued with the essence of normalcy. When used on a certain Pokémon, it allows that Pokémon to gain the power of the Normal type.',
+    de: 'Dieser Steintafel wohnt die Energie des Typs Normal inne. Wird sie auf ein bestimmtes Pokémon angewendet, erlangt es die Kraft des Typs Normal.',
+    ja: 'ノーマルのタイプの石盤。あるポケモンに使うとノーマルの力を得る。',
+  },
+  'legend-plate': {
+    en: 'A stone tablet imbued with the essence of all creation. When used on a certain Pokémon, it allows that Pokémon to gain the power of every type there is.',
+    de: 'Dieser Steintafel wohnt eine universelle Energie inne. Wird sie auf ein bestimmtes Pokémon angewendet, erlangt es die Kraft aller Typen.',
+    ja: '万物の力が宿った石盤。あるポケモンに使うとあらゆるタイプの力を得る。',
+  },
+  'fighting-memory': {
+    en: 'A memory disc that contains Fighting-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Kampf. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'かくとうタイプの データが 入ったメモリ。 特定の ポケモンが 持つとタイプが 変わる。',
+  },
+  'flying-memory': {
+    en: 'A memory disc that contains Flying-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Flug. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'ひこうタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'poison-memory': {
+    en: 'A memory disc that contains Poison-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Gift. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'どくタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'ground-memory': {
+    en: 'A memory disc that contains Ground-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Boden. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'じめんタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'rock-memory': {
+    en: 'A memory disc that contains Rock-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Gestein. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'いわタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'bug-memory': {
+    en: 'A memory disc that contains Bug-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Käfer. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'むしタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'ghost-memory': {
+    en: 'A memory disc that contains Ghost-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Geist. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'ゴーストタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'steel-memory': {
+    en: 'A memory disc that contains Steel-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Stahl. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'はがねタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'fire-memory': {
+    en: 'A memory disc that contains Fire-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Feuer. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'ほのおタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'water-memory': {
+    en: 'A memory disc that contains Water-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Wasser. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'みずタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'grass-memory': {
+    en: 'A memory disc that contains Grass-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Pflanze. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'くさタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'electric-memory': {
+    en: 'A memory disc that contains Electric-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Elektro. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'でんきタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'psychic-memory': {
+    en: 'A memory disc that contains Psychic-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Psycho. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'エスパータイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'ice-memory': {
+    en: 'A memory disc that contains Ice-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Eis. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'こおりタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'dragon-memory': {
+    en: 'A memory disc that contains Dragon-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Drache. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'ドラゴンタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'dark-memory': {
+    en: 'A memory disc that contains Dark-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Unlicht. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'あくタイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'fairy-memory': {
+    en: 'A memory disc that contains Fairy-type data. It changes the type of the holder if held by a certain species of Pokémon.',
+    de: 'Eine Disc mit Daten zum Typ Fee. Sie löst bei einem bestimmten Pokémon einen Typenwechsel aus.',
+    ja: 'フェアリータイプの データが 入ったメモリ。 特定のポケモンが 持つとタイプが 変わる。',
+  },
+  'soul-dew': {
+    en: 'A wondrous orb to be held by Latios or Latias. It boosts the power of their Psychic- and Dragon-type moves.',
+    de: 'Ein Item, das von Latios oder Latias getragen werden kann. Diese sonderbare Kugel verstärkt Attacken vom Typ Psycho und Drache.',
+    ja: 'ラティオスや ラティアスに 持たせるとエスパーと ドラゴンタイプの技の威力が あがる 不思議な珠。',
+  },
+  'exp-candy-xs': {
+    en: 'A candy that is packed with energy. If consumed, it grants a Pokémon a very small number of Exp. Points.',
+    de: 'Ein Bonbon, das voller Energie steckt. Beim Verzehr erhält das Pokémon eine sehr geringe Menge an Erfahrungspunkten.',
+    ja: 'エネルギーのつまったアメ。与えるとポケモン１匹の経験値がほんの少し増える。',
+  },
+  'exp-candy-s': {
+    en: 'A candy that is packed with energy. If consumed, it grants a Pokémon a small number of Exp. Points.',
+    de: 'Ein Bonbon, das voller Energie steckt. Beim Verzehr erhält das Pokémon eine geringe Menge an Erfahrungspunkten.',
+    ja: 'エネルギーのつまったアメ。与えるとポケモン１匹の経験値が少し増える。',
+  },
+  'exp-candy-m': {
+    en: 'A candy that is packed with energy. If consumed, it grants a Pokémon a moderate number of Exp. Points.',
+    de: 'Ein Bonbon, das voller Energie steckt. Beim Verzehr erhält das Pokémon eine gewisse Menge an Erfahrungspunkten.',
+    ja: 'エネルギーのつまったアメ。与えるとポケモン１匹の経験値が増える。',
+  },
+  'exp-candy-l': {
+    en: 'A candy that is packed with energy. If consumed, it grants a Pokémon a large number of Exp. Points.',
+    de: 'Ein Bonbon, das voller Energie steckt. Beim Verzehr erhält das Pokémon eine große Menge an Erfahrungspunkten.',
+    ja: 'エネルギーのつまったアメ。与えるとポケモン１匹の経験値がかなり増える。',
+  },
+  'health-wing': {
+    en: 'An item to be used on a Pokémon. This feather slightly increases base points for a Pokémon’s HP stat.',
+    de: 'Wendet man dieses Item auf ein Pokémon an, werden dessen KP-Basispunkte dauerhaft ein wenig erhöht.',
+    ja: 'ポケモンに使う道具。ポケモン１匹のＨＰの基礎ポイントをちょっとあげる。',
+  },
+  'muscle-wing': {
+    en: 'An item to be used on a Pokémon. This feather slightly increases base points for a Pokémon’s Attack stat.',
+    de: 'Wendet man dieses Item auf ein Pokémon an, werden dessen Angriffs-Basispunkte dauerhaft ein wenig erhöht.',
+    ja: 'ポケモンに使う道具。ポケモン１匹の攻撃の基礎ポイントをちょっとあげる。',
+  },
+  'resist-wing': {
+    en: 'An item to be used on a Pokémon. This feather slightly increases base points for a Pokémon’s Defense stat.',
+    de: 'Wendet man dieses Item auf ein Pokémon an, werden dessen Verteidigungs-Basispunkte dauerhaft ein wenig erhöht.',
+    ja: 'ポケモンに使う道具。ポケモン１匹の防御の基礎ポイントをちょっとあげる。',
+  },
+  'genius-wing': {
+    en: 'An item to be used on a Pokémon. This feather slightly increases base points for a Pokémon’s Sp. Atk stat.',
+    de: 'Wendet man dieses Item auf ein Pokémon an, werden dessen Spezial-Angriffs-Basispunkte dauerhaft ein wenig erhöht.',
+    ja: 'ポケモンに使う道具。ポケモン１匹の特攻の基礎ポイントをちょっとあげる。',
+  },
+  'clever-wing': {
+    en: 'An item to be used on a Pokémon. This feather slightly increases base points for a Pokémon’s Sp. Def stat.',
+    de: 'Wendet man dieses Item auf ein Pokémon an, werden dessen Spezial-Verteidigungs-Basispunkte dauerhaft ein wenig erhöht.',
+    ja: 'ポケモンに使う道具。ポケモン１匹の特防の基礎ポイントをちょっとあげる。',
+  },
+  'swift-wing': {
+    en: 'An item to be used on a Pokémon. This feather slightly increases base points for a Pokémon’s Speed stat.',
+    de: 'Wendet man dieses Item auf ein Pokémon an, werden dessen Initiative-Basispunkte dauerhaft ein wenig erhöht.',
+    ja: 'ポケモンに使う道具。ポケモン１匹の素早さの基礎ポイントをちょっとあげる。',
   },
 }

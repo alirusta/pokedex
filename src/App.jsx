@@ -13,6 +13,8 @@ import { ItemdexCard } from './components/Itemdex'
 import {
   getAdjacentItemSlug,
   getRandomItemSlug,
+  isItemCatalogLoaded,
+  loadItemCatalog,
   searchItems,
 } from './services/itemdex'
 import itemStyles from './components/Itemdex.module.css'
@@ -187,6 +189,16 @@ export function App() {
   const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [itemCategory, setItemCategory] = useState('all')
   const [itemPage, setItemPage] = useState(1)
+  const [itemCatalogReady, setItemCatalogReady] = useState(isItemCatalogLoaded)
+  const [itemCatalogError, setItemCatalogError] = useState(false)
+
+  function ensureItemCatalog() {
+    setItemCatalogError(false)
+    loadItemCatalog().then(
+      () => setItemCatalogReady(true),
+      () => setItemCatalogError(true),
+    )
+  }
   const {
     item,
     isItemOpen,
@@ -321,6 +333,7 @@ export function App() {
     setDexMode(next)
     setSearchResetKey((k) => k + 1)
     if (next === 'items') {
+      ensureItemCatalog()
       loadItemList()
     }
   }
@@ -352,7 +365,16 @@ export function App() {
   function handleItemRandom() {
     setCategoriesOpen(false)
     scan()
-    openItem(getRandomItemSlug(currentItemSlug))
+    if (isItemCatalogLoaded()) {
+      openItem(getRandomItemSlug(currentItemSlug))
+    } else {
+      loadItemCatalog()
+        .then(() => {
+          setItemCatalogReady(true)
+          openItem(getRandomItemSlug(currentItemSlug))
+        })
+        .catch(() => setItemCatalogError(true))
+    }
   }
 
   // Arrow keys step through items, unless typing or a dialog is open
@@ -380,6 +402,7 @@ export function App() {
     setMode('pokedex')
     setDexMode('items')
     setSearchResetKey((k) => k + 1)
+    ensureItemCatalog()
     loadItemList()
     scan()
     searchItem(slug, slug)
@@ -525,6 +548,7 @@ export function App() {
                           // Opening Categories shows only its roster
                           if (!categoriesOpen) closeItem()
                           setCategoriesOpen((open) => !open)
+                          ensureItemCatalog()
                         }}
                       >
                         {t.itemCategories.toggle}
@@ -587,6 +611,9 @@ export function App() {
                     t={t}
                     category={itemCategory}
                     page={itemPage}
+                    loading={!itemCatalogReady && !itemCatalogError}
+                    error={itemCatalogError}
+                    onRetry={ensureItemCatalog}
                     onCategory={(category) => {
                       setItemCategory(category)
                       closeItem()

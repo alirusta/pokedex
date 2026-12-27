@@ -57,10 +57,25 @@ const CATEGORY_ICON = {
     stroke: '#fbcfe8',
     d: 'M6 23l2-13 5 5 3-8 3 8 5-5 2 13z',
   },
+  pokeballs: {
+    bg: '#991b1b',
+    stroke: '#fecaca',
+    d: 'M4 16h9m6 0h9M16 12a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  },
+  medicine: {
+    bg: '#0f766e',
+    stroke: '#ccfbf1',
+    d: 'M16 9v14M9 16h14',
+  },
   'stat-ev': {
     bg: '#1e3a8a',
     stroke: '#bfdbfe',
     d: 'M7 25V17M13 25V12M19 25V15M25 25V7',
+  },
+  'tms-hms': {
+    bg: '#3730a3',
+    stroke: '#e0e7ff',
+    d: 'M16 12a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM8 16a8 8 0 0 1 8-8',
   },
 }
 
@@ -107,7 +122,7 @@ const localName = (slug, lang) => {
 }
 
 /**
- * Categories panel under the Items search bar: 6 category tabs and the
+ * Categories panel under the Items search bar: All + 8 category tabs and the
  * matching items in pages of 12 (no inner scroll area).
  */
 export function ItemCategories({
@@ -115,12 +130,48 @@ export function ItemCategories({
   t,
   category,
   page,
+  loading,
+  error,
+  onRetry,
   onCategory,
   onPage,
   onSelect,
   disabled,
 }) {
   const c = t.itemCategories
+  if (error) {
+    return (
+      <section
+        className={filterStyles.panel}
+        aria-label={c.panelLabel}
+        id="itemdex-categories-panel"
+      >
+        <div className={filterStyles.empty}>
+          <p>{c.loadError}</p>
+          <button
+            type="button"
+            className={filterStyles.resetBtn}
+            onClick={onRetry}
+          >
+            {c.retry}
+          </button>
+        </div>
+      </section>
+    )
+  }
+  if (loading) {
+    return (
+      <section
+        className={filterStyles.panel}
+        aria-label={c.panelLabel}
+        id="itemdex-categories-panel"
+      >
+        <p className={filterStyles.loading} aria-live="polite">
+          {c.loading}
+        </p>
+      </section>
+    )
+  }
   const items = getItemsByCategory(category)
   const view = paginateItems(items, page)
   const count =

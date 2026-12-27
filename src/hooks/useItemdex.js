@@ -5,6 +5,7 @@ import {
   buildItemCatalog,
   fetchItemDetail,
   fetchItemList,
+  loadItemCatalog,
   resolveItemSlug,
 } from '../services/itemdex'
 
@@ -23,13 +24,22 @@ export function useItemdex() {
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
-  // Fetch the full PokéAPI item list once, the first time Items mode is used
+  const remoteSlugsRef = useRef([])
+
+  // Load the lazy 8-category catalog and the remote PokéAPI slug list once
   const loadItemList = useCallback(() => {
+    loadItemCatalog()
+      .then(() => setCatalog(buildItemCatalog(remoteSlugsRef.current)))
+      .catch(() => {})
     if (listRequested.current) return
     listRequested.current = true
     fetchItemList().then((slugs) => {
-      if (slugs.length) setCatalog(buildItemCatalog(slugs))
-      else listRequested.current = false
+      if (slugs.length) {
+        remoteSlugsRef.current = slugs
+        setCatalog(buildItemCatalog(slugs))
+      } else {
+        listRequested.current = false
+      }
     })
   }, [])
 
