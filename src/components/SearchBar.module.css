@@ -198,3 +198,15 @@
     min-height: 44px;
   }
 }
+
+/* Narrow phones: input on top, Search and Filter side by side below */
+@media (max-width: 420px) {
+  .formWithExtra {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .formWithExtra .inputWrap {
+    grid-column: 1 / -1;
+  }
+}

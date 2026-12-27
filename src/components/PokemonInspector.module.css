@@ -733,3 +733,29 @@
     gap: 0.45rem;
   }
 }
+
+/* Ability detail: jump to every Pokémon with this ability */
+.abilityFilterBtn {
+  align-self: flex-start;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .abilityFilterBtn:hover {
+    background: #ffffff;
+    border-color: #64748b;
+  }
+}
+
+@media (pointer: coarse) {
+  .abilityFilterBtn {
+    min-height: 40px;
+  }
+}

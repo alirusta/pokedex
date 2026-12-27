@@ -38,6 +38,7 @@ export function PokemonInspector({
   t,
   onSelectPokemon,
   onSelectItem,
+  onFilterAbility,
 }) {
   const levelUpMoves = useMemo(
     () => pokemon.moves.filter((move) => move.levelUpLevel !== null),
@@ -474,6 +475,15 @@ export function PokemonInspector({
             <p className={styles.descriptionBox}>
               {selectedAbility.descriptions?.[lang] || t.noDescription}
             </p>
+
+            {/* Shortcut: open the Pokédex filter showing every Pokémon with this ability */}
+            <button
+              type="button"
+              className={styles.abilityFilterBtn}
+              onClick={() => onFilterAbility?.(selectedAbility.slug)}
+            >
+              {t.abilityShowAll}
+            </button>
           </div>
         )}
 

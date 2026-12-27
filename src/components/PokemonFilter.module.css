@@ -1,0 +1,391 @@
+/* Filter toggle inline on the search row, sized like the Search button */
+.toggleBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 46px;
+  padding: 0 0.9rem;
+  border-radius: 10px;
+  border: 2px solid var(--dex-border);
+  background: rgba(15, 23, 42, 0.55);
+  color: #fff1f2;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.toggleBtn[aria-expanded='true'] {
+  background: #f8fafc;
+  color: var(--dex-red-deep);
+}
+
+/* Active filter count */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: #facc15;
+  color: #422006;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filter panel */
+.panel {
+  margin-top: 0.6rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.38);
+  border: 1px solid rgba(248, 250, 252, 0.28);
+  color: #fff1f2;
+  scroll-margin-top: 0.75rem;
+  container-type: inline-size;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fee2e2;
+}
+
+.control {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 0.6rem;
+  border-radius: 10px;
+  border: 2px solid var(--dex-border);
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.abilityWrap {
+  position: relative;
+}
+
+.abilityList {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem;
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 10px;
+  border: 2px solid var(--dex-border);
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+
+.abilityOption {
+  padding: 0.42rem 0.55rem;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.abilityOptionActive {
+  background: #e0f2fe;
+  color: #0c4a6e;
+}
+
+.abilityNone {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* Picked ability with a clear button, same height as the selects */
+.abilityChosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  height: 40px;
+  padding: 0 0.3rem 0 0.6rem;
+  border-radius: 10px;
+  border: 2px solid var(--dex-border);
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.abilityName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clearBtn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #334155;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  min-height: 34px;
+}
+
+.count {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.resetBtn,
+.pageBtn {
+  min-height: 34px;
+  padding: 0.28rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.resetBtn:disabled,
+.pageBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 12 results per page: 2 columns on phones, 3 on small tablets, 6 on desktop */
+.grid {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.gridPlaceholder {
+  margin-top: 0.5rem;
+  min-height: 120px;
+}
+
+.monBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.2rem 0.5rem 0.2rem 0.2rem;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--dex-screen-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.monBtn img {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.monName {
+  min-width: 0;
+  /* Break only at spaces or hyphens, never in the middle of a word */
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  line-height: 1.25;
+}
+
+.empty {
+  margin: 0.6rem 0 0.2rem;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.pageInfo {
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.5rem;
+  text-align: center;
+}
+
+/* Column count follows the panel width, since the closed Pokédex shell stays narrow */
+@container (min-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 860px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .monBtn {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 0.3rem;
+  }
+}
+
+/* Stack the three controls on narrow phones */
+@media (max-width: 520px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggleBtn:hover {
+    border-color: #f8fafc;
+  }
+
+  .monBtn:hover {
+    border-color: var(--dex-red);
+  }
+
+  .resetBtn:not(:disabled):hover,
+  .pageBtn:not(:disabled):hover {
+    background: #fee2e2;
+    border-color: #dc2626;
+  }
+
+  .abilityOption:hover {
+    background: #e0f2fe;
+  }
+
+  .clearBtn:hover {
+    background: #fee2e2;
+  }
+}
+
+@media (pointer: coarse) {
+  .toggleBtn,
+  .resetBtn,
+  .pageBtn,
+  .clearBtn,
+  .abilityOption {
+    min-height: 40px;
+  }
+
+  .clearBtn {
+    min-width: 40px;
+  }
+}
+
+/* Narrow screens: sprite above a centered name so long names get the full card width */
+@media (max-width: 480px) {
+  .monBtn {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1rem;
+    padding: 0.25rem 0.2rem 0.35rem;
+    text-align: center;
+  }
+
+  .monName {
+    font-size: 0.72rem;
+  }
+}
+
+/* Failed index load */
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0.2rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.loadError p {
+  margin: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggleBtn:hover {
+    background: rgba(15, 23, 42, 0.75);
+  }
+
+  .toggleBtn[aria-expanded='true']:hover {
+    background: #fee2e2;
+  }
+}
+
+@media (pointer: coarse) {
+  .toggleBtn {
+    min-height: 46px;
+    min-width: 40px;
+  }
+}
