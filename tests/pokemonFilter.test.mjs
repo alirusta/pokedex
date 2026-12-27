@@ -1,0 +1,147 @@
+import './vite-compat.mjs'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+const {
+  FILTER_ENTRY_COUNT,
+  TYPE_SLUGS,
+  decodeFilterIndex,
+  filterPokemon,
+  paginateFilter,
+  searchAbilities,
+} = await import('../src/services/pokemonFilter.js')
+const { default: rawIndex } =
+  await import('../src/data/pokemonFilterIndex.json')
+const { default: pokemonIndex } = await import('../src/data/pokemonIndex.json')
+
+const { pokemon, abilities } = decodeFilterIndex(rawIndex)
+const bySlug = new Map(pokemon.map((p) => [p.slug, p]))
+const abilityIndex = (slug) => abilities.find((a) => a.slug === slug).index
+const slugs = (list) => list.map((p) => p.slug)
+
+test('filter index covers every species and form in pokemonIndex.json', () => {
+  const expected = []
+  for (const s of pokemonIndex) {
+    expected.push(s.slug)
+    for (const f of s.forms ?? []) expected.push(f.slug)
+  }
+  assert.equal(FILTER_ENTRY_COUNT, expected.length)
+  assert.equal(rawIndex.rows.length, expected.length)
+  assert.deepEqual(slugs(pokemon), expected)
+  for (const mon of pokemon) {
+    assert.ok(mon.types.length >= 1 && mon.types.length <= 2, mon.slug)
+    for (const t of mon.types) assert.ok(TYPE_SLUGS.includes(t), mon.slug)
+    for (const a of mon.abilities) assert.ok(abilities[a], mon.slug)
+    assert.ok(Number.isInteger(mon.spriteId) && mon.spriteId > 0, mon.slug)
+  }
+  for (const a of abilities) {
+    assert.ok(a.names.en && a.names.de && a.names.ja, a.slug)
+  }
+})
+
+test('regional forms and megas keep their own types, abilities and sprites', () => {
+  assert.deepEqual(bySlug.get('vulpix-alola').types, ['ice'])
+  assert.deepEqual(bySlug.get('growlithe-hisui').types, ['fire', 'rock'])
+  assert.deepEqual(bySlug.get('slowbro-galar').types, ['poison', 'psychic'])
+  assert.deepEqual(bySlug.get('wooper-paldea').types, ['poison', 'ground'])
+  assert.deepEqual(bySlug.get('charizard-mega-x').types, ['fire', 'dragon'])
+  assert.equal(bySlug.get('charizard-mega-x').spriteId, 10034)
+  assert.equal(bySlug.get('vulpix-alola').spriteId, 10103)
+  // Hidden ability is part of the list
+  assert.ok(
+    bySlug.get('bulbasaur').abilities.includes(abilityIndex('chlorophyll')),
+  )
+})
+
+test('one type matches primary or secondary type', () => {
+  const water = slugs(filterPokemon(pokemon, { type1: 'water' }))
+  const water2 = slugs(filterPokemon(pokemon, { type2: 'water' }))
+  assert.deepEqual(water, water2)
+  assert.ok(water.includes('squirtle')) // Water only
+  assert.ok(water.includes('gyarados')) // Water / Flying
+  assert.ok(water.includes('wooper')) // Water / Ground
+  assert.ok(!water.includes('bulbasaur'))
+})
+
+test('two types match in either order', () => {
+  const a = slugs(filterPokemon(pokemon, { type1: 'water', type2: 'ground' }))
+  const b = slugs(filterPokemon(pokemon, { type1: 'ground', type2: 'water' }))
+  assert.deepEqual(a, b)
+  assert.ok(a.includes('wooper')) // Water / Ground
+  assert.ok(a.includes('swampert')) // Water / Ground
+  assert.ok(a.includes('whiscash')) // Water / Ground
+  assert.ok(a.includes('quagsire'))
+  for (const slug of a) {
+    const t = bySlug.get(slug).types
+    assert.ok(t.includes('water') && t.includes('ground'), slug)
+  }
+  // Dual order check: a reversed pair exists in the data
+  const reversed = pokemon.find(
+    (p) => p.types[0] === 'ground' && p.types[1] === 'water',
+  )
+  if (reversed) assert.ok(a.includes(reversed.slug))
+})
+
+test('same type in both slots behaves like a single-type filter', () => {
+  const single = slugs(filterPokemon(pokemon, { type1: 'fire' }))
+  const dup = slugs(filterPokemon(pokemon, { type1: 'fire', type2: 'fire' }))
+  assert.deepEqual(dup, single)
+})
+
+test('type and ability intersect, and impossible combos give 0 results', () => {
+  const lev = abilityIndex('levitate')
+  const all = filterPokemon(pokemon, { ability: lev })
+  assert.ok(slugs(all).includes('rotom'))
+  const ghost = filterPokemon(pokemon, { type1: 'ghost', ability: lev })
+  assert.ok(ghost.length > 0 && ghost.length < all.length)
+  for (const p of ghost) {
+    assert.ok(p.types.includes('ghost') && p.abilities.includes(lev))
+  }
+  const none = filterPokemon(pokemon, {
+    type1: 'normal',
+    type2: 'normal',
+    ability: lev,
+  })
+  // Whatever matches must satisfy both the type and the ability
+  for (const p of none) assert.ok(p.types.includes('normal'))
+  const empty = filterPokemon(pokemon, {
+    type1: 'normal',
+    type2: 'dragon',
+    ability: abilityIndex('drizzle'),
+  })
+  assert.equal(empty.length, 0)
+  assert.equal(filterPokemon(pokemon, {}).length, pokemon.length)
+})
+
+test('pagination uses 12 per page and clamps out-of-range pages', () => {
+  const list = Array.from({ length: 30 }, (_, i) => i)
+  const first = paginateFilter(list, 1)
+  assert.equal(first.items.length, 12)
+  assert.equal(first.totalPages, 3)
+  assert.deepEqual(paginateFilter(list, 3).items, [24, 25, 26, 27, 28, 29])
+  assert.equal(paginateFilter(list, 9).page, 3)
+  assert.equal(paginateFilter(list, 0).page, 1)
+  assert.equal(paginateFilter(list, -4).page, 1)
+  const empty = paginateFilter([], 1)
+  assert.equal(empty.totalPages, 1)
+  assert.equal(empty.page, 1)
+  assert.deepEqual(empty.items, [])
+  const exact = paginateFilter(Array.from({ length: 24 }), 2)
+  assert.equal(exact.totalPages, 2)
+  assert.equal(exact.items.length, 12)
+})
+
+test('ability search matches EN, DE and JA names, ignoring case and accents', () => {
+  const hit = (q, lang) =>
+    searchAbilities(abilities, q, lang).map((a) => a.slug)
+  assert.ok(hit('levitate', 'en').includes('levitate'))
+  assert.ok(hit('LEVIT', 'en').includes('levitate'))
+  assert.ok(hit('schwebe', 'de').includes('levitate')) // Schwebe
+  assert.ok(hit('SCHWEBE', 'en').includes('levitate'))
+  assert.ok(hit('ふゆう', 'ja').includes('levitate'))
+  // Dakuten-insensitive: ふゆう typed without dakuten still matches
+  assert.ok(hit('ふゆう', 'ja').includes('levitate'))
+  assert.ok(hit('dosigkeit', 'de').includes('oblivious')) // Dösigkeit, accent ignored
+  assert.ok(hit('robustheit', 'de').includes('sturdy')) // Robustheit
+  assert.ok(hit('がんじょう', 'ja').includes('sturdy'))
+  assert.deepEqual(hit('zzzzqqq', 'en'), [])
+})

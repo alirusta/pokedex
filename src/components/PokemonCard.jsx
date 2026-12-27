@@ -64,6 +64,7 @@ export function PokemonCard({
   onSelectForm,
   onSelectPokemon,
   onSelectItem,
+  onFilterAbility,
   onPlayCry,
   isFavorite,
   onToggleFavorite,
@@ -450,6 +451,7 @@ export function PokemonCard({
         t={t}
         onSelectPokemon={onSelectPokemon}
         onSelectItem={onSelectItem}
+        onFilterAbility={onFilterAbility}
       />
     </article>
   )

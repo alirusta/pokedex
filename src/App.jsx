@@ -17,6 +17,9 @@ import {
   searchItems,
 } from './services/itemdex'
 import itemStyles from './components/Itemdex.module.css'
+import { PokemonFilter } from './components/PokemonFilter'
+import { findAbilityBySlug, loadFilterIndex } from './services/pokemonFilter'
+import filterStyles from './components/PokemonFilter.module.css'
 
 const BattleArena = lazy(() => import('./components/BattleArena'))
 import {
@@ -94,6 +97,71 @@ export function App() {
   // Itemdex: Pokémon | Items switch inside the Pokédex tab
   const [dexMode, setDexMode] = useState('pokemon')
   const itemsMode = dexMode === 'items'
+  // Pokémon type / ability filter; its index loads on first open only
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [filterIndex, setFilterIndex] = useState(null)
+  const [filters, setFilters] = useState({
+    type1: null,
+    type2: null,
+    ability: null,
+  })
+  const [filterPage, setFilterPage] = useState(1)
+  const filterPanelRef = useRef(null)
+  // Ability slug from a card badge, applied once the index has loaded
+  const pendingAbilityRef = useRef(null)
+  const [scrollToFilter, setScrollToFilter] = useState(0)
+  const filterCount = [filters.type1, filters.type2, filters.ability].filter(
+    (v) => v != null,
+  ).length
+
+  function ensureFilterIndex() {
+    loadFilterIndex().then(
+      (index) => {
+        setFilterIndex(index)
+        const slug = pendingAbilityRef.current
+        if (!slug) return
+        pendingAbilityRef.current = null
+        const ability = findAbilityBySlug(index.abilities, slug)?.index
+        if (ability == null) return
+        setFilters({ type1: null, type2: null, ability })
+        setFilterPage(1)
+      },
+      () => {},
+    )
+  }
+
+  function toggleFilter() {
+    setFilterOpen((open) => !open)
+    ensureFilterIndex()
+  }
+
+  // Ability badge on a Pokémon card: show the filter preset to that ability
+  function handleFilterAbility(slug) {
+    setMode('pokedex')
+    setDexMode('pokemon')
+    setFilterOpen(true)
+    if (filterIndex) {
+      const ability = findAbilityBySlug(filterIndex.abilities, slug)?.index
+      if (ability != null) {
+        setFilters({ type1: null, type2: null, ability })
+        setFilterPage(1)
+      }
+    } else {
+      pendingAbilityRef.current = slug
+      ensureFilterIndex()
+    }
+    setScrollToFilter((n) => n + 1)
+  }
+
+  // Bring the filter panel into view after an ability badge opened it
+  useEffect(() => {
+    if (!scrollToFilter) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    filterPanelRef.current?.scrollIntoView({
+      block: 'start',
+      behavior: reduce ? 'auto' : 'smooth',
+    })
+  }, [scrollToFilter])
   // Random Itemdex quick picks, redrawn on each visit to the closed Itemdex
   const [quickPicks, setQuickPicks] = useState(() => getRandomQuickPicks(6))
   const {
@@ -414,6 +482,25 @@ export function App() {
                     </button>
                   ))}
                 </div>
+                {!itemsMode && (
+                  <div className={filterStyles.toggleRow}>
+                    <button
+                      type="button"
+                      className={filterStyles.toggleBtn}
+                      aria-expanded={filterOpen}
+                      aria-controls="pokedex-filter-panel"
+                      aria-label={t.filter.toggleAria}
+                      onClick={toggleFilter}
+                    >
+                      {t.filter.toggle}
+                      {filterCount > 0 && (
+                        <span className={filterStyles.badge}>
+                          {filterCount}
+                        </span>
+                      )}
+                    </button>
+                  </div>
+                )}
                 <SearchBar
                   key={`${dexMode}-${searchResetKey}`}
                   lang={lang}
@@ -434,6 +521,22 @@ export function App() {
                       : null
                   }
                 />
+                {!itemsMode && filterOpen && (
+                  <PokemonFilter
+                    index={filterIndex}
+                    lang={lang}
+                    t={t}
+                    filters={filters}
+                    page={filterPage}
+                    onFilters={setFilters}
+                    onPage={setFilterPage}
+                    onSelect={(slug) => {
+                      scan()
+                      search(slug)
+                    }}
+                    panelRef={filterPanelRef}
+                  />
+                )}
                 {itemsMode && !screenOpen && (
                   <ItemQuickPicks
                     lang={lang}
@@ -470,6 +573,7 @@ export function App() {
                   onSelectForm={selectForm}
                   onSelectPokemon={(query) => search(String(query))}
                   onSelectItem={handleEvolutionItem}
+                  onFilterAbility={handleFilterAbility}
                   onPlayCry={playCry}
                   isFavorite={store.favorites.some(
                     (f) => f.slug === pokemon.slug,

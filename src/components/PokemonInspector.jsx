@@ -27,7 +27,7 @@ function getTypeColor(typeKey) {
 
 /**
  * Lower LCD panel of the Pokédex card:
- * - Overview tab (entry text, height/weight, base stats, clickable abilities -> Ability Detail)
+ * - Overview tab (entry text, height/weight, base stats, clickable abilities -> filter by ability)
  * - Moves tab (Level-Up / All filter, paginated 6-per-page lazy-loaded list -> Move Detail)
  * - Evolutions tab (lazy-loaded interactive evolution chain)
  * Mounted inside PokemonCard (keyed by pokemon.slug), so switching Pokémon resets cleanly.
@@ -38,6 +38,7 @@ export function PokemonInspector({
   t,
   onSelectPokemon,
   onSelectItem,
+  onFilterAbility,
 }) {
   const levelUpMoves = useMemo(
     () => pokemon.moves.filter((move) => move.levelUpLevel !== null),
@@ -46,7 +47,6 @@ export function PokemonInspector({
   const hasLevelUp = levelUpMoves.length > 0
 
   const [activeTab, setActiveTab] = useState('overview')
-  const [selectedAbilitySlug, setSelectedAbilitySlug] = useState(null)
   const [moveFilter, setMoveFilter] = useState(() =>
     hasLevelUp ? 'level-up' : 'all',
   )
@@ -78,9 +78,6 @@ export function PokemonInspector({
     [filteredMoves, safePage],
   )
 
-  const selectedAbility = selectedAbilitySlug
-    ? (pokemon.abilities.find((a) => a.slug === selectedAbilitySlug) ?? null)
-    : null
   const selectedMove =
     selectedMoveIndex !== null
       ? (filteredMoves[selectedMoveIndex] ?? null)
@@ -91,18 +88,17 @@ export function PokemonInspector({
 
   // Escape closes any open detail subview cleanly
   useEffect(() => {
-    if (!selectedAbility && !selectedMove) return
+    if (!selectedMove) return
 
     function handleKeyDown(event) {
       if (event.key !== 'Escape') return
       event.preventDefault()
-      if (selectedAbility) setSelectedAbilitySlug(null)
       if (selectedMove) setSelectedMoveIndex(null)
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [selectedAbility, selectedMove])
+  }, [selectedMove])
 
   // Lazy-fetch only the currently visible page of moves in parallel
   useEffect(() => {
@@ -199,7 +195,6 @@ export function PokemonInspector({
 
   function handleSelectTab(nextTab) {
     setActiveTab(nextTab)
-    setSelectedAbilitySlug(null)
     setSelectedMoveIndex(null)
   }
 
@@ -279,11 +274,9 @@ export function PokemonInspector({
   const measure = (value, unit) =>
     `${value.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0${unit}`
 
-  const panelKey = selectedAbility
-    ? `ability-${selectedAbility.slug}`
-    : selectedMove
-      ? `move-${selectedMove.slug}`
-      : `tab-${activeTab}`
+  const panelKey = selectedMove
+    ? `move-${selectedMove.slug}`
+    : `tab-${activeTab}`
 
   const activeMatchup = attackType ? (typeMatchups[attackType] ?? null) : null
   const effectivenessRows = activeMatchup
@@ -349,7 +342,7 @@ export function PokemonInspector({
         </button>
       </div>
 
-      {/* Lower LCD panel: Overview, Ability Detail, Moves list, Move Detail, or Evolutions */}
+      {/* Lower LCD panel: Overview, Moves list, Move Detail, or Evolutions */}
       <div
         id="pokedex-lower-panel"
         role="tabpanel"
@@ -357,7 +350,7 @@ export function PokemonInspector({
         key={panelKey}
         className={styles.panel}
       >
-        {activeTab === 'overview' && !selectedAbility && (
+        {activeTab === 'overview' && (
           <div className={styles.overviewStack}>
             <div className={styles.entry}>
               {flavorText && <p className={styles.flavor}>{flavorText}</p>}
@@ -418,11 +411,11 @@ export function PokemonInspector({
                       <button
                         type="button"
                         className={styles.abilityBtn}
-                        aria-label={t.abilityInspectAria.replace(
+                        aria-label={t.abilityFilterAria.replace(
                           '{name}',
                           abilityName,
                         )}
-                        onClick={() => setSelectedAbilitySlug(ability.slug)}
+                        onClick={() => onFilterAbility?.(ability.slug)}
                       >
                         <span>{abilityName}</span>
                         {ability.isHidden && (
@@ -445,35 +438,6 @@ export function PokemonInspector({
 
             {/* Defensive weaknesses/resistances and STAB advantages of this Pokémon */}
             <PokemonMatchups types={pokemon.types} t={t} idPrefix="pokedex" />
-          </div>
-        )}
-
-        {activeTab === 'overview' && selectedAbility && (
-          <div className={styles.detailView}>
-            <div className={styles.detailBar}>
-              <button
-                type="button"
-                className={styles.backBtn}
-                aria-label={t.backToOverviewAria}
-                onClick={() => setSelectedAbilitySlug(null)}
-              >
-                <span aria-hidden="true">←</span>
-                <span>{t.backLabel}</span>
-              </button>
-            </div>
-
-            <div className={styles.detailHeader}>
-              <h3 className={styles.detailTitle}>
-                {selectedAbility.names?.[lang] || selectedAbility.label}
-              </h3>
-              {selectedAbility.isHidden && (
-                <span className={styles.hiddenTag}>{t.hiddenAbility}</span>
-              )}
-            </div>
-
-            <p className={styles.descriptionBox}>
-              {selectedAbility.descriptions?.[lang] || t.noDescription}
-            </p>
           </div>
         )}
 
