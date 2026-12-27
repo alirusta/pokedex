@@ -461,3 +461,61 @@
     transition: none;
   }
 }
+
+/* Categories panel: 6 tabs, wrapping into tight rows */
+.catTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.catTab {
+  min-height: 34px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.catTab[aria-pressed='true'] {
+  background: var(--dex-red, #dc2626);
+  border-color: #7f1d1d;
+  color: #ffffff;
+}
+
+/* 3 columns on desktop, 2 on narrow screens (overrides the 6-column filter grid) */
+.catGrid.catGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.catSprite {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 480px) {
+  .catGrid.catGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .catTab:hover {
+    border-color: #dc2626;
+  }
+}
+
+@media (pointer: coarse) {
+  .catTab {
+    min-height: 40px;
+  }
+}

@@ -1,44 +1,18 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { formatSlug } from '../services/pokeapi'
 import { getEntryBySlug } from '../services/pokemonSearch'
-import { getItemName, getApiItemSlug, getLocalItem } from '../services/itemdex'
+import { getItemName, getItemCategory, getLocalItem } from '../services/itemdex'
+import { CategoryIcon, ItemSprite, LinkTradeIcon } from './ItemCategories'
 import { getItemEvolutions, getPokemonSpriteId } from '../data/itemEvolutions'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import styles from './Itemdex.module.css'
 
-const itemSprite = (slug) =>
-  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${getApiItemSlug(slug)}.png`
 const pokemonSprite = (id) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
 
 const localName = (slug, lang) => {
   const local = getLocalItem(slug)
   return local?.names[lang] || local?.names.en || formatSlug(slug)
-}
-
-// Inline trade icon (two opposing arrows) for the Link Trade evolution method,
-// which has no item sprite on PokéAPI
-function LinkTradeIcon({ className }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <circle
-        cx="16"
-        cy="16"
-        r="14"
-        fill="#1e3a5f"
-        stroke="#7dd3fc"
-        strokeWidth="1.6"
-      />
-      <path
-        d="M8 12h13l-3.5-3.5M24 20H11l3.5 3.5"
-        fill="none"
-        stroke="#e0f2fe"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
 }
 
 // One clickable item chip with its sprite (quick picks)
@@ -50,21 +24,7 @@ function ItemChip({ slug, lang, onSelect, disabled }) {
       onClick={() => onSelect(slug)}
       disabled={disabled}
     >
-      {slug === 'link-trade' ? (
-        <LinkTradeIcon className={styles.quickIcon} />
-      ) : (
-        <img
-          src={itemSprite(slug)}
-          alt=""
-          width="24"
-          height="24"
-          loading="lazy"
-          onError={(event) => {
-            // Hide a missing item sprite instead of showing a broken image
-            event.currentTarget.style.visibility = 'hidden'
-          }}
-        />
-      )}
+      <ItemSprite slug={slug} size={24} className={styles.quickIcon} />
       {localName(slug, lang)}
     </button>
   )
@@ -256,6 +216,11 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
               width="60"
               height="60"
               onError={() => setFailedSprite(item.sprite)}
+            />
+          ) : getItemCategory(item.slug) ? (
+            <CategoryIcon
+              category={getItemCategory(item.slug)}
+              className={styles.placeholder}
             />
           ) : (
             <ItemPlaceholder />
