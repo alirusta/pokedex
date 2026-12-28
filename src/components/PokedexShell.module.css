@@ -411,8 +411,9 @@
     max-width: clamp(560px, 38vw, 630px);
   }
 
-  .shell:not(.shellClosed) {
-    max-width: clamp(630px, 76vw, 1400px);
+  /* Wide when the bay is open or a Filter/Categories panel is expanded */
+  .shellWide {
+    max-width: var(--dex-wide-max-width);
   }
 }
 

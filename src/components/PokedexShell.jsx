@@ -17,6 +17,8 @@ export function PokedexShell({
   t,
   isLoading,
   isOpen,
+  // Widens the shell on desktop without unfolding the display bay
+  isWide = isOpen,
   onClose,
   prevId,
   nextId,
@@ -50,7 +52,9 @@ export function PokedexShell({
   return (
     <main
       ref={shellRef}
-      className={`${styles.shell} ${isOpen ? '' : styles.shellClosed}`}
+      className={`${styles.shell} ${isOpen ? '' : styles.shellClosed} ${
+        isWide ? styles.shellWide : ''
+      }`}
     >
       <div className={styles.topBar}>
         <div className={styles.hardwareCluster}>
