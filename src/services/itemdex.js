@@ -1,5 +1,5 @@
 import heldItems from '../data/heldItems.json'
-import { STRATEGIC_ITEMS } from '../data/strategicItems'
+import { isMachineSlug } from '../data/strategicItems'
 import { getMoveNames, normalizeName } from './nameSearch'
 import { getEntryBySlug } from './pokemonSearch'
 import { PokeApiError, formatSlug } from './pokeapi'
@@ -7,8 +7,8 @@ import { trackedFetch } from './rotomActivity'
 
 /*
  * Itemdex: item search and details for the Items mode of the Pokédex tab.
- * The local list is the strategic catalog (src/data/strategicItems.js): battle,
- * berry, evolution, Mega & form and stat / EV items with EN / DE / JA names.
+ * The full 8-category catalog (src/data/itemCatalogData.js) loads lazily when
+ * Items mode or Categories opens, keeping the main bundle lean.
  * Other PokéAPI items stay searchable once the full item list is loaded.
  */
 
@@ -29,7 +29,17 @@ const LOCAL_SLUG_ALIASES = Object.fromEntries(
 
 // Returns the PokéAPI endpoint & sprite slug for a local item slug
 export function getApiItemSlug(slug) {
-  return API_SLUG_ALIASES[slug] || slug
+  if (API_SLUG_ALIASES[slug]) return API_SLUG_ALIASES[slug]
+  if (slug.endsWith('ium-z')) return slug + '--held'
+  return slug
+}
+
+// Normalizes a PokéAPI item slug (e.g. normalium-z--held) back to our local slug
+function toLocalItemSlug(slug) {
+  const clean = String(slug ?? '').trim()
+  if (LOCAL_SLUG_ALIASES[clean]) return LOCAL_SLUG_ALIASES[clean]
+  if (clean.endsWith('ium-z--held')) return clean.slice(0, -'--held'.length)
+  return clean
 }
 
 // Extra search words for entries whose common nicknames differ from their names
@@ -63,29 +73,65 @@ const LOCAL_DETAILS = {
   },
 }
 
-// Strategic catalog keyed by slug, in category order (battle, berries, evolution, ...)
+// Team Lab held items are already in the bundle; full 8-category catalog loads lazily
 const HELD_BY_SLUG = new Map(
   Object.values(heldItems).map((item) => [item.slug, item]),
 )
 const LOCAL_ITEMS = new Map()
 const ITEM_CATEGORY = new Map()
-for (const [slug, category, en, de, ja] of STRATEGIC_ITEMS) {
-  const held = HELD_BY_SLUG.get(slug)
-  LOCAL_ITEMS.set(slug, {
-    slug,
-    names: held ? { ...held.names } : { en, de, ja },
-    desc: held ? { ...held.desc } : null,
-  })
-  ITEM_CATEGORY.set(slug, category)
+let catalogLoaded = false
+let catalogPromise = null
+
+function seedHeldItems() {
+  for (const item of HELD_BY_SLUG.values()) {
+    if (!LOCAL_ITEMS.has(item.slug))
+      LOCAL_ITEMS.set(item.slug, {
+        slug: item.slug,
+        names: { ...item.names },
+        desc: { ...item.desc },
+      })
+  }
 }
-// Team Lab held items outside the strategic catalog stay searchable by name
-for (const item of HELD_BY_SLUG.values()) {
-  if (!LOCAL_ITEMS.has(item.slug))
-    LOCAL_ITEMS.set(item.slug, {
-      slug: item.slug,
-      names: { ...item.names },
-      desc: { ...item.desc },
-    })
+seedHeldItems()
+
+export function isItemCatalogLoaded() {
+  return catalogLoaded
+}
+
+// Loads the full 8-category catalog chunk once; failures allow a retry
+export function loadItemCatalog() {
+  if (catalogLoaded) return Promise.resolve(LOCAL_ITEM_CATALOG)
+  if (!catalogPromise) {
+    catalogPromise = import('../data/itemCatalogData.js')
+      .then((mod) => {
+        LOCAL_ITEMS.clear()
+        ITEM_CATEGORY.clear()
+        for (const [slug, category, en, de, ja] of mod.CATALOG_ITEMS) {
+          const held = HELD_BY_SLUG.get(slug)
+          LOCAL_ITEMS.set(slug, {
+            slug,
+            names: held ? { ...held.names } : { en, de, ja },
+            desc: held ? { ...held.desc } : null,
+          })
+          ITEM_CATEGORY.set(slug, category)
+        }
+        seedHeldItems()
+        LOCAL_ENTRIES.length = 0
+        let idx = 0
+        for (const item of LOCAL_ITEMS.values()) {
+          LOCAL_ENTRIES.push(toEntry(item.slug, item.names, idx++))
+        }
+        LOCAL_ITEM_CATALOG.length = 0
+        LOCAL_ITEM_CATALOG.push(...LOCAL_ENTRIES)
+        catalogLoaded = true
+        return LOCAL_ITEM_CATALOG
+      })
+      .catch((err) => {
+        catalogPromise = null
+        throw err
+      })
+  }
+  return catalogPromise
 }
 
 // Strategic slugs in catalog order.
@@ -463,8 +509,10 @@ const detailCache = new Map()
 const ITEM_SPRITE_BASE =
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/'
 
-// Official PokéAPI sprite URL for a local item slug
+// Official PokéAPI sprite URL for a local item slug (TMs/HMs use disc sprites)
 export function itemSpriteUrl(slug) {
+  if (/^tm\d+$/.test(slug)) return ITEM_SPRITE_BASE + 'tm-normal.png'
+  if (/^hm\d+$/.test(slug)) return ITEM_SPRITE_BASE + 'hm-normal.png'
   return ITEM_SPRITE_BASE + getApiItemSlug(slug) + '.png'
 }
 
@@ -498,11 +546,30 @@ function loadStrategicText() {
   return strategicTextPromise
 }
 
-// Strategic items show our concise effect text (EN / DE / JA) instead of PokéAPI flavor text
+// Concise localized descriptions for TMs and HMs (the taught move is shown above)
+const TM_TEXT = {
+  en: 'A Technical Machine that teaches a Pokémon a specific move.',
+  de: 'Eine Technische Maschine, die einem Pokémon eine bestimmte Attacke beibringt.',
+  ja: 'ポケモンに特定のわざを覚えさせるわざマシン。',
+}
+const HM_TEXT = {
+  en: 'A Hidden Machine that teaches a Pokémon a move useful in battle and the field.',
+  de: 'Eine Versteckte Maschine, die einem Pokémon eine Attacke für Kampf und Feld beibringt.',
+  ja: 'バトルでもフィールドでも役立つわざを覚えさせるひでんマシン。',
+}
+
+export function getMachineDesc(slug) {
+  if (/^tm\d+$/.test(slug)) return TM_TEXT
+  if (/^hm\d+$/.test(slug)) return HM_TEXT
+  return null
+}
+
+// Catalog items show our concise effect text (EN / DE / JA) instead of PokéAPI flavor text
 async function applyStrategicText(slug, item) {
   if (!ITEM_CATEGORY.has(slug)) return
   const local = getLocalItem(slug)?.desc
-  const text = local ?? (await loadStrategicText())[slug]
+  const text =
+    local ?? getMachineDesc(slug) ?? (await loadStrategicText())[slug]
   if (!text) return
   item.flavor = {
     en: text.en,
@@ -539,11 +606,17 @@ function localDetail(slug, local) {
 
 // Loads one item's details (cached). Throws PokeApiError NOT_FOUND / NETWORK_ERROR.
 export async function fetchItemDetail(slug, { signal } = {}) {
-  // PokéAPI slugs for the weather rocks map back to our local slugs
-  const key =
-    LOCAL_SLUG_ALIASES[String(slug ?? '').trim()] ?? String(slug ?? '').trim()
+  const key = toLocalItemSlug(slug)
   if (!key) throw new PokeApiError('EMPTY_QUERY')
   if (detailCache.has(key)) return detailCache.get(key)
+  // Ensure catalog names/categories are loaded for direct item URLs too
+  if (!catalogLoaded) {
+    try {
+      await loadItemCatalog()
+    } catch {
+      // Continue with PokéAPI data even if the optional local catalog chunk failed
+    }
+  }
   // Local-only entries (Link Trade) never hit the network
   if (LOCAL_DETAILS[key]?.mechanic) return localDetail(key, LOCAL_DETAILS[key])
   let res
@@ -565,8 +638,9 @@ export async function fetchItemDetail(slug, { signal } = {}) {
   // Local description override (e.g. Linking Cord explains its solo trade evolutions)
   if (LOCAL_DETAILS[key]?.flavor) item.flavor = { ...LOCAL_DETAILS[key].flavor }
   else await applyStrategicText(key, item)
-  // Items whose PokéAPI entry has no sprite still get the official sprite file when it exists
-  if (!item.sprite && ITEM_CATEGORY.has(key)) item.sprite = itemSpriteUrl(key)
+  // Items without a PokéAPI sprite (or TMs/HMs) use our verified official sprite URL
+  if ((!item.sprite || isMachineSlug(key)) && ITEM_CATEGORY.has(key))
+    item.sprite = itemSpriteUrl(key)
   // TMs / TRs: look up the move they teach before caching the item
   if (item.machines.length > 0) {
     item.teaches = await resolveMachineMove(item.machines, { signal })

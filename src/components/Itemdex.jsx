@@ -3,7 +3,11 @@ import { formatSlug } from '../services/pokeapi'
 import { getEntryBySlug } from '../services/pokemonSearch'
 import { getItemName, getItemCategory } from '../services/itemdex'
 import { CategoryIcon, LinkTradeIcon } from './ItemCategories'
-import { getItemEvolutions, getPokemonSpriteId } from '../data/itemEvolutions'
+import {
+  getFossilRevivals,
+  getItemEvolutions,
+  getPokemonSpriteId,
+} from '../data/itemEvolutions'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
 import styles from './Itemdex.module.css'
 
@@ -156,6 +160,9 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
   const evolutions = getItemEvolutions(item.slug)
     .map(([from, to]) => [getEntryBySlug(from), getEntryBySlug(to)])
     .filter(([from, to]) => from && to)
+  const revivals = getFossilRevivals(item.slug)
+    .map(getEntryBySlug)
+    .filter(Boolean)
   const ix = t.itemdex
   const hasText = Boolean(flavor || effect || moveDesc)
 
@@ -292,6 +299,35 @@ export function ItemdexCard({ item, lang, t, onSelectPokemon }) {
             ix={ix}
             onSelectPokemon={onSelectPokemon}
           />
+        )}
+        {revivals.length > 0 && (
+          <section>
+            <h3 className={styles.heading}>{ix.revivesInto}</h3>
+            <ul className={styles.chips}>
+              {revivals.map((mon) => {
+                const monName = mon.names[lang] || mon.names.en
+                return (
+                  <li key={mon.slug}>
+                    <button
+                      type="button"
+                      className={styles.holderChip}
+                      onClick={() => onSelectPokemon(mon.slug)}
+                      aria-label={ix.viewPokemon.replace('{name}', monName)}
+                    >
+                      <img
+                        src={pokemonSprite(getPokemonSpriteId(mon))}
+                        alt=""
+                        width="32"
+                        height="32"
+                        loading="lazy"
+                      />
+                      {monName}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
         )}
         {item.heldBy.length > 0 && (
           // Distinct key per section+item so expanded state resets cleanly on item switch

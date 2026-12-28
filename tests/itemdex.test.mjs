@@ -4,11 +4,15 @@ import assert from 'node:assert/strict'
 const {
   LOCAL_ITEM_CATALOG,
   buildItemCatalog,
+  loadItemCatalog,
   searchItems,
   resolveItemSlug,
   normalizeItemData,
   getItemName,
+  getMachineDesc,
+  itemSpriteUrl,
 } = await import('../src/services/itemdex.js')
+await loadItemCatalog()
 const { buildDocumentTitle } = await import('../src/utils/documentTitle.js')
 const { TRANSLATIONS } = await import('../src/i18n/translations.js')
 
@@ -64,8 +68,8 @@ test('lazy PokéAPI list merges by slug and adds remote-only items', () => {
     'nugget',
     null,
   ])
-  // master-ball is no longer local, so it and nugget are added once each
-  assert.equal(catalog.length, LOCAL_ITEM_CATALOG.length + 2)
+  // master-ball is in the local catalog again, so only nugget is added once
+  assert.equal(catalog.length, LOCAL_ITEM_CATALOG.length + 1)
   const nugget = searchItems('nugget', 'de', { catalog })
   assert.deepEqual(slugs(nugget), ['nugget'])
   assert.equal(nugget[0].names.en, 'Nugget')
@@ -288,7 +292,7 @@ test('prev / next / random walk the full curated catalog', () => {
   assert.equal(getAdjacentItemSlug(all[3], 1), all[4])
   assert.equal(getAdjacentItemSlug(all[3], -1), all[2])
   // Items outside the curated list start at an end
-  assert.equal(getAdjacentItemSlug('tm01', 1), all[0])
+  assert.equal(getAdjacentItemSlug('nugget', 1), all[0])
   assert.equal(getAdjacentItemSlug(null, -1), all[all.length - 1])
 
   for (let i = 0; i < 20; i++) {
@@ -620,8 +624,10 @@ test('linking cord explains its solo trade evolutions in EN/DE/JA', async () => 
 
 const { getItemsByCategory, getItemCategory, paginateItems, getApiItemSlug } =
   await import('../src/services/itemdex.js')
-const { ITEM_CATEGORIES, STRATEGIC_ITEMS } =
-  await import('../src/data/strategicItems.js')
+const { ITEM_CATEGORIES } = await import('../src/data/strategicItems.js')
+const { CATALOG_ITEMS } = await import('../src/data/itemCatalogData.js')
+const { FOSSIL_REVIVALS, getFossilRevivals } =
+  await import('../src/data/itemEvolutions.js')
 const { STRATEGIC_ITEM_TEXT } = await import('../src/data/strategicItemText.js')
 
 const STRATEGIC_BERRIES = {
@@ -634,14 +640,17 @@ const STRATEGIC_BERRIES = {
   ev: 'pomeg-berry kelpsy-berry qualot-berry hondew-berry grepa-berry tamato-berry',
 }
 
-test('item categories: six tabs, each item in exactly one category', () => {
+test('item categories: All + 8 tabs, each item in exactly one category', () => {
   assert.deepEqual(ITEM_CATEGORIES, [
     'all',
     'battle',
+    'pokeballs',
+    'medicine',
     'berries',
     'evolution',
     'mega-form',
     'stat-ev',
+    'tms-hms',
   ])
   const all = getItemsByCategory('all')
   const parts = ITEM_CATEGORIES.slice(1).map((c) => getItemsByCategory(c))
@@ -654,28 +663,160 @@ test('item categories: six tabs, each item in exactly one category', () => {
     for (const slug of list)
       assert.equal(getItemCategory(slug), ITEM_CATEGORIES[i + 1])
   }
-  assert.equal(new Set(STRATEGIC_ITEMS.map((row) => row[0])).size, all.length)
+  assert.equal(new Set(CATALOG_ITEMS.map((row) => row[0])).size, all.length)
   assert.equal(getItemCategory('nugget'), null)
-  // Evolution and Mega & form items from the earlier audit stay in the catalog
+  // Evolution, Fossil and Mega & form items stay in their categories
   for (const slug of Object.keys(ITEM_EVOLUTIONS))
+    assert.equal(getItemCategory(slug), 'evolution', slug)
+  for (const slug of Object.keys(FOSSIL_REVIVALS))
     assert.equal(getItemCategory(slug), 'evolution', slug)
   for (const slug of Object.keys(ITEM_FORM_CHANGES))
     assert.equal(getItemCategory(slug), 'mega-form', slug)
-  for (const slug of ['teal-mask', 'rusted-sword', 'griseous-orb'])
+  for (const slug of [
+    'teal-mask',
+    'rusted-sword',
+    'griseous-orb',
+    'normalium-z',
+    'burn-drive',
+    'flame-plate',
+    'fighting-memory',
+  ])
     assert.equal(getItemCategory(slug), 'mega-form', slug)
+})
+
+test('TMs and HMs sort in natural numeric order and use verified disc sprites', () => {
+  const machines = getItemsByCategory('tms-hms')
+  assert.equal(machines.length, 237)
+  assert.equal(machines[0], 'tm01')
+  assert.equal(machines[1], 'tm02')
+  assert.equal(machines[8], 'tm09')
+  assert.equal(machines[9], 'tm10')
+  assert.equal(machines[98], 'tm99')
+  assert.equal(machines[99], 'tm100')
+  assert.equal(machines[228], 'tm229')
+  assert.equal(machines[229], 'hm01')
+  assert.equal(machines[236], 'hm08')
+  assert.equal(getLocalItem('hm01').names.de, 'VM01')
+  assert.equal(getLocalItem('tm01').names.ja, 'わざマシン01')
+  assert.equal(getLocalItem('hm01').names.ja, 'ひでんマシン01')
+  assert.match(itemSpriteUrl('tm01'), /tm-normal\.png$/)
+  assert.match(itemSpriteUrl('tm229'), /tm-normal\.png$/)
+  assert.match(itemSpriteUrl('hm01'), /hm-normal\.png$/)
+})
+
+test('all 15 fossils map to valid revived Pokémon including Galar combos', () => {
+  const fossils = Object.keys(FOSSIL_REVIVALS)
+  assert.equal(fossils.length, 15)
+  for (const slug of fossils) {
+    assert.equal(getItemCategory(slug), 'evolution', slug)
+    const targets = getFossilRevivals(slug)
+    assert.ok(targets.length >= 1, slug)
+    for (const target of targets) {
+      assert.ok(getEntryBySlug(target), `${slug} -> ${target}`)
+    }
+  }
+  assert.deepEqual(getFossilRevivals('helix-fossil'), ['omanyte'])
+  assert.deepEqual(getFossilRevivals('dome-fossil'), ['kabuto'])
+  assert.deepEqual(getFossilRevivals('old-amber'), ['aerodactyl'])
+  assert.deepEqual(getFossilRevivals('fossilized-bird'), [
+    'dracozolt',
+    'arctozolt',
+  ])
+  assert.deepEqual(getFossilRevivals('fossilized-fish'), [
+    'dracovish',
+    'arctovish',
+  ])
+  assert.deepEqual(getFossilRevivals('fossilized-drake'), [
+    'dracozolt',
+    'dracovish',
+  ])
+  assert.deepEqual(getFossilRevivals('fossilized-dino'), [
+    'arctozolt',
+    'arctovish',
+  ])
+  for (const lang of ['en', 'de', 'ja']) {
+    assert.ok(TRANSLATIONS[lang].itemdex.revivesInto, lang)
+  }
+})
+
+test('Poké Balls, Medicine & Bag, Battle consumables and Stat & EV coverage', () => {
+  for (const slug of [
+    'poke-ball',
+    'great-ball',
+    'ultra-ball',
+    'master-ball',
+    'quick-ball',
+    'dusk-ball',
+    'beast-ball',
+    'moon-ball',
+    'lastrange-ball',
+  ])
+    assert.equal(getItemCategory(slug), 'pokeballs', slug)
+  for (const slug of [
+    'potion',
+    'max-potion',
+    'full-restore',
+    'antidote',
+    'full-heal',
+    'revive',
+    'max-revive',
+    'sacred-ash',
+    'ether',
+    'max-elixir',
+    'repel',
+    'escape-rope',
+  ])
+    assert.equal(getItemCategory(slug), 'medicine', slug)
+  for (const slug of ['x-attack', 'guard-spec', 'dire-hit', 'poke-doll'])
+    assert.equal(getItemCategory(slug), 'battle', slug)
+  for (const slug of [
+    'hp-up',
+    'health-wing',
+    'exp-candy-xs',
+    'exp-candy-xl',
+    'amulet-coin',
+    'adamant-mint',
+  ])
+    assert.equal(getItemCategory(slug), 'stat-ev', slug)
+  assert.equal(getApiItemSlug('normalium-z'), 'normalium-z--held')
+  assert.equal(getApiItemSlug('kommonium-z'), 'kommonium-z--held')
+  assert.equal(getApiItemSlug('absolite-z'), 'absolite-z')
 })
 
 test('category tabs are localized in EN, DE and JA', () => {
   const expected = {
-    en: ['All', 'Battle', 'Berries', 'Evolution', 'Mega & Form', 'Stat & EV'],
-    de: ['Alle', 'Kampf', 'Beeren', 'Entwicklung', 'Mega & Form', 'Werte & FP'],
+    en: [
+      'All',
+      'Battle',
+      'Poké Balls',
+      'Medicine & Bag',
+      'Berries',
+      'Evolution & Fossils',
+      'Mega & Form',
+      'Stat & EV',
+      'TMs & HMs',
+    ],
+    de: [
+      'Alle',
+      'Kampf',
+      'Pokébälle',
+      'Medizin & Beutel',
+      'Beeren',
+      'Entwicklung & Fossilien',
+      'Mega & Form',
+      'Werte & FP',
+      'TMs & VMs',
+    ],
     ja: [
       'すべて',
       'バトル',
+      'モンスターボール',
+      'くすり・どうぐ',
       'きのみ',
-      '進化',
+      '進化・化石',
       'メガ・フォルム',
       '育成・努力値',
+      'わざマシン・ひでんマシン',
     ],
   }
   for (const [lang, labels] of Object.entries(expected)) {
@@ -717,40 +858,40 @@ test('all strategic berries are listed under berries', () => {
     assert.equal(getItemCategory(slug), 'berries', slug)
 })
 
-test('non-strategic items are pruned from the strategic catalog', () => {
+test('vendor trash, key items, flutes and cooking-only berries stay excluded', () => {
   const all = getCuratedCatalog()
   for (const slug of [
-    'poke-ball',
-    'great-ball',
-    'ultra-ball',
-    'master-ball',
-    'potion',
-    'hyper-potion',
-    'max-revive',
-    'revive',
-    'antidote',
-    'full-heal',
-    'repel',
-    'max-repel',
-    'escape-rope',
     'nugget',
     'big-nugget',
     'pearl',
-    'helix-fossil',
-    'old-amber',
+    'big-pearl',
+    'pearl-string',
+    'stardust',
+    'star-piece',
+    'comet-shard',
+    'rare-bone',
+    'relic-gold',
+    'relic-crown',
+    'balm-mushroom',
+    'black-flute',
+    'white-flute',
+    'red-apricorn',
     'razz-berry',
+    'bluk-berry',
+    'nanab-berry',
     'pinap-berry',
-    'sacred-ash',
   ]) {
     assert.ok(!all.includes(slug), slug)
   }
+  assert.ok(all.includes('oran-berry'))
 })
 
 test('every strategic item has EN/DE/JA names and effect descriptions', () => {
   const held = new Map(Object.values(heldItemsData).map((i) => [i.slug, i]))
   for (const slug of getCuratedCatalog()) {
     const local = getLocalItem(slug)
-    const text = held.get(slug)?.desc ?? STRATEGIC_ITEM_TEXT[slug]
+    const text =
+      held.get(slug)?.desc ?? getMachineDesc(slug) ?? STRATEGIC_ITEM_TEXT[slug]
     for (const lang of ['en', 'de', 'ja']) {
       assert.ok(local.names[lang], slug + ' name ' + lang)
       assert.ok(text?.[lang], slug + ' desc ' + lang)
