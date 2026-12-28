@@ -5,6 +5,7 @@ const {
   FILTER_ENTRY_COUNT,
   TYPE_SLUGS,
   decodeFilterIndex,
+  SINGLE_TYPE_VALUE,
   filterPokemon,
   paginateFilter,
   searchAbilities,
@@ -256,5 +257,25 @@ test('searchAbilityEffects avoids mid-word and cross-space false positives', () 
   assert.deepEqual(
     searchAbilityEffects(sample, effectsData, 'sand', 'en').map((a) => a.slug),
     [],
+  )
+})
+
+test('filterPokemon supports pure single-type filtering via SINGLE_TYPE_VALUE', () => {
+  const sample = [
+    { id: 94, types: ['ghost', 'poison'], abilities: [0] },
+    { id: 429, types: ['ghost'], abilities: [1] },
+    { id: 25, types: ['electric'], abilities: [2] },
+  ]
+  assert.deepEqual(
+    filterPokemon(sample, { type1: 'ghost', type2: SINGLE_TYPE_VALUE }).map(
+      (m) => m.id,
+    ),
+    [429],
+  )
+  assert.deepEqual(
+    filterPokemon(sample, { type1: null, type2: SINGLE_TYPE_VALUE }).map(
+      (m) => m.id,
+    ),
+    [429, 25],
   )
 })

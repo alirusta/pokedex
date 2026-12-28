@@ -830,6 +830,7 @@ export const en = {
     type1: 'Type 1',
     type2: 'Type 2',
     anyType: 'Any type',
+    noSecondType: 'None (single type)',
     ability: 'Ability',
     abilityPlaceholder: 'Search ability…',
     abilityNoMatch: 'No ability found.',

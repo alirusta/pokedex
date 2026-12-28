@@ -837,6 +837,7 @@ export const de = {
     type1: 'Typ 1',
     type2: 'Typ 2',
     anyType: 'Alle Typen',
+    noSecondType: 'Keiner (Einzeltyp)',
     ability: 'Fähigkeit',
     abilityPlaceholder: 'Fähigkeit suchen…',
     abilityNoMatch: 'Keine Fähigkeit gefunden.',

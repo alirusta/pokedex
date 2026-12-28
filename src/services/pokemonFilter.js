@@ -71,9 +71,19 @@ export function decodeFilterIndex(data) {
  * - the same type in both slots counts as a single-type filter
  * An ability narrows the result further (intersection).
  */
+// Sentinel value for Type 2 when filtering for pure single-type Pokémon only
+export const SINGLE_TYPE_VALUE = 'none'
+
 export function filterPokemon(pokemon, { type1, type2, ability } = {}) {
-  const wanted = [...new Set([type1, type2].filter(Boolean))]
+  const singleTypeOnly =
+    type1 === SINGLE_TYPE_VALUE || type2 === SINGLE_TYPE_VALUE
+  const wanted = [
+    ...new Set(
+      [type1, type2].filter((t) => Boolean(t) && t !== SINGLE_TYPE_VALUE),
+    ),
+  ]
   return pokemon.filter((mon) => {
+    if (singleTypeOnly && mon.types.length !== 1) return false
     if (!wanted.every((type) => mon.types.includes(type))) return false
     if (ability != null && !mon.abilities.includes(ability)) return false
     return true

@@ -6,6 +6,7 @@ import {
   paginateFilter,
   searchAbilities,
   searchAbilityEffects,
+  SINGLE_TYPE_VALUE,
 } from '../services/pokemonFilter'
 import styles from './PokemonFilter.module.css'
 
@@ -399,6 +400,9 @@ export function PokemonFilter({
           disabled={!index}
         >
           <option value="">{f.anyType}</option>
+          {slot === 'type2' && (
+            <option value={SINGLE_TYPE_VALUE}>{f.noSecondType}</option>
+          )}
           {TYPE_SLUGS.map((slug) => (
             <option key={slug} value={slug} disabled={slug === otherType}>
               {t.types[slug]}
