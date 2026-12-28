@@ -833,6 +833,7 @@ export const ja = {
     type1: 'タイプ1',
     type2: 'タイプ2',
     anyType: 'すべてのタイプ',
+    noSecondType: 'なし（単タイプ）',
     ability: '特性',
     abilityPlaceholder: '特性を検索…',
     abilityNoMatch: '特性が見つかりません。',
