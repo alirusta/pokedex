@@ -7,7 +7,11 @@ import {
   searchAbilities,
   searchAbilityEffects,
   SINGLE_TYPE_VALUE,
+  FILTER_PAGE_SIZE,
+  FILTER_PAGE_SIZE_WIDE,
+  ABILITY_PAGE_SIZE_WIDE,
 } from '../services/pokemonFilter'
+import { useWideDesktop } from '../hooks/useWideDesktop'
 import styles from './PokemonFilter.module.css'
 
 // abilityEffects.json rows are [en, de, ja]
@@ -17,22 +21,18 @@ const spriteUrl = (id) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
 
 // Searchable ability picker: type to narrow, pick with click or keyboard, clear with ×
-function AbilityPicker({
-  abilities,
-  value,
-  lang,
-  f,
-  onChange,
-  onBrowse,
-  browseLabel,
-  browseAria,
-}) {
+function AbilityPicker({ abilities, value, lang, f, onChange, onBrowse }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const wrapRef = useRef(null)
+  const inputRef = useRef(null)
   const listId = useId()
   const selected = value != null ? abilities[value] : null
+  // Reopened from the picked ability: put the caret in the search input
+  useEffect(() => {
+    if (open && selected) inputRef.current?.focus()
+  }, [open, selected])
   const options = useMemo(
     () => searchAbilities(abilities, query, lang, query.trim() ? 8 : 12),
     [abilities, query, lang],
@@ -75,23 +75,21 @@ function AbilityPicker({
     }
   }
 
-  // Compact jump to the Ability Browser, next to the input or the picked ability
-  const browseBtn = (
-    <button
-      type="button"
-      className={styles.browseBtn}
-      onClick={onBrowse}
-      aria-label={browseAria}
-    >
-      {browseLabel}
-    </button>
-  )
-
-  if (selected) {
+  // Picked ability: clicking the name reopens the dropdown (with "Browse all")
+  if (selected && !open) {
     return (
       <div className={styles.abilityRow}>
-        <div className={styles.abilityChosen}>
-          <span className={styles.abilityName}>{name(selected)}</span>
+        <div className={styles.abilityChosen} ref={wrapRef}>
+          <button
+            type="button"
+            className={styles.abilityNameBtn}
+            onClick={() => setOpen(true)}
+            aria-haspopup="listbox"
+            aria-expanded={false}
+            aria-label={f.changeAbility.replace('{name}', name(selected))}
+          >
+            <span className={styles.abilityName}>{name(selected)}</span>
+          </button>
           <button
             type="button"
             className={styles.clearBtn}
@@ -101,7 +99,6 @@ function AbilityPicker({
             ×
           </button>
         </div>
-        {browseBtn}
       </div>
     )
   }
@@ -112,6 +109,7 @@ function AbilityPicker({
     <div className={styles.abilityRow}>
       <div className={styles.abilityWrap} ref={wrapRef}>
         <input
+          ref={inputRef}
           type="text"
           role="combobox"
           className={styles.control}
@@ -178,7 +176,6 @@ function AbilityPicker({
           </div>
         )}
       </div>
-      {browseBtn}
     </div>
   )
 }
@@ -217,12 +214,22 @@ function Pager({ view, onPage, labels }) {
  * Ability Browser view inside the filter panel: searches ability names and
  * 1-line effects in EN/DE/JA, 12 abilities per page. Picking one applies it.
  */
-function AbilityBrowser({ abilities, selected, lang, f, onPick, onBack }) {
+function AbilityBrowser({
+  abilities,
+  selected,
+  lang,
+  f,
+  onPick,
+  onBack,
+  query,
+  page,
+  pageSize,
+  onQuery,
+  onPage,
+}) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [query, setQuery] = useState('')
-  const [page, setPage] = useState(1)
   const searchId = useId()
 
   useEffect(() => {
@@ -240,7 +247,7 @@ function AbilityBrowser({ abilities, selected, lang, f, onPick, onBack }) {
     () => (data ? searchAbilityEffects(abilities, data, query, lang) : []),
     [abilities, data, query, lang],
   )
-  const view = paginateFilter(matches, page)
+  const view = paginateFilter(matches, page, pageSize)
   const name = (a) => a.names[lang] || a.names.en
   const count =
     matches.length === 1
@@ -272,8 +279,8 @@ function AbilityBrowser({ abilities, selected, lang, f, onPick, onBack }) {
           autoCapitalize="none"
           spellCheck={false}
           onChange={(e) => {
-            setQuery(e.target.value)
-            setPage(1)
+            onQuery(e.target.value)
+            onPage(1)
           }}
         />
         {query && (
@@ -281,8 +288,8 @@ function AbilityBrowser({ abilities, selected, lang, f, onPick, onBack }) {
             type="button"
             className={styles.browserClear}
             onClick={() => {
-              setQuery('')
-              setPage(1)
+              onQuery('')
+              onPage(1)
               document.getElementById(searchId)?.focus()
             }}
             aria-label={f.browserClear}
@@ -338,7 +345,7 @@ function AbilityBrowser({ abilities, selected, lang, f, onPick, onBack }) {
               )
             })}
           </ul>
-          <Pager view={view} onPage={setPage} labels={f} />
+          <Pager view={view} onPage={onPage} labels={f} />
         </>
       )}
     </div>
@@ -361,18 +368,22 @@ export function PokemonFilter({
   onPage,
   onSelect,
   panelRef,
+  browser,
+  onBrowser,
 }) {
   const f = t.filter
+  const wide = useWideDesktop()
+  const pageSize = wide ? FILTER_PAGE_SIZE_WIDE : FILTER_PAGE_SIZE
   const results = useMemo(
     () => (index ? filterPokemon(index.pokemon, filters) : []),
     [index, filters],
   )
-  const view = paginateFilter(results, page)
+  const view = paginateFilter(results, page, pageSize)
   const activeCount = [filters.type1, filters.type2, filters.ability].filter(
     (v) => v != null && v !== '',
   ).length
-  const [browsing, setBrowsing] = useState(false)
-  const total = index ? index.abilities.length : 314
+  const { browsing, fromBrowser } = browser
+  const setBrowsing = (value) => onBrowser({ ...browser, browsing: value })
 
   function setFilter(patch) {
     onFilters({ ...filters, ...patch })
@@ -426,11 +437,18 @@ export function PokemonFilter({
           selected={filters.ability}
           lang={lang}
           f={f}
-          onBack={() => setBrowsing(false)}
+          onBack={() =>
+            onBrowser({ ...browser, browsing: false, fromBrowser: true })
+          }
           onPick={(ability) => {
             setFilter({ ability })
-            setBrowsing(false)
+            onBrowser({ ...browser, browsing: false, fromBrowser: true })
           }}
+          query={browser.query}
+          page={browser.page}
+          pageSize={wide ? ABILITY_PAGE_SIZE_WIDE : FILTER_PAGE_SIZE}
+          onQuery={(query) => onBrowser({ ...browser, query })}
+          onPage={(page) => onBrowser({ ...browser, page })}
         />
       ) : (
         <>
@@ -447,8 +465,6 @@ export function PokemonFilter({
                   f={f}
                   onChange={(ability) => setFilter({ ability })}
                   onBrowse={() => setBrowsing(true)}
-                  browseLabel={f.browseShort.replace('{count}', String(total))}
-                  browseAria={f.browseAllAria.replace('{count}', String(total))}
                 />
               ) : (
                 <div className={styles.control} aria-hidden="true" />
@@ -467,17 +483,35 @@ export function PokemonFilter({
                     ? f.countOne
                     : f.count.replace('{count}', String(results.length))}
             </p>
-            <button
-              type="button"
-              className={styles.resetBtn}
-              onClick={() => {
-                onFilters({ type1: null, type2: null, ability: null })
-                onPage(1)
-              }}
-              disabled={activeCount === 0}
-            >
-              {f.reset}
-            </button>
+            <div className={styles.summaryActions}>
+              {fromBrowser && (
+                <button
+                  type="button"
+                  className={styles.resetBtn}
+                  onClick={() => setBrowsing(true)}
+                >
+                  ← {f.backToAbilities}
+                </button>
+              )}
+              <button
+                type="button"
+                className={styles.resetBtn}
+                onClick={() => {
+                  onFilters({ type1: null, type2: null, ability: null })
+                  onPage(1)
+                  // Reset also forgets the Ability Browser search and page
+                  onBrowser({
+                    browsing: false,
+                    fromBrowser: false,
+                    query: '',
+                    page: 1,
+                  })
+                }}
+                disabled={activeCount === 0}
+              >
+                {f.reset}
+              </button>
+            </div>
           </div>
 
           {loadError && !index ? (

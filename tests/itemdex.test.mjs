@@ -939,3 +939,16 @@ test('heldItems.json stays intact for Team Lab', () => {
     assert.ok(item.slug && item.names.de && item.desc.ja, item.slug)
   }
 })
+
+test('wide desktop item pages hold 20 and clamp across breakpoints', async () => {
+  const { ITEM_PAGE_SIZE_WIDE } = await import('../src/services/itemdex.js')
+  assert.equal(ITEM_PAGE_SIZE_WIDE, 20)
+  const all = getItemsByCategory('all')
+  const wide = paginateItems(all, 1, ITEM_PAGE_SIZE_WIDE)
+  assert.equal(wide.items.length, 20)
+  assert.equal(wide.totalPages, Math.ceil(all.length / 20))
+  const lastCompact = paginateItems(all, 999).page
+  const clamped = paginateItems(all, lastCompact, ITEM_PAGE_SIZE_WIDE)
+  assert.equal(clamped.page, wide.totalPages)
+  assert.ok(clamped.items.length > 0)
+})

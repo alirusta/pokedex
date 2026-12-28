@@ -109,6 +109,21 @@ export function App() {
     ability: null,
   })
   const [filterPage, setFilterPage] = useState(1)
+  // Ability Browser view, search, page and return flag live here so they survive
+  // the panel collapsing after a Pokémon is picked; cleared on Reset or close
+  const [abilityBrowser, setAbilityBrowser] = useState({
+    browsing: false,
+    fromBrowser: false,
+    query: '',
+    page: 1,
+  })
+  const resetAbilityBrowser = () =>
+    setAbilityBrowser({
+      browsing: false,
+      fromBrowser: false,
+      query: '',
+      page: 1,
+    })
   const filterPanelRef = useRef(null)
   // Ability slug from a card badge, applied once the index has loaded
   const pendingAbilityRef = useRef(null)
@@ -148,6 +163,7 @@ export function App() {
   // Opening the filter shows only its roster; filters and page stay as they were
   function toggleFilter() {
     if (!filterOpen) closePokemonCard()
+    else resetAbilityBrowser()
     setFilterOpen((open) => !open)
     ensureFilterIndex()
   }
@@ -603,6 +619,8 @@ export function App() {
                       search(slug)
                     }}
                     panelRef={filterPanelRef}
+                    browser={abilityBrowser}
+                    onBrowser={setAbilityBrowser}
                   />
                 )}
                 {itemsMode && categoriesOpen && (

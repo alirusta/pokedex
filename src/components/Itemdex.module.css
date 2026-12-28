@@ -477,3 +477,14 @@
     min-height: 40px;
   }
 }
+
+/* Wide desktop: 5x4 item tiles (20 per page); the 9 category pills share one row */
+@media (min-width: 1024px) {
+  .catGrid.catGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .catTabs {
+    justify-content: flex-start;
+  }
+}
