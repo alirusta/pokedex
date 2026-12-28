@@ -11,7 +11,32 @@ import { PokemonMatchups } from './PokemonMatchups'
 import styles from './PokemonInspector.module.css'
 
 const MAX_BASE_STAT = 255
-const MOVES_PER_PAGE = 6
+const MOVES_PER_PAGE_COMPACT = 6
+const MOVES_PER_PAGE_WIDE = 12
+const WIDE_CARD_QUERY = '(min-width: 1100px)'
+
+// Track the two-column desktop card breakpoint so wide screens fill the right pane with 12 moves
+function useWideCard() {
+  const [isWide, setIsWide] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia(WIDE_CARD_QUERY).matches,
+  )
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return
+    }
+    const mq = window.matchMedia(WIDE_CARD_QUERY)
+    const onChange = (e) => setIsWide(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return isWide
+}
 
 // Stat bar color by strength: low red, medium orange, good green, great blue
 function getStatBarColor(value) {
@@ -51,6 +76,8 @@ export function PokemonInspector({
   const [moveFilter, setMoveFilter] = useState(() =>
     hasLevelUp ? 'level-up' : 'all',
   )
+  const isWideCard = useWideCard()
+  const movesPerPage = isWideCard ? MOVES_PER_PAGE_WIDE : MOVES_PER_PAGE_COMPACT
   const [page, setPage] = useState(0)
   const [selectedMoveIndex, setSelectedMoveIndex] = useState(null)
 
@@ -65,18 +92,15 @@ export function PokemonInspector({
   const tabEvolutionsRef = useRef(null)
 
   const filteredMoves = moveFilter === 'level-up' ? levelUpMoves : pokemon.moves
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredMoves.length / MOVES_PER_PAGE),
-  )
+  const totalPages = Math.max(1, Math.ceil(filteredMoves.length / movesPerPage))
   const safePage = Math.min(page, totalPages - 1)
   const visibleMoves = useMemo(
     () =>
       filteredMoves.slice(
-        safePage * MOVES_PER_PAGE,
-        (safePage + 1) * MOVES_PER_PAGE,
+        safePage * movesPerPage,
+        (safePage + 1) * movesPerPage,
       ),
-    [filteredMoves, safePage],
+    [filteredMoves, safePage, movesPerPage],
   )
 
   const selectedAbility = selectedAbilitySlug
@@ -231,7 +255,7 @@ export function PokemonInspector({
     const nextIndex = selectedMoveIndex + delta
     if (nextIndex < 0 || nextIndex >= filteredMoves.length) return
     setSelectedMoveIndex(nextIndex)
-    setPage(Math.floor(nextIndex / MOVES_PER_PAGE))
+    setPage(Math.floor(nextIndex / movesPerPage))
   }
 
   function handleTouchStart(event) {
@@ -532,7 +556,7 @@ export function PokemonInspector({
                       ? getTypeColor(detail.type)
                       : FALLBACK_TYPE_COLOR
                     const moveName = detail?.names?.[lang] || move.label
-                    const listIndex = safePage * MOVES_PER_PAGE + i
+                    const listIndex = safePage * movesPerPage + i
 
                     return (
                       <li key={move.slug} className={styles.moveItem}>
