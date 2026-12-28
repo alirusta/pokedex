@@ -60,10 +60,10 @@
 }
 
 /* Wide desktop: Pokédex viewer, Filter/Categories, Team Lab and Battle Arena
-   all grow with the viewport up to ~1400px */
+   fill the available width up to ~1400px */
 @media (min-width: 1024px) {
   :root {
-    --dex-wide-max-width: clamp(630px, 76vw, 1400px);
+    --dex-wide-max-width: min(100%, 1400px);
   }
 }
 
