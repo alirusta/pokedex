@@ -173,17 +173,16 @@
   min-width: 0;
 }
 
-.browseBtn {
-  flex: none;
-  height: 40px;
-  padding: 0 0.6rem;
-  border-radius: 10px;
-  border: 2px solid var(--dex-border);
-  background: #ffffff;
-  color: #0c4a6e;
-  font-size: 0.8rem;
-  font-weight: 700;
-  white-space: nowrap;
+.abilityNameBtn {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
@@ -221,6 +220,13 @@
   font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
+}
+
+.summaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
 }
 
 .summary {
@@ -557,7 +563,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .browseBtn:hover,
   .browseAllBtn:hover {
     background: #e0f2fe;
   }
@@ -572,7 +577,6 @@
 }
 
 @media (pointer: coarse) {
-  .browseBtn,
   .browseAllBtn,
   .browserClear {
     min-height: 40px;
@@ -588,5 +592,23 @@
   .abilityMenu {
     left: auto;
     width: 270px;
+  }
+}
+
+/* Wide desktop: 5x4 Pokémon tiles (20 per page) and 3x6 ability cards (18 per page) */
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .grid .monBtn {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 0.3rem;
+  }
+
+  .abilityGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

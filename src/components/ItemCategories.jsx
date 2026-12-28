@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useWideDesktop } from '../hooks/useWideDesktop'
 import {
   getItemCategory,
   getItemsByCategory,
@@ -6,6 +7,7 @@ import {
   hasItemSprite,
   itemSpriteUrl,
   paginateItems,
+  ITEM_PAGE_SIZE_WIDE,
 } from '../services/itemdex'
 import { ITEM_CATEGORIES } from '../data/strategicItems'
 import filterStyles from './PokemonFilter.module.css'
@@ -139,6 +141,7 @@ export function ItemCategories({
   disabled,
 }) {
   const c = t.itemCategories
+  const wide = useWideDesktop()
   if (error) {
     return (
       <section
@@ -173,7 +176,7 @@ export function ItemCategories({
     )
   }
   const items = getItemsByCategory(category)
-  const view = paginateItems(items, page)
+  const view = paginateItems(items, page, wide ? ITEM_PAGE_SIZE_WIDE : 12)
   const count =
     items.length === 1
       ? c.countOne

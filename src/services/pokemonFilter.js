@@ -10,6 +10,9 @@ import { normalizeName } from './nameSearch'
  */
 
 export const FILTER_PAGE_SIZE = 12
+// Wide desktop (>= 1024px): 5x4 Pokémon tiles, 3x6 ability cards
+export const FILTER_PAGE_SIZE_WIDE = 20
+export const ABILITY_PAGE_SIZE_WIDE = 18
 
 export const TYPE_SLUGS = [
   'normal',

@@ -523,6 +523,9 @@ export function hasItemSprite(slug) {
 }
 
 // Page 'page' (1-based, clamped) of a list, 'size' entries per page
+// Wide desktop (>= 1024px): 5x4 item tiles
+export const ITEM_PAGE_SIZE_WIDE = 20
+
 export function paginateItems(list, page, size = 12) {
   const totalPages = Math.max(1, Math.ceil(list.length / size))
   const current = Math.min(Math.max(1, Math.floor(page) || 1), totalPages)
