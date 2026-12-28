@@ -145,3 +145,116 @@ test('ability search matches EN, DE and JA names, ignoring case and accents', ()
   assert.ok(hit('がんじょう', 'ja').includes('sturdy'))
   assert.deepEqual(hit('zzzzqqq', 'en'), [])
 })
+
+const { searchAbilityEffects } =
+  await import('../src/services/pokemonFilter.js')
+const { default: abilityEffects } =
+  await import('../src/data/abilityEffects.json')
+const abilitySlugs = (list) => list.map((a) => a.slug)
+
+test('every ability has a non-empty single-line EN, DE and JA effect', () => {
+  assert.equal(abilityEffects.effects.length, abilities.length)
+  assert.equal(abilities.length, 314)
+  abilityEffects.effects.forEach((row, i) => {
+    assert.equal(row.length, 3, abilities[i].slug)
+    for (const text of row) {
+      assert.equal(typeof text, 'string', abilities[i].slug)
+      assert.ok(text.trim().length > 0, abilities[i].slug)
+      assert.ok(!/[\n\r\t]/.test(text), abilities[i].slug)
+      assert.equal(text, text.trim(), abilities[i].slug)
+    }
+  })
+})
+
+test('ability browser finds abilities by effect keyword in EN, DE and JA', () => {
+  for (const [query, lang] of [
+    ['weather', 'en'],
+    ['Wetter', 'de'],
+    ['天気', 'ja'],
+  ]) {
+    const found = abilitySlugs(
+      searchAbilityEffects(abilities, abilityEffects, query, lang),
+    )
+    for (const slug of ['drizzle', 'drought', 'cloud-nine', 'air-lock']) {
+      assert.ok(found.includes(slug), `${query}: ${slug}`)
+    }
+  }
+  // Effect text match without the weather keyword, and a name match
+  const intimidate = abilitySlugs(
+    searchAbilityEffects(abilities, abilityEffects, 'intimidate', 'en'),
+  )
+  assert.ok(intimidate.includes('intimidate'))
+  const burn = searchAbilityEffects(abilities, abilityEffects, 'burn', 'en')
+  assert.ok(burn.length > 1)
+  const none = searchAbilityEffects(abilities, abilityEffects, 'zzzzqqq', 'en')
+  assert.equal(none.length, 0)
+  // Empty query lists every ability
+  assert.equal(
+    searchAbilityEffects(abilities, abilityEffects, '', 'en').length,
+    314,
+  )
+})
+
+test('ability browser paginates 12 per page and clamps the page', () => {
+  const first = paginateFilter(abilities, 1)
+  assert.equal(first.items.length, 12)
+  assert.equal(first.totalPages, Math.ceil(314 / 12))
+  assert.equal(first.totalPages, 27)
+  const last = paginateFilter(abilities, 99)
+  assert.equal(last.page, 27)
+  assert.equal(last.items.length, 314 - 26 * 12)
+  assert.equal(paginateFilter(abilities, 0).page, 1)
+  assert.equal(paginateFilter(abilities, -3).page, 1)
+  const empty = paginateFilter([], 4)
+  assert.equal(empty.page, 1)
+  assert.equal(empty.totalPages, 1)
+  assert.equal(empty.items.length, 0)
+})
+
+test('searchAbilityEffects avoids mid-word and cross-space false positives', () => {
+  const sample = [
+    {
+      index: 0,
+      slug: 'drizzle',
+      names: { en: 'Drizzle', de: 'Niesel', ja: 'あめふらし' },
+    },
+    {
+      index: 1,
+      slug: 'anticipation',
+      names: { en: 'Anticipation', de: 'Vorahnung', ja: 'きけんよち' },
+    },
+    {
+      index: 2,
+      slug: 'aerilate',
+      names: { en: 'Aerilate', de: 'Zenithaut', ja: 'スカイスキン' },
+    },
+  ]
+  const effectsData = {
+    effects: {
+      0: [
+        'Summons rain upon entering battle.',
+        'Erzeugt Regen.',
+        'あめにする。',
+      ],
+      1: [
+        'Notifies all trainers upon entering battle.',
+        'Warnt vor Attacken.',
+        '危険を察知する。',
+      ],
+      2: [
+        'Turns Normal-type moves and boosts power.',
+        'Wandelt Normal-Attacken um.',
+        'ノーマル技を飛行タイプにする。',
+      ],
+    },
+    weather: [0],
+  }
+  assert.deepEqual(
+    searchAbilityEffects(sample, effectsData, 'rain', 'en').map((a) => a.slug),
+    ['drizzle'],
+  )
+  assert.deepEqual(
+    searchAbilityEffects(sample, effectsData, 'sand', 'en').map((a) => a.slug),
+    [],
+  )
+})

@@ -84,26 +84,42 @@
 }
 
 .abilityWrap {
-  position: relative;
+  position: static;
 }
 
-.abilityList {
+.abilityMenu {
   position: absolute;
   top: calc(100% + 4px);
+  /* Spans the ability row (input + browse button), wide enough for the header */
   left: 0;
   right: 0;
   z-index: 30;
-  list-style: none;
-  margin: 0;
+  display: flex;
+  flex-direction: column;
   padding: 0.25rem;
-  max-height: 260px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   border-radius: 10px;
   border: 2px solid var(--dex-border);
   background: #ffffff;
   color: #0f172a;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+
+/* Only the sample rows scroll; the examples header and browse button stay visible */
+.abilityList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.examplesHead {
+  margin: 0;
+  padding: 0.35rem 0.55rem 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #475569;
 }
 
 .abilityOption {
@@ -119,19 +135,56 @@
   color: #0c4a6e;
 }
 
-.abilityNone {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  z-index: 30;
+.abilityNoneInline {
   margin: 0;
-  padding: 0.5rem 0.6rem;
-  border-radius: 10px;
-  background: #ffffff;
+  padding: 0.5rem 0.55rem;
   color: #475569;
   font-size: 0.82rem;
   font-weight: 600;
+}
+
+.browseAllBtn {
+  margin-top: 0.25rem;
+  min-height: 36px;
+  padding: 0.3rem 0.55rem;
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  border-radius: 0 0 7px 7px;
+  background: #f8fafc;
+  color: #0c4a6e;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Ability input / picked ability with the compact browse button beside it */
+.abilityRow {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.abilityRow .abilityWrap,
+.abilityRow .abilityChosen {
+  flex: 1;
+  min-width: 0;
+}
+
+.browseBtn {
+  flex: none;
+  height: 40px;
+  padding: 0 0.6rem;
+  border-radius: 10px;
+  border: 2px solid var(--dex-border);
+  background: #ffffff;
+  color: #0c4a6e;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 /* Picked ability with a clear button, same height as the selects */
@@ -387,5 +440,153 @@
   .toggleBtn {
     min-height: 46px;
     min-width: 40px;
+  }
+}
+
+/* Ability Browser */
+.browserHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  min-height: 34px;
+}
+
+.browserTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.browserHead .count {
+  margin-left: auto;
+}
+
+.browserSearch {
+  position: relative;
+  margin-top: 0.6rem;
+}
+
+.browserSearch .control {
+  padding-right: 2.4rem;
+}
+
+.browserSearch .control::-webkit-search-cancel-button {
+  display: none;
+}
+
+.browserClear {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #334155;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.loadingText {
+  margin: 0.6rem 0 0;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* 12 abilities per page: 2 columns, 1 on narrow phones so effects stay readable */
+.abilityGrid {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.abilityCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  height: 100%;
+  min-height: 52px;
+  padding: 0.45rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--dex-screen-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.abilityCardActive {
+  border-color: var(--dex-red);
+  box-shadow: inset 0 0 0 1px var(--dex-red);
+  background: #fff1f2;
+}
+
+.abilityCardName {
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.abilityCardEffect {
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #334155;
+}
+
+.abilityCardName,
+.abilityCardEffect {
+  /* Break only at spaces, never in the middle of a word */
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+@media (max-width: 480px) {
+  .abilityGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .browseBtn:hover,
+  .browseAllBtn:hover {
+    background: #e0f2fe;
+  }
+
+  .abilityCard:hover {
+    border-color: var(--dex-red);
+  }
+
+  .browserClear:hover {
+    background: #fee2e2;
+  }
+}
+
+@media (pointer: coarse) {
+  .browseBtn,
+  .browseAllBtn,
+  .browserClear {
+    min-height: 40px;
+  }
+
+  .browserClear {
+    min-width: 40px;
+  }
+}
+
+/* Desktop: the ability column is narrow, so let the dropdown grow to the left */
+@media (min-width: 521px) {
+  .abilityMenu {
+    left: auto;
+    width: 270px;
   }
 }

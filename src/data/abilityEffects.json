@@ -1,0 +1,1578 @@
+{
+  "effects": [
+    [
+      "Has a 10% chance of making target Pokémon flinch with each hit.",
+      "Das Pokémon sondert einen Gestank ab, der bei einem Angriff das Ziel gelegentlich zurückschrecken lässt.",
+      "臭い においを 放つことによって攻撃した ときに 相手をひるませることが ある。"
+    ],
+    [
+      "Summons rain that lasts indefinitely upon entering battle.",
+      "Das Pokémon erzeugt bei Kampfantritt Regen.",
+      "登場 したときに天気を 雨に する。"
+    ],
+    [
+      "Raises Speed one stage after each turn.",
+      "Die Initiative des Pokémon steigt in jeder Runde.",
+      "毎ターン 素早さが 上がる。"
+    ],
+    [
+      "Protects against critical hits.",
+      "Das Pokémon wehrt Volltreffer mit einem harten Panzer ab.",
+      "硬い 甲羅に 守られて相手の 攻撃が急所に 当たらない。"
+    ],
+    [
+      "Prevents being KOed from full HP, leaving 1 HP instead. Protects against the one-hit KO moves regardless of HP.",
+      "Das Pokémon kann bei vollen KP nicht auf einen Schlag von Attacken besiegt werden. Auch K.O.-Attacken wirken bei ihm nicht.",
+      "ＨＰが 満タンのとき 技を 受けても一撃で 倒されることが ない。一撃必殺技も 効かない。"
+    ],
+    [
+      "Prevents Self-Destruct, Explosion, and Aftermath from working while the Pokémon is in battle.",
+      "Das Pokémon befeuchtet die Umgebung und verhindert so den Einsatz von Attacken wie Finale, die Explosionen auslösen.",
+      "あたりを 湿らせることに よってじばく などの 爆発する 技をだれも 使えなくなる。"
+    ],
+    [
+      "Prevents paralysis.",
+      "Dank seines flexiblen Körpers kann das Pokémon nicht paralysiert werden.",
+      "柔軟な 体によってまひ状態に ならない。"
+    ],
+    [
+      "Increases evasion to 1.25× during a sandstorm. Protects against sandstorm damage.",
+      "In Sandstürmen steigt der Ausweichwert des Pokémon.",
+      "砂あらしの とき回避率が 上がる。"
+    ],
+    [
+      "Has a 30% chance of paralyzing attacking Pokémon on contact.",
+      "Durch den statisch aufgeladenen Körper des Pokémon werden Angreifer bei Berührung gelegentlich paralysiert.",
+      "静電気を 体に まとい触った 相手をまひさせる ことがある。"
+    ],
+    [
+      "Absorbs Electric moves, healing for 1/4 max HP.",
+      "Wird das Pokémon von einer Elektro-Attacke getroffen, erleidet es keinen Schaden, sondern regeneriert stattdessen KP.",
+      "でんきタイプの 技を 受けるとダメージを 受けずに 回復する。"
+    ],
+    [
+      "Absorbs Water moves, healing for 1/4 max HP.",
+      "Wird das Pokémon von einer Wasser-Attacke getroffen, erleidet es keinen Schaden, sondern regeneriert stattdessen KP.",
+      "みずタイプの 技を 受けるとダメージを 受けずに 回復する。"
+    ],
+    [
+      "Prevents infatuation and protects against Captivate.",
+      "Das Pokémon ist so apathisch, dass es nicht betört oder provoziert werden kann. Auch Bedroher wirkt bei ihm nicht.",
+      "鈍感なので メロメロやちょうはつ状態に ならない。いかくにも 動じない。"
+    ],
+    [
+      "Negates all effects of weather, but does not prevent the weather itself.",
+      "Alle Wettereffekte werden aufgehoben.",
+      "あらゆる 天気の 影響がなくなって しまう。"
+    ],
+    [
+      "Increases moves' accuracy to 1.3×.",
+      "Dank der Facettenaugen des Pokémon steigt die Genauigkeit seiner Attacken.",
+      "複眼を 持っているため技の 命中率が 上がる。"
+    ],
+    [
+      "Prevents sleep.",
+      "Das Pokémon leidet an Schlaflosigkeit und kann daher nicht in Schlaf versetzt werden.",
+      "眠れない 体質 なのでねむり状態に ならない。"
+    ],
+    [
+      "Changes type to match when hit by a damaging move.",
+      "Wird das Pokémon von einer Attacke getroffen, ändert sich sein Typ zu dem der Attacke.",
+      "相手から 受けた 技の タイプに自分の タイプが 変化 する。"
+    ],
+    [
+      "Prevents poison.",
+      "Dank seines starken Immunsystems kann das Pokémon nicht vergiftet werden.",
+      "体内に 免疫を 持っているためどく状態に ならない。"
+    ],
+    [
+      "Protects against Fire moves. Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
+      "Wird das Pokémon von einer Feuer-Attacke getroffen, nimmt es die Flammen in sich auf und verstärkt damit seine eigenen Feuer-Attacken.",
+      "ほのおタイプの 技を 受けると炎を もらい 自分が 出すほのおタイプの 技が 強くなる。"
+    ],
+    [
+      "Protects against incoming moves' extra effects.",
+      "Das Pokémon ist durch Puder vor Zusatzeffekten von Attacken geschützt.",
+      "りんぷんに 守られて技の 追加効果を 受けなくなる。"
+    ],
+    [
+      "Prevents confusion.",
+      "Das Pokémon lässt sich nicht aus der Ruhe bringen und kann daher nicht verwirrt werden. Auch Bedroher wirkt bei ihm nicht.",
+      "マイペースなのでこんらん状態に ならない。いかくにも 動じない。"
+    ],
+    [
+      "Prevents being forced out of battle by other Pokémon's moves.",
+      "Das Pokémon verankert sich mit einem Saugnapf am Boden, wodurch Attacken und Items, durch die Pokémon ausgetauscht werden, keine Wirkung auf es haben.",
+      "吸盤で 地面に 張り付きポケモンを 入れ替えさせる技や 道具が 効かなくなる。"
+    ],
+    [
+      "Lowers opponents' Attack one stage upon entering battle.",
+      "Das Pokémon senkt bei Kampfantritt den Angriff von Gegnern, indem es sie bedroht und einschüchtert.",
+      "登場 したとき 威嚇して相手を 萎縮させ相手の 攻撃を 下げて しまう。"
+    ],
+    [
+      "Prevents opponents from fleeing or switching out.",
+      "Das Pokémon hindert Gegner an der Flucht beziehungsweise am Auswechseln, indem es ihnen den Weg versperrt.",
+      "相手の 影を 踏み逃げたり 交代 できなくする。"
+    ],
+    [
+      "Damages attacking Pokémon for 1/8 their max HP on contact.",
+      "Angreifer werden bei Berührung durch die raue Haut des Pokémon verletzt.",
+      "攻撃を 受けたとき自分に 触れた 相手をざらざらの 肌で キズつける。"
+    ],
+    [
+      "Protects against damaging moves that are not super effective.",
+      "Wundersame Kräfte bewirken, dass das Pokémon nur von sehr effektiven Attacken getroffen werden kann.",
+      "効果バツグンの 技しか当たらない 不思議な 力。"
+    ],
+    [
+      "Evades Ground moves.",
+      "Das Pokémon schwebt in der Luft und kann deshalb nicht von Boden-Attacken getroffen werden.",
+      "地面から 浮くことによってじめんタイプの 技を 受けない。"
+    ],
+    [
+      "Has a 30% chance of inflcting either paralysis, poison, or sleep on attacking Pokémon on contact.",
+      "Angreifer werden bei Berührung gelegentlich vergiftet, paralysiert oder in Schlaf versetzt.",
+      "攻撃で 自分に 触れた 相手をどくや まひや ねむり状態にする ことがある。"
+    ],
+    [
+      "Copies burns, paralysis, and poison received onto the Pokémon that inflicted them.",
+      "Erleidet das Pokémon Verbrennungen, Vergiftungen oder Paralyse, ereilt das jeweilige Statusproblem auch den Verursacher.",
+      "自分が なってしまったどくや まひや やけどを相手に うつす。"
+    ],
+    [
+      "Prevents stats from being lowered by other Pokémon.",
+      "Die Statuswerte des Pokémon können nicht durch Attacken oder Fähigkeiten anderer Pokémon gesenkt werden.",
+      "相手の 技や 特性で能力を 下げられない。"
+    ],
+    [
+      "Cures any major status ailment upon switching out.",
+      "Wird das Pokémon ausgewechselt, werden seine Statusprobleme geheilt.",
+      "手持ちに ひっこむと状態異常が 治る。"
+    ],
+    [
+      "Redirects single-target Electric moves to this Pokémon where possible. Absorbs Electric moves, raising Special Attack one stage.",
+      "Das Pokémon zieht Elektro-Attacken an, erleidet dadurch aber keinen Schaden. Stattdessen steigt sein Spezial-Angriff.",
+      "でんきタイプの 技を 自分に寄せつけ ダメージを 受けずに特攻が 上がる。"
+    ],
+    [
+      "Doubles the chance of moves' extra effects occurring.",
+      "Durch den Edelmut des Pokémon steigt die Wahrscheinlichkeit, dass Zusatzeffekte seiner Attacken auftreten.",
+      "天の恵みの おかげで技の 追加効果が でやすい。"
+    ],
+    [
+      "Doubles Speed during rain.",
+      "Bei Regen steigt die Initiative des Pokémon.",
+      "天気が 雨のとき素早さが 上がる。"
+    ],
+    [
+      "Doubles Speed during strong sunlight.",
+      "Bei Sonnenschein steigt die Initiative des Pokémon.",
+      "天気が 晴れのとき素早さが 上がる。"
+    ],
+    [
+      "Doubles the wild encounter rate.",
+      "Das Pokémon erhellt die Umgebung und verhindert dadurch, dass seine Genauigkeit gesenkt wird.",
+      "あたりを 明るくすることで命中率を 下げられない。"
+    ],
+    [
+      "Copies an opponent's ability upon entering battle.",
+      "Das Pokémon kopiert bei Kampfantritt die Fähigkeit eines Gegners.",
+      "登場 したとき相手の 特性を トレースして同じ 特性に なる。"
+    ],
+    [
+      "Doubles Attack in battle.",
+      "Die Stärke von physischen Angriffen des Pokémon wird verdoppelt.",
+      "物理攻撃の威力が ２倍になる。"
+    ],
+    [
+      "Has a 30% chance of poisoning attacking Pokémon on contact.",
+      "Angreifer werden bei Berührung gelegentlich vergiftet.",
+      "自分に 触った 相手をどく状態に することがある。"
+    ],
+    [
+      "Prevents flinching.",
+      "Die erhöhte Konzentrationsfähigkeit des Pokémon verhindert, dass es durch Angriffe anderer Pokémon zurückschreckt. Auch Bedroher wirkt bei ihm nicht.",
+      "鍛えられた 精神に よって相手の 攻撃に ひるまない。いかくにも 動じない。"
+    ],
+    [
+      "Prevents freezing.",
+      "Dank eines Panzers aus Magma kann das Pokémon nicht eingefroren werden.",
+      "熱い マグマを 身にまといこおり状態に ならない。"
+    ],
+    [
+      "Prevents burns.",
+      "Dank einer Hülle aus Wasser kann das Pokémon keine Verbrennungen erleiden.",
+      "水のベールを 身にまといやけど状態に ならない。"
+    ],
+    [
+      "Prevents Steel opponents from fleeing or switching out.",
+      "Das Pokémon hindert Stahl-Pokémon durch Magnetismus an der Flucht beziehungsweise am Auswechseln.",
+      "はがねタイプの ポケモンを磁力で 引きつけて逃げられなくする。"
+    ],
+    [
+      "Protects against sound-based moves.",
+      "Das Pokémon kann durch Schalldämmung nicht von Geräusch-Attacken getroffen werden.",
+      "音を 遮断することに よって音の技を 受けない。"
+    ],
+    [
+      "Heals for 1/16 max HP after each turn during rain.",
+      "Bei Regen regeneriert das Pokémon nach und nach KP.",
+      "天気が 雨のとき少しずつ ＨＰを 回復する。"
+    ],
+    [
+      "Summons a sandstorm that lasts indefinitely upon entering battle.",
+      "Das Pokémon erzeugt bei Kampfantritt einen Sandsturm.",
+      "登場 したとき天気を 砂あらしにする。"
+    ],
+    [
+      "Increases the PP cost of moves targetting the Pokémon by one.",
+      "Das Pokémon zwingt Gegner dazu, beim Einsatz von Attacken mehr AP zu verbrauchen.",
+      "プレッシャーを あたえて相手の 使う 技の ＰＰを多く 減らす。"
+    ],
+    [
+      "Halves damage from Fire and Ice moves.",
+      "Das Pokémon wird von einer dicken Fettschicht geschützt, was den durch Feuer- und Eis-Attacken erlittenen Schaden halbiert.",
+      "厚い 脂肪で 守られているのでほのおタイプと こおりタイプの技の ダメージを 半減させる。"
+    ],
+    [
+      "Makes sleep pass twice as quickly.",
+      "Wenn es in Schlaf versetzt wurde, wacht das Pokémon doppelt so schnell wieder auf wie andere Pokémon.",
+      "ねむり状態に なっても２倍の 早さで目覚める ことが できる。"
+    ],
+    [
+      "Has a 30% chance of burning attacking Pokémon on contact.",
+      "Angreifern werden bei Berührung gelegentlich Verbrennungen zugefügt.",
+      "自分に 触った 相手をやけど状態に する ことがある。"
+    ],
+    [
+      "Ensures success fleeing from wild battles.",
+      "Die Flucht vor wilden Pokémon gelingt immer.",
+      "野生の ポケモンから必ず 逃げられる。"
+    ],
+    [
+      "Prevents accuracy from being lowered.",
+      "Dank seines scharfen Blicks kann die Genauigkeit des Pokémon nicht gesenkt werden.",
+      "鋭い 目の おかげで命中率を 下げられない。"
+    ],
+    [
+      "Prevents Attack from being lowered by other Pokémon.",
+      "Dank seiner mächtigen Scheren kann der Angriff des Pokémon nicht gesenkt werden.",
+      "力自慢の ハサミを 持っているので相手に 攻撃を 下げられない。"
+    ],
+    [
+      "Picks up other Pokémon's used and Flung held items. May also pick up an item after battle.",
+      "Das Pokémon hebt gelegentlich von anderen Pokémon im Kampf benutzte Items auf. Auch unterwegs kann es Items aufheben.",
+      "相手の 使った 道具を拾ってくることが ある。冒険中も 拾ってくる。"
+    ],
+    [
+      "Skips every second turn.",
+      "Das Pokémon muss nach Einsatz einer Attacke eine Runde lang aussetzen.",
+      "技を 出すと次の ターンは 休んでしまう。"
+    ],
+    [
+      "Strengthens physical moves to inflict 1.5× damage, but decreases their accuracy to 0.8×.",
+      "Der Angriff des Pokémon steigt, aber seine Genauigkeit sinkt.",
+      "自分の 攻撃が 高くなるが命中率が 下がる。"
+    ],
+    [
+      "Has a 30% chance of infatuating attacking Pokémon on contact.",
+      "Angreifer verlieben sich bei Berührung gelegentlich in das Pokémon.",
+      "自分に 触った 相手をメロメロに することが ある。"
+    ],
+    [
+      "Increases Special Attack to 1.5× when a friendly Pokémon has Plus or Minus.",
+      "Der Spezial-Angriff des Pokémon steigt, wenn es einen Mitstreiter mit der Fähigkeit Plus oder Minus hat.",
+      "プラスか マイナスの 特性を 持つポケモンが 仲間に いると自分の 特攻が 上がる。"
+    ],
+    [
+      "Increases Special Attack to 1.5× when a friendly Pokémon has Plus or Minus.",
+      "Der Spezial-Angriff des Pokémon steigt, wenn es einen Mitstreiter mit der Fähigkeit Plus oder Minus hat.",
+      "プラスか マイナスの 特性を 持つポケモンが 仲間に いると自分の 特攻が 上がる。"
+    ],
+    [
+      "Changes Castform's type and form to match the weather.",
+      "Das Pokémon nimmt je nach Wetter entweder den Typ Wasser, Feuer oder Eis an.",
+      "天気の 影響を 受けてみずタイプ ほのおタイプ こおりタイプのどれかに 変化する。"
+    ],
+    [
+      "Prevents a held item from being removed by other Pokémon.",
+      "Trägt das Pokémon ein Item, bleibt dieses an seinem klebrigen Körper haften, wodurch Item-Diebstahl verhindert wird.",
+      "粘着質の 体に道具が くっついているため相手に 道具を 奪われない。"
+    ],
+    [
+      "Has a 33% chance of curing any major status ailment after each turn.",
+      "Das Pokémon befreit sich gelegentlich von Statusproblemen, indem es seine Haut abstreift.",
+      "体の 皮を 脱ぎ捨てることで状態異常を治すことが ある。"
+    ],
+    [
+      "Increases Attack to 1.5× with a major status ailment.",
+      "Bei Statusproblemen setzt das Pokémon Adrenalin frei, wodurch sein Angriff steigt.",
+      "状態異常に なると根性を だして攻撃が 上がる。"
+    ],
+    [
+      "Increases Defense to 1.5× with a major status ailment.",
+      "Bei Statusproblemen schützt sich das Pokémon mit mysteriösen Schuppen, wodurch seine Verteidigung steigt.",
+      "状態異常に なると不思議なウロコが 反応して防御が 上がる。"
+    ],
+    [
+      "Damages opponents using leeching moves for as much as they would heal.",
+      "Angreifer, die durch Saug-Attacken Kloakensoße in sich aufgenommen haben, erleiden durch deren widerwärtigen Gestank Schaden.",
+      "ヘドロ液を 吸い取った 相手は強烈な 悪臭でダメージを 受けて ＨＰを 減らす。"
+    ],
+    [
+      "Strengthens Grass moves to inflict 1.5× damage at 1/3 max HP or less.",
+      "Wenn die KP des Pokémon auf einen gewissen Wert fallen, steigt die Stärke seiner Pflanzen-Attacken.",
+      "ＨＰが 減ったときくさタイプの 技の威力が 上がる。"
+    ],
+    [
+      "Strengthens Fire moves to inflict 1.5× damage at 1/3 max HP or less.",
+      "Wenn die KP des Pokémon auf einen gewissen Wert fallen, steigt die Stärke seiner Feuer-Attacken.",
+      "ＨＰが 減ったときほのおタイプの 技の威力が 上がる。"
+    ],
+    [
+      "Strengthens Water moves to inflict 1.5× damage at 1/3 max HP or less.",
+      "Wenn die KP des Pokémon auf einen gewissen Wert fallen, steigt die Stärke seiner Wasser-Attacken.",
+      "ＨＰが 減ったときみずタイプの 技の威力が 上がる。"
+    ],
+    [
+      "Strengthens Bug moves to inflict 1.5× damage at 1/3 max HP or less.",
+      "Wenn die KP des Pokémon auf einen gewissen Wert fallen, steigt die Stärke seiner Käfer-Attacken.",
+      "ＨＰが 減ったときむしタイプの 技の威力が 上がる。"
+    ],
+    [
+      "Protects against recoil damage.",
+      "Das Pokémon erleidet keinen Schaden, wenn es Attacken mit Rückstoß einsetzt.",
+      "反動を 受ける 技を 出してもＨＰが 減らない。"
+    ],
+    [
+      "Summons strong sunlight that lasts indefinitely upon entering battle.",
+      "Das Pokémon erzeugt bei Kampfantritt Sonnenschein.",
+      "登場 したときに天気を 晴れに する。"
+    ],
+    [
+      "Prevents opponents from fleeing or switching out. Eluded by Flying-types and Pokémon in the air.",
+      "Das Pokémon hindert Gegner an der Flucht beziehungsweise am Auswechseln.",
+      "戦闘で 相手を逃げられなくする。"
+    ],
+    [
+      "Prevents sleep.",
+      "Das Pokémon ist so munter, dass es nicht in Schlaf versetzt werden kann.",
+      "やる気を だすことに よってねむり状態に ならない。"
+    ],
+    [
+      "Prevents stats from being lowered by other Pokémon.",
+      "Indem es sich mit pulvrigem Rauch umhüllt, hindert das Pokémon Angreifer daran, seine Statuswerte zu senken.",
+      "白い煙に 守られて相手に 能力を 下げられない。"
+    ],
+    [
+      "Doubles Attack in battle.",
+      "Das Pokémon verdoppelt mit reiner Willenskraft die Stärke seiner physischen Angriffe.",
+      "ヨガの 力で物理攻撃の 威力が２倍に なる。"
+    ],
+    [
+      "Protects against critical hits.",
+      "Das Pokémon wehrt Volltreffer mit einem harten Panzer ab.",
+      "硬い 殻に 守られ相手の 攻撃が急所に 当たらない。"
+    ],
+    [
+      "Negates all effects of weather, but does not prevent the weather itself.",
+      "Alle Wettereffekte werden aufgehoben.",
+      "あらゆる 天気の 影響が消えて しまう。"
+    ],
+    [
+      "Doubles evasion when confused.",
+      "Ist das Pokémon verwirrt, steigt sein Ausweichwert.",
+      "こんらん状態の ときは回避率が アップする。"
+    ],
+    [
+      "Absorbs Electric moves, raising Speed one stage.",
+      "Wird das Pokémon von einer Elektro-Attacke getroffen, erleidet es keinen Schaden. Stattdessen steigt seine Initiative.",
+      "でんきタイプの 技を 受けるとダメージを 受けずに素早さが 上がる。"
+    ],
+    [
+      "Increases damage inflicted to 1.25× against Pokémon of the same gender, but decreases damage to 0.75× against the opposite gender.",
+      "Greift das Pokémon ein Ziel desselben Geschlechts an, verursacht es mehr Schaden. Bei einem Ziel des anderen Geschlechts hingegen teilt es weniger Schaden aus.",
+      "性別が 同じだと闘争心を 燃やして 強くなる。性別が 違うと 弱くなる。"
+    ],
+    [
+      "Raises Speed one stage upon flinching.",
+      "Dank seines eisernen Willens steigt die Initiative des Pokémon, wann immer es zurückschreckt.",
+      "ひるむ たびに不屈の心を 燃やして素早さが 上がる。"
+    ],
+    [
+      "Increases evasion to 1.25× during hail. Protects against hail damage.",
+      "Bei Schnee steigt der Ausweichwert des Pokémon.",
+      "天気が ゆきのとき回避率が 上がる。"
+    ],
+    [
+      "Makes the Pokémon eat any held Berry triggered by low HP below 1/2 its max HP.",
+      "Das Pokémon setzt bestimmte Beeren nicht erst in einer Notlage ein, sondern bereits dann, wenn seine KP auf die Hälfte des Maximalwerts oder weniger fallen.",
+      "ＨＰが 少なくなったら 食べるきのみを ＨＰ 半分の時に 食べてしまう。"
+    ],
+    [
+      "Raises Attack to the maximum of six stages upon receiving a critical hit.",
+      "Das Pokémon wird nach Einstecken eines Volltreffers wütend und maximiert dabei seinen Angriff.",
+      "急所に 攻撃が 当たると怒りくるって 攻撃力が最大に なる。"
+    ],
+    [
+      "Doubles Speed upon using or losing a held item.",
+      "Wenn das vom Pokémon getragene Item verwendet wird oder verloren geht, steigt seine Initiative.",
+      "持っていた 道具が なくなると素早さが 上がる。"
+    ],
+    [
+      "Halves damage from Fire moves and burns.",
+      "Der Hitze abweisende Körper des Pokémon halbiert den durch Feuer-Attacken erlittenen Schaden.",
+      "耐熱の 体に よってほのおタイプの 技のダメージを 半減させる。"
+    ],
+    [
+      "Doubles the Pokémon's stat modifiers. These doubled modifiers are still capped at -6 or 6 stages.",
+      "Statusveränderungen des Pokémon werden verdoppelt.",
+      "能力 変化がいつもの ２倍に なる。"
+    ],
+    [
+      "Causes 1/8 max HP in damage each turn during strong sunlight, but heals for 1/8 max HP during rain. Increases damage from Fire moves to 1.25×, but absorbs Water moves, healing for 1/4 max HP.",
+      "Das Pokémon erleidet mehr Schaden durch Feuer- Attacken und verliert bei Sonnenschein KP. Bei Regen und Treffern durch Wasser-Attacken regeneriert es KP.",
+      "天気が 雨の時や みずタイプの技で ＨＰが 回復し はれの時やほのおタイプの 技で 減ってしまう。"
+    ],
+    [
+      "Raises the attack stat corresponding to the opponents' weaker defense one stage upon entering battle.",
+      "Ist die Spezial-Verteidigung des Gegners niedriger als seine Verteidigung, wird der eigene Spezial-Angriff erhöht. Ist die Verteidigung niedriger, steigt der Angriff.",
+      "相手の 防御と 特防を くらべて低い ほうの 能力に あわせて自分の 攻撃か 特攻を 上げる。"
+    ],
+    [
+      "Strengthens punch-based moves to 1.2× their power.",
+      "Die Stärke von Hieb-, Punch-, Faust- und Schlag-Attacken des Pokémon steigt.",
+      "パンチを 使う 技の威力が 上がる。"
+    ],
+    [
+      "Heals for 1/8 max HP after each turn when poisoned in place of damage.",
+      "Das Pokémon erleidet keinen Schaden durch Vergiftung, sondern regeneriert KP.",
+      "どく状態に なるとＨＰが 減らずに 増えていく。"
+    ],
+    [
+      "Increases the same-type attack bonus from 1.5× to 2×.",
+      "Die Stärke von Attacken des Pokémon, die seinem Typ entsprechen, steigt.",
+      "自分と おなじ タイプの技の 威力が 上がる。"
+    ],
+    [
+      "Extends two-to-five-hit moves and Triple Kick to their full length every time.",
+      "Das Pokémon landet mit Serien-Attacken immer die maximale Anzahl an Treffern.",
+      "連続技を 使うと いつも最高回数 出すことが できる。"
+    ],
+    [
+      "Cures any major status ailment after each turn during rain.",
+      "Bei Regen werden Statusprobleme des Pokémon geheilt.",
+      "天気が 雨のとき状態異常が 治る。"
+    ],
+    [
+      "Increases Special Attack to 1.5× but costs 1/8 max HP after each turn during strong sunlight.",
+      "Bei Sonnenschein steigt der Spezial-Angriff des Pokémon, aber dafür verliert es in jeder Runde KP.",
+      "天気が 晴れると特攻が 上がるが毎ターン ＨＰが 減る。"
+    ],
+    [
+      "Increases Speed to 1.5× with a major status ailment.",
+      "Bei Statusproblemen steigt die Initiative des Pokémon.",
+      "状態異常に なると素早さが 上がる。"
+    ],
+    [
+      "Makes the Pokémon's moves all act Normal-type.",
+      "Alle Attacken des Pokémon nehmen den Typ Normal an und ihre Stärke steigt ein wenig.",
+      "どんな タイプの 技でもすべて ノーマルタイプに なる。威力が 少し 上がる。"
+    ],
+    [
+      "Strengthens critical hits to inflict 3× damage rather than 2×.",
+      "Landet das Pokémon einen Volltreffer, steigt die Stärke der Attacke noch weiter.",
+      "攻撃を 急所に 当てると威力が さらに 上がる。"
+    ],
+    [
+      "Protects against damage not directly caused by a move.",
+      "Das Pokémon erleidet nur durch Angriffe Schaden.",
+      "攻撃 以外ではダメージを 受けない。"
+    ],
+    [
+      "Ensures all moves used by and against the Pokémon hit.",
+      "Alle Attacken des oder auf das Pokémon gelingen aufgrund seiner deckungslosen Kampftaktik.",
+      "ノーガード戦法に よってお互いの 出す 技がかならず 当たる ようになる。"
+    ],
+    [
+      "Makes the Pokémon move last within its move's priority bracket.",
+      "Das Pokémon setzt seine Attacken immer als Letztes ein.",
+      "技を 出す 順番がかならず 最後に なる。"
+    ],
+    [
+      "Strengthens moves of 60 base power or less to 1.5× their power.",
+      "Die Stärke von schwächeren Attacken des Pokémon steigt.",
+      "威力が 低い 技の威力を 高くして 攻撃できる。"
+    ],
+    [
+      "Protects against major status ailments during strong sunlight.",
+      "Bei Sonnenschein kann das Pokémon keine Statusprobleme erleiden.",
+      "天気が 晴れのときは状態異常に ならない。"
+    ],
+    [
+      "Prevents the Pokémon from using its held item in battle.",
+      "Das Pokémon kann keine getragenen Items verwenden.",
+      "持っている 道具を使うことが できない。"
+    ],
+    [
+      "Bypasses targets' abilities if they could hinder or prevent a move.",
+      "Das Pokémon kann Attacken ungeachtet der Fähigkeit des Zieles einsetzen.",
+      "相手の 特性にジャマされる ことなく 相手に技を 出すことが できる。"
+    ],
+    [
+      "Raises moves' critical hit rates one stage.",
+      "Das große Glück des Pokémon erhöht die Wahrscheinlichkeit, dass es einen Volltreffer landet.",
+      "強運を 持っているため相手の 急所に攻撃が 当たりやすい。"
+    ],
+    [
+      "Damages the attacker for 1/4 its max HP when knocked out by a contact move.",
+      "Angreifer erleiden Schaden, wenn das Pokémon durch eine Attacke mit Berührung besiegt wird.",
+      "ひんしに なったとき触った 相手にダメージを あたえる。"
+    ],
+    [
+      "Notifies all trainers upon entering battle if an opponent has a super-effective move, Self-Destruct, Explosion, or a one-hit KO move.",
+      "Das Pokémon ahnt, wenn ein Gegner über gefährliche Attacken verfügt.",
+      "相手の 持つ 危険な 技を察知する ことができる。"
+    ],
+    [
+      "Reveals the opponents' strongest move upon entering battle.",
+      "Bei Kampfantritt erkennt das Pokémon eine der Attacken, über die ein Gegner verfügt.",
+      "登場 したとき相手の 持つ 技をひとつだけ 読み取る。"
+    ],
+    [
+      "Ignores other Pokémon's stat modifiers for damage and accuracy calculation.",
+      "Das Pokémon ignoriert beim Angriff sämtliche Statusveränderungen des Zieles.",
+      "相手の 能力の 変化を無視して 攻撃が できる。"
+    ],
+    [
+      "Doubles damage inflicted with not-very-effective moves.",
+      "Nicht sehr effektive Attacken des Pokémon verursachen normalen Schaden.",
+      "効果が いまひとつの 技を通常の 威力で出すことが できる。"
+    ],
+    [
+      "Decreases damage taken from super-effective moves by 1/4.",
+      "Die Stärke von sehr effektiven Angriffen gegen das Pokémon wird gesenkt.",
+      "効果バツグンに なってしまう攻撃の 威力を弱める ことが できる。"
+    ],
+    [
+      "Halves Attack and Speed for five turns upon entering battle.",
+      "Der Angriff und die Initiative des Pokémon werden fünf Runden lang halbiert.",
+      "５ターンの あいだ攻撃と 素早さが半分に なる。"
+    ],
+    [
+      "Lets the Pokémon's Normal and Fighting moves hit Ghost Pokémon.",
+      "Normal- und Kampf-Attacken des Pokémon treffen auch Pokémon vom Typ Geist. Außerdem wirkt Bedroher bei ihm nicht.",
+      "ノーマルタイプと かくとうタイプの技をゴーストタイプに 当てることが できる。いかくにも 動じない。"
+    ],
+    [
+      "Redirects single-target Water moves to this Pokémon where possible. Absorbs Water moves, raising Special Attack one stage.",
+      "Das Pokémon zieht Wasser-Attacken an, erleidet dadurch aber keinen Schaden. Stattdessen steigt sein Spezial-Angriff.",
+      "みずタイプの 技を 自分に よせつけダメージは 受けずに 特攻が 上がる。"
+    ],
+    [
+      "Heals for 1/16 max HP after each turn during hail. Protects against hail damage.",
+      "Bei Schnee regeneriert das Pokémon nach und nach KP.",
+      "天気が ゆきのとき ＨＰを少しずつ 回復 する。"
+    ],
+    [
+      "Decreases damage taken from super-effective moves by 1/4.",
+      "Die Stärke von sehr effektiven Angriffen gegen das Pokémon wird gesenkt.",
+      "効果バツグンに なってしまう攻撃の 威力を弱める ことが できる。"
+    ],
+    [
+      "Summons hail that lasts indefinitely upon entering battle.",
+      "Das Pokémon erzeugt bei Kampfantritt Schnee.",
+      "登場 したときに天気を ゆきに する。"
+    ],
+    [
+      "The Pokémon may pick up Honey after battle.",
+      "Das Pokémon sammelt nach Kämpfen gelegentlich Honig auf.",
+      "戦闘が 終わったときあまいミツを 拾うことが ある。"
+    ],
+    [
+      "Reveals an opponent's held item upon entering battle.",
+      "Bei Kampfantritt gibt das Pokémon Auskunft über die getragenen Items von Gegnern.",
+      "登場 したとき相手の 持ち物を見通すことが できる。"
+    ],
+    [
+      "Strengthens recoil moves to 1.2× their power.",
+      "Die Stärke von Attacken des Pokémon, die Rückstoßschaden verursachen, steigt.",
+      "反動で ダメージを受ける 技の 威力が 上がる。"
+    ],
+    [
+      "Changes Arceus's type and form to match its held Plate.",
+      "Das Pokémon passt seinen Typ dem der getragenen Tafel an.",
+      "持っている プレートによって自分の タイプが 変わる。"
+    ],
+    [
+      "Increases friendly Pokémon's Attack and Special Defense to 1.5× during strong sunlight.",
+      "Bei Sonnenschein steigen der Angriff und die Spezial-Verteidigung auf der Mitstreiterseite.",
+      "天気が 晴れのとき自分と 味方の 攻撃と特防の 能力が 上がる。"
+    ],
+    [
+      "Damages sleeping opponents for 1/8 their max HP after each turn.",
+      "Schlafenden Gegnern wird Schaden zugefügt.",
+      "ねむり状態の 相手にダメージを あたえる。"
+    ],
+    [
+      "Steals attacking Pokémon's held items on contact.",
+      "Das Pokémon stiehlt bei Berührung das Item des Angreifers.",
+      "触られた 相手の 道具を盗んで しまう。"
+    ],
+    [
+      "Strengthens moves with extra effects to 1.3× their power, but prevents their extra effects.",
+      "Die Zusatzeffekte der Attacken des Pokémon werden aufgehoben, aber dafür steigt die Stärke der Attacken.",
+      "技の 追加効果は なくなるがそのぶん 高い 威力で技を 出すことが できる。"
+    ],
+    [
+      "Inverts stat changes.",
+      "Statusveränderungen des Pokémon werden umgekehrt: Statuswerte, die eigentlich erhöht werden sollten, sinken und umgekehrt.",
+      "能力の 変化が 逆転して上がるときに 下がり下がるときに 上がる。"
+    ],
+    [
+      "Prevents opposing Pokémon from eating held Berries.",
+      "Das Pokémon erzeugt bei Gegnern Stress und hindert sie so daran, Beeren zu konsumieren.",
+      "相手を 緊張させてきのみを 食べられなく させる。"
+    ],
+    [
+      "Raises Attack two stages upon having any stat lowered.",
+      "Der Angriff des Pokémon steigt stark, wenn einer seiner Statuswerte durch ein anderes Pokémon gesenkt wird.",
+      "相手に 能力を 下げられると攻撃が ぐーんと 上がる。"
+    ],
+    [
+      "Halves Attack and Special Attack at 50% max HP or less.",
+      "Fallen die KP des Pokémon auf die Hälfte des Maximalwerts oder weniger, bekommt es Angst und sein Angriff und Spezial-Angriff werden halbiert.",
+      "ＨＰが 半分に なると弱気に なって 攻撃と特攻が 半減する。"
+    ],
+    [
+      "Has a 30% chance of Disabling any move that hits the Pokémon.",
+      "Das Pokémon blockiert gelegentlich die Attacke, mit der ein Angreifer es getroffen hat.",
+      "攻撃を 受けると 相手の 技をかなしばり状態にすることが ある。"
+    ],
+    [
+      "Has a 30% chance of curing each adjacent ally of any major status ailment after each turn.",
+      "Das Pokémon befreit Mitstreiter gelegentlich von Statusproblemen.",
+      "状態異常の 味方をたまに 治してあげる。"
+    ],
+    [
+      "Decreases all direct damage taken by friendly Pokémon to 0.75×.",
+      "Der Schaden, den Mitstreiter des Pokémon erleiden, wird gesenkt.",
+      "味方の ダメージを減らすことが できる。"
+    ],
+    [
+      "Raises Speed and lowers Defense by one stage each upon being hit by a physical move.",
+      "Erleidet das Pokémon Schaden durch eine physische Attacke, sinkt seine Verteidigung, aber dafür steigt seine Initiative stark.",
+      "物理技で ダメージを 受けると防御が 下がり素早さが ぐーんと 上がる。"
+    ],
+    [
+      "Doubles the Pokémon's weight.",
+      "Das Gewicht des Pokémon wird verdoppelt.",
+      "自分の 重さが２倍に なる。"
+    ],
+    [
+      "Halves the Pokémon's weight.",
+      "Das Gewicht des Pokémon wird halbiert.",
+      "自分の 重さが半分に なる。"
+    ],
+    [
+      "Halves damage taken from full HP.",
+      "Bei vollen KP wird der erlittene Schaden des Pokémon gesenkt.",
+      "ＨＰが 満タンの ときに受ける ダメージが 少なくなる。"
+    ],
+    [
+      "Increases Attack to 1.5× when poisoned.",
+      "Die Stärke seiner physischen Attacken steigt, wenn das Pokémon vergiftet wurde.",
+      "どく状態に なったとき物理技の 威力が 上がる。"
+    ],
+    [
+      "Increases Special Attack to 1.5× when burned.",
+      "Die Stärke seiner Spezial-Attacken steigt, wenn das Pokémon an Verbrennungen leidet.",
+      "やけど状態に なったとき特殊技の 威力が 上がる。"
+    ],
+    [
+      "Has a 50% chance of restoring a used Berry after each turn if the Pokémon has held no items in the meantime.",
+      "Das Pokémon kann dieselbe Beere mehrmals verwenden.",
+      "使った きのみを何回も 作りだす。"
+    ],
+    [
+      "Protects against friendly Pokémon's damaging moves.",
+      "Das Pokémon erkennt die Angriffe von Mitstreitern und weicht ihnen aus.",
+      "味方の 攻撃を 読み取って技を 回避する。"
+    ],
+    [
+      "Raises a random stat two stages and lowers another one stage after each turn.",
+      "In jeder Runde steigt ein Statuswert des Pokémon stark und ein anderer sinkt.",
+      "毎ターン 能力の どれかがぐーんと 上がって どれかが 下がる。"
+    ],
+    [
+      "Protects against damage from weather.",
+      "Das Pokémon erleidet keinen Schaden durch Sandstürme. Außerdem ist es vor Effekten von Puder, Pulver, Saat und Sporen geschützt.",
+      "すなあらしの ダメージを 受けない。粉や 胞子の 影響も 受けない。"
+    ],
+    [
+      "Has a 30% chance of poisoning target Pokémon upon contact.",
+      "Das Pokémon vergiftet das Ziel gelegentlich durch bloßes Berühren.",
+      "触る だけで 相手をどく 状態に することがある。"
+    ],
+    [
+      "Heals for 1/3 max HP upon switching out.",
+      "Wird das Pokémon ausgewechselt, regeneriert es eine kleine Menge an KP.",
+      "手持ちに 引っ込むとＨＰが 少し 回復する。"
+    ],
+    [
+      "Protects against Defense drops.",
+      "Die Verteidigung des Pokémon kann nicht gesenkt werden.",
+      "防御を 下げる効果を 受けない。"
+    ],
+    [
+      "Doubles Speed during a sandstorm. Protects against sandstorm damage.",
+      "In Sandstürmen steigt die Initiative des Pokémon.",
+      "天気が すなあらし のとき素早さが 上がる。"
+    ],
+    [
+      "Lowers incoming non-damaging moves' base accuracy to exactly 50%.",
+      "Durch seinen robusten Körper verfehlen Status-Attacken öfter das Pokémon.",
+      "変化技を 受けにくい体に なっている。"
+    ],
+    [
+      "Strengthens moves to 1.3× their power when moving last.",
+      "Setzt das Pokémon als Letztes eine Attacke ein, steigt deren Stärke.",
+      "いちばん 最後に 技を 出すと技の 威力が 上がる。"
+    ],
+    [
+      "Takes the appearance of the last conscious party Pokémon upon being sent out until hit by a damaging move.",
+      "Das Pokémon führt Gegner hinters Licht, indem es bei Kampfantritt die Gestalt des Pokémon an der letzten Stelle im Team annimmt.",
+      "手持ちの いちばん うしろに いるポケモンに なりきって 登場して相手を 化かす。"
+    ],
+    [
+      "Transforms upon entering battle.",
+      "Das Pokémon kämpft als Kopie seines Gegenübers.",
+      "目の前の ポケモンに変身 してしまう。"
+    ],
+    [
+      "Bypasses Light Screen, Reflect, and Safeguard.",
+      "Das Pokémon überwindet beim Angriff gegnerische Schilde sowie Delegatoren.",
+      "相手の 壁や 身代わりをすりぬけて 攻撃 できる。"
+    ],
+    [
+      "Changes attacking Pokémon's abilities to Mummy on contact.",
+      "Das Pokémon überträgt bei Berührung die Fähigkeit Mumie auf den Angreifer.",
+      "相手に 触られると相手を ミイラに してしまう。"
+    ],
+    [
+      "Raises Attack one stage upon KOing a Pokémon.",
+      "Besiegt das Pokémon ein anderes Pokémon, steigt sein Selbstvertrauen und somit auch sein Angriff.",
+      "相手を 倒すと自信が ついて攻撃が 上がる。"
+    ],
+    [
+      "Raises Attack one stage upon taking damage from a Dark move.",
+      "Wird das Pokémon von einem Angriff vom Typ Unlicht getroffen, meldet sich sein Sinn für Gerechtigkeit zu Wort und sein Angriff steigt.",
+      "あくタイプの 攻撃を 受けると正義感で 攻撃が 上がる。"
+    ],
+    [
+      "Raises Speed one stage upon being hit by a Dark, Ghost, or Bug move.",
+      "Wird das Pokémon von einem Angriff vom Typ Unlicht, Geist oder Käfer getroffen oder bedroht, bekommt es Angst und seine Initiative steigt.",
+      "あく ゴースト むしタイプの攻撃を 受けたり いかくを されるとびびって 素早さが 上がる。"
+    ],
+    [
+      "Reflects most non-damaging moves back at their user.",
+      "Das Pokémon lenkt Status-Attacken auf den Angreifer um, ohne selbst von ihnen getroffen zu werden.",
+      "相手に だされた 変化技を 受けずにそのまま 返す ことが できる。"
+    ],
+    [
+      "Absorbs Grass moves, raising Attack one stage.",
+      "Wird das Pokémon von einer Pflanzen-Attacke getroffen, erleidet es keinen Schaden. Stattdessen steigt sein Angriff.",
+      "くさタイプの 技を 受けるとダメージを 受けずに攻撃が 上がる。"
+    ],
+    [
+      "Raises non-damaging moves' priority by one stage.",
+      "Die Fähigkeit ermöglicht dem Pokémon einen Erstschlag mit Status-Attacken.",
+      "変化技を 先制で出すことが できる。"
+    ],
+    [
+      "Strengthens Rock, Ground, and Steel moves to 1.3× their power during a sandstorm. Protects against sandstorm damage.",
+      "In Sandstürmen steigt die Stärke von Gesteins-, Boden- und Stahl-Attacken des Pokémon.",
+      "天気が すなあらしの ときいわタイプと じめんタイプとはがねタイプの 威力が 上がる。"
+    ],
+    [
+      "Damages attacking Pokémon for 1/8 their max HP on contact.",
+      "Das Pokémon fügt Angreifern bei Berührung mit eisernen Stacheln Schaden zu.",
+      "自分に 触った 相手に鉄のトゲで ダメージを あたえる。"
+    ],
+    [
+      "Changes Darmanitan's form after each turn depending on its HP: Zen Mode below 50% max HP, and Standard Mode otherwise.",
+      "Fallen die KP des Pokémon auf die Hälfte des Maximalwerts oder weniger, wechselt es seine Form.",
+      "ＨＰが 半分 以下に なると姿が 変化する。"
+    ],
+    [
+      "Increases moves' accuracy to 1.1× for friendly Pokémon.",
+      "Die Genauigkeit der Pokémon auf der Mitstreiterseite steigt.",
+      "自分や 味方の命中率が 上がる。"
+    ],
+    [
+      "Bypasses targets' abilities if they could hinder or prevent moves.",
+      "Das Pokémon kann Attacken ungeachtet der Fähigkeit des Zieles einsetzen.",
+      "相手の 特性に ジャマされず相手に 技を 出すことが できる。"
+    ],
+    [
+      "Bypasses targets' abilities if they could hinder or prevent moves.",
+      "Das Pokémon kann Attacken ungeachtet der Fähigkeit des Zieles einsetzen.",
+      "相手の 特性に ジャマされず相手に 技を 出すことが できる。"
+    ],
+    [
+      "Protects allies against moves that affect their mental state.",
+      "Die Pokémon auf der Mitstreiterseite sind vor Effekten geschützt, die den Einsatz von Attacken verhindern.",
+      "自分と 味方への メンタル攻撃を 防ぐことが できる。"
+    ],
+    [
+      "Protects friendly Grass Pokémon from having their stats lowered by other Pokémon.",
+      "Mitstreiter des Pokémon, die dem Typ Pflanze angehören, sind vor dem Senken ihrer Statuswerte sowie vor Statusproblemen geschützt.",
+      "味方の 草ポケモンは能力が 下がらず状態異常にも ならない。"
+    ],
+    [
+      "Restores HP upon eating a Berry, in addition to the Berry's effect.",
+      "Das Pokémon regeneriert beim Konsum von Beeren ungeachtet der Beerensorte zusätzlich KP.",
+      "どんな きのみでも食べると ＨＰも 回復する。"
+    ],
+    [
+      "Changes the bearer's type to match each move it uses.",
+      "Jedes Mal, wenn das Pokémon das Kampffeld betritt, nimmt es einmalig beim Einsatz einer Attacke deren Typ an.",
+      "戦闘に 出るたび １回だけ自分が 出す 技と同じ タイプに 変化する。"
+    ],
+    [
+      "Halves damage from physical attacks.",
+      "Der Schaden, den das Pokémon durch physische Attacken erleidet, wird halbiert.",
+      "相手から 受ける 物理技のダメージが 半分に なる。"
+    ],
+    [
+      "Steals the target's held item when the bearer uses a damaging move.",
+      "Trifft das Pokémon ein Ziel mit einer Attacke, stiehlt es ihm dabei sein Item.",
+      "技を 当てた 相手の道具を 奪ってしまう。"
+    ],
+    [
+      "Protects against bullet, ball, and bomb-based moves.",
+      "Das Pokémon ist vor Attacken mit kugelförmigen Objekten, wie zum Beispiel Bomben, geschützt.",
+      "相手の 弾や 爆弾などの技を 防ぐことが できる。"
+    ],
+    [
+      "Raises Special Attack by two stages upon having any stat lowered.",
+      "Der Spezial-Angriff des Pokémon steigt stark, wenn einer seiner Statuswerte durch ein anderes Pokémon gesenkt wird.",
+      "相手に 能力を 下げられると特攻が ぐーんと 上がる。"
+    ],
+    [
+      "Strengthens biting moves to 1.5× their power.",
+      "Der kräftige Kiefer des Pokémon erhöht die Stärke seiner Biss-Attacken.",
+      "あごが 頑丈で噛む 技の 威力が高くなる。"
+    ],
+    [
+      "Turns the bearer's Normal moves into Ice moves and strengthens them to 1.3× their power.",
+      "Normal-Attacken des Pokémon nehmen den Typ Eis an und ihre Stärke steigt ein wenig.",
+      "ノーマルタイプの 技がこおりタイプに なる。威力が 少し 上がる。"
+    ],
+    [
+      "Prevents friendly Pokémon from sleeping.",
+      "Die Pokémon auf der Mitstreiterseite können nicht in Schlaf versetzt werden.",
+      "自分と 味方の ポケモンは眠らなくなる。"
+    ],
+    [
+      "Changes Aegislash to Blade Forme before using a damaging move, or Shield Forme before using King’s Shield.",
+      "Setzt das Pokémon eine Angriffsattacke ein, nimmt es die Klingenform an. Setzt es danach die Attacke Königsschild ein, nimmt es die Schildform an.",
+      "攻撃技を 出すと ブレードフォルムに技 キングシールドを 出すとシールドフォルムに 変化する。"
+    ],
+    [
+      "Raises Flying moves' priority by one stage.",
+      "Die Fähigkeit ermöglicht dem Pokémon bei vollen KP einen Erstschlag mit Flug-Attacken.",
+      "ＨＰが 満タン だとひこうタイプの 技を先制で 出すことが できる。"
+    ],
+    [
+      "Strengthens aura and pulse moves to 1.5× their power.",
+      "Die Stärke einiger Wellen-, Aura-, Puls-, Wogen- und Impuls-Attacken des Pokémon steigt.",
+      "波動の 技の威力が 高くなる。"
+    ],
+    [
+      "Boosts Defense while Grassy Terrain is in effect.",
+      "Die Verteidigung des Pokémon steigt, wenn ein Grasfeld aktiv ist.",
+      "グラスフィールドのとき防御が 上がる。"
+    ],
+    [
+      "Passes the bearer's held item to an ally when the ally uses up its item.",
+      "Das Pokémon gibt Mitstreitern, die ihr Item aufgebraucht haben, sein eigenes Item.",
+      "味方が 道具を 使うと自分の 持っている 道具を味方に 渡す。"
+    ],
+    [
+      "Strengthens moves that make contact to 1.33× their power.",
+      "Die Stärke von Attacken des Pokémon, bei denen das Ziel berührt wird, steigt.",
+      "相手に 接触する 技の威力が 高くなる。"
+    ],
+    [
+      "Turns the bearer's Normal moves into Fairy moves and strengthens them to 1.3× their power.",
+      "Normal-Attacken des Pokémon nehmen den Typ Fee an und ihre Stärke steigt ein wenig.",
+      "ノーマルタイプの 技がフェアリータイプになる。威力が 少し 上がる。"
+    ],
+    [
+      "Lowers attacking Pokémon's Speed by one stage on contact.",
+      "Die Initiative von Angreifern wird bei Berührung gesenkt.",
+      "攻撃で 自分に 触れた 相手の素早さを 下げる。"
+    ],
+    [
+      "Turns the bearer's Normal moves into Flying moves and strengthens them to 1.3× their power.",
+      "Normal-Attacken des Pokémon nehmen den Typ Flug an und ihre Stärke steigt ein wenig.",
+      "ノーマルタイプの 技がひこうタイプになる。威力が 少し 上がる。"
+    ],
+    [
+      "Lets the bearer hit twice with damaging moves. The second hit has half power.",
+      "Das Pokémon und sein Junges greifen beide jeweils ein Mal an.",
+      "親子 ２匹で ２回攻撃することが できる。"
+    ],
+    [
+      "Strengthens Dark moves to 1.33× their power for all friendly and opposing Pokémon.",
+      "Die Unlicht-Attacken aller Pokémon werden verstärkt.",
+      "全員の あくタイプの技が 強くなる。"
+    ],
+    [
+      "Strengthens Fairy moves to 1.33× their power for all friendly and opposing Pokémon.",
+      "Die Feen-Attacken aller Pokémon werden verstärkt.",
+      "全員の フェアリータイプの技が 強くなる。"
+    ],
+    [
+      "Makes Dark Aura and Fairy Aura weaken moves of their respective types.",
+      "Die Wirkung von Aura-Fähigkeiten wird umgekehrt, sodass die Stärke der betroffenen Attacken sinkt statt steigt.",
+      "オーラの 効果を 逆転させて威力を 下げる。"
+    ],
+    [
+      "Creates heavy rain, which has all the properties of Rain Dance, cannot be replaced, and causes damaging Fire moves to fail.",
+      "Das Pokémon ändert das Wetter, um Angriffe vom Typ Feuer wirkungslos zu machen.",
+      "ほのおタイプの 攻撃を受けない 天気にする。"
+    ],
+    [
+      "Creates extremely harsh sunlight, which has all the properties of Sunny Day, cannot be replaced, and causes damaging Water moves to fail.",
+      "Das Pokémon ändert das Wetter, um Angriffe vom Typ Wasser wirkungslos zu machen.",
+      "みずタイプの 攻撃を受けない 天気にする。"
+    ],
+    [
+      "Creates a mysterious air current, which cannot be replaced and causes moves to never be super effective against Flying Pokémon.",
+      "Das Pokémon ändert das Wetter, um die Schwächen des Typs Flug zu beseitigen.",
+      "ひこうタイプの 弱点がなくなる 天気にする。"
+    ],
+    [
+      "Raises this Pokémon's Defense by one stage when it takes damage from a move.",
+      "Wird das Pokémon von einem Angriff getroffen, steigt seine Verteidigung.",
+      "攻撃を 受けると防御が 上がる。"
+    ],
+    [
+      "This Pokémon automatically switches out when its HP drops below half.",
+      "Fallen die KP des Pokémon auf die Hälfte des Maximalwerts oder weniger, zieht es sich ängstlich in seinen Pokéball zurück.",
+      "ＨＰが 半分に なるとあわてて 逃げ出して手持ちに 引っ込んで しまう。"
+    ],
+    [
+      "This Pokémon automatically switches out when its HP drops below half.",
+      "Fallen die KP des Pokémon auf die Hälfte des Maximalwerts oder weniger, bringt es sich in Sicherheit und kehrt in seinen Pokéball zurück.",
+      "ＨＰが 半分に なると危険を 回避するため手持ちに 引っ込んで しまう。"
+    ],
+    [
+      "Raises this Pokémon's Defense by two stages when it's hit by a Water move.",
+      "Wird das Pokémon von einer Wasser-Attacke getroffen, steigt seine Verteidigung stark.",
+      "みずタイプの 技を 受けると防御が ぐーんと 上がる。"
+    ],
+    [
+      "This Pokémon's moves critical hit against poisoned targets.",
+      "Bei Angriffen auf vergiftete Ziele hat das Pokémon Volltreffergarantie.",
+      "どく状態の相手を 攻撃するとかならず 急所に 当たる。"
+    ],
+    [
+      "Transforms this Minior between Core Form and Meteor Form. Prevents major status ailments and drowsiness while in Meteor Form.",
+      "Fallen die KP des Pokémon auf die Hälfte des Maximalwerts oder weniger, zerbricht seine Panzerung und es wird aggressiver.",
+      "ＨＰが 半分に なると殻が 壊れて攻撃的に なる。"
+    ],
+    [
+      "This Pokémon's moves have double power against Pokémon that switched in this turn.",
+      "Das Pokémon verursacht beim Angriff auf neu eingewechselte Ziele doppelten Schaden.",
+      "交代で 出てきた 相手に２倍の ダメージで 攻撃 できる。"
+    ],
+    [
+      "Halves damage from Fire moves, doubles damage of Water moves, and prevents burns.",
+      "Die Stärke von Feuer-Attacken gegen das Pokémon wird gesenkt und es kann keine Verbrennungen erleiden.",
+      "自分に 対する ほのおタイプの技の 威力を 下げる。やけど しない。"
+    ],
+    [
+      "This Pokémon's Steel moves have 1.5× power.",
+      "Die Stärke von Stahl-Attacken des Pokémon steigt.",
+      "はがねタイプの 技の威力が 上がる。"
+    ],
+    [
+      "Raises this Pokémon's Special Attack by one stage every time its HP drops below half.",
+      "Fallen die KP des Pokémon durch einen Angriff auf die Hälfte des Maximalwerts oder weniger, steigt sein Spezial-Angriff.",
+      "相手の 攻撃でＨＰが 半分に なると特攻が 上がる。"
+    ],
+    [
+      "During Hail, this Pokémon has double Speed.",
+      "Bei Schnee steigt die Initiative des Pokémon.",
+      "天気が ゆき のとき素早さが 上がる。"
+    ],
+    [
+      "This Pokémon's moves do not make contact.",
+      "Das Pokémon kann alle seine Attacken einsetzen, ohne das Ziel dabei zu berühren.",
+      "すべての 技を相手に 接触 しないで出すことが できる。"
+    ],
+    [
+      "Sound-based moves become Water-type.",
+      "Alle Geräusch-Attacken des Pokémon nehmen den Typ Wasser an.",
+      "すべての 音技がみずタイプに なる。"
+    ],
+    [
+      "This Pokémon's healing moves have their priority increased by 3.",
+      "Die Fähigkeit ermöglicht dem Pokémon einen Erstschlag mit Attacken, welche die KP des Anwenders direkt regenerieren.",
+      "回復技を 先制で出すことが できる。"
+    ],
+    [
+      "This Pokémon's Normal moves are Electric and have their power increased to 1.2×.",
+      "Normal-Attacken des Pokémon nehmen den Typ Elektro an und ihre Stärke steigt ein wenig.",
+      "ノーマルタイプの 技がでんきタイプになる。威力が 少し 上がる。"
+    ],
+    [
+      "Doubles this Pokémon's Speed on Electric Terrain.",
+      "Die Initiative des Pokémon wird verdoppelt, wenn ein Elektrofeld aktiv ist.",
+      "エレキフィールド のとき素早さが ２倍に なる。"
+    ],
+    [
+      "Wishiwashi becomes Schooling Form when its HP is 25% or higher.",
+      "Verfügt das Pokémon über viele KP, bildet es einen Schwarm und gewinnt an Stärke. Wenn es nur noch wenige KP hat, löst sich der Schwarm wieder auf.",
+      "ＨＰが 多いときは 群れて 強くなる。ＨＰの 残りが 少なくなると群れは 散り散りに なってしまう。"
+    ],
+    [
+      "Prevents the first instance of battle damage.",
+      "Das Pokémon wehrt ein Mal pro Kampf mit seinem gruseligen Kostüm einen Angriff ab.",
+      "体を 被う 化けの皮で１回 攻撃を 防ぐことが できる。"
+    ],
+    [
+      "Transforms this Pokémon into Ash-Greninja after fainting an opponent. Water Shuriken's power is 20 and always hits three times.",
+      "Besiegt das Pokémon ein Ziel, vertieft dies die Freundschaft zu seinem Trainer, wodurch sein Angriff und Spezial-Angriff sowie seine Initiative steigen.",
+      "相手を 倒すと トレーナーとのキズナが 深まり 自分の攻撃 特攻 素早さが 上がる。"
+    ],
+    [
+      "Transforms 10% or 50% Zygarde into Complete Forme when its HP is below 50%.",
+      "Fallen die KP des Pokémon auf die Hälfte des Maximalwerts oder weniger, eilen ihm weitere Zellen zu Hilfe und es nimmt die Optimumform an.",
+      "ＨＰが 半分に なるとセルたちが 応援に 駆けつけパーフェクトフォルムに 姿を 変える。"
+    ],
+    [
+      "This Pokémon can inflict poison on Poison and Steel Pokémon.",
+      "Das Pokémon kann selbst Pokémon vom Typ Stahl oder Gift vergiften.",
+      "はがねタイプや どくタイプもどく状態に することが できる。"
+    ],
+    [
+      "This Pokémon always acts as though it were Asleep.",
+      "Das Pokémon befindet sich ununterbrochen im Halbschlaf und wacht nie vollständig auf. Es kann jedoch im Schlaf angreifen.",
+      "つねに 夢うつつの 状態で絶対に 目覚めない。眠ったまま 攻撃が できる。"
+    ],
+    [
+      "Opposing Pokémon cannot use priority attacks.",
+      "Das Pokémon schüchtert Gegner ein und hindert sie so daran, Erstschlag-Attacken gegen die Mitstreiterseite einzusetzen.",
+      "相手に 威圧感を あたえこちらに むかって 先制技を出せない ようにする。"
+    ],
+    [
+      "When this Pokémon faints from an opponent's move, that opponent takes damage equal to the HP this Pokémon had remaining.",
+      "Wird das Pokémon von einem Angreifer besiegt, fügt es diesem Schaden in Höhe des KP-Werts zu, den es besaß, bevor es kampfunfähig wurde.",
+      "相手に 倒されたときＨＰの 残りの ぶんだけ相手に ダメージを あたえる。"
+    ],
+    [
+      "Whenever another Pokémon uses a dance move, this Pokémon will use the same move immediately afterwards.",
+      "Das Pokémon kann direkt im Anschluss an die Tanz-Attacke eines anderen Pokémon dieselbe Attacke ebenfalls einsetzen.",
+      "だれかが 踊り技を 使うと自分も それに 続いて踊り技を 出すことが できる。"
+    ],
+    [
+      "Ally Pokémon's moves have their power increased to 1.3×.",
+      "Die Stärke der Spezial-Attacken der Mitstreiter des Pokémon steigt.",
+      "味方の 特殊技の威力を 上げる。"
+    ],
+    [
+      "Damage from contact moves is halved. Damage from Fire moves is doubled.",
+      "Das Pokémon erleidet nur halb so viel Schaden durch Attacken mit Berührung, aber dafür doppelt so viel Schaden durch Feuer-Attacken.",
+      "相手から 受けた 接触する 技のダメージを 半減するが ほのおタイプの技の ダメージは ２倍になる。"
+    ],
+    [
+      "Opposing Pokémon cannot use priority attacks.",
+      "Das Pokémon überrascht Gegner und hindert sie so daran, Erstschlag-Attacken gegen die Mitstreiterseite einzusetzen.",
+      "相手を びっくり させてこちらに むかって 先制技を出せない ようにする。"
+    ],
+    [
+      "This Pokémon's Special Attack rises by one stage every time any Pokémon faints.",
+      "Jedes Mal, wenn ein anderes Pokémon besiegt wird, steigt der Spezial-Angriff des Pokémon.",
+      "ポケモンが ひんしに なるたびに特攻が 上がる。"
+    ],
+    [
+      "When this Pokémon takes regular damage from a contact move, the attacking Pokémon's Speed lowers by one stage.",
+      "Die Initiative von Angreifern wird bei Berührung gesenkt.",
+      "攻撃で 自分に 触れた 相手の素早さを 下げる。"
+    ],
+    [
+      "When an ally faints, this Pokémon gains its Ability.",
+      "Das Pokémon erhält die Fähigkeit eines Mitstreiters, wenn dieser besiegt wird.",
+      "倒された 味方の 特性を受け継いで 同じ 特性に なる。"
+    ],
+    [
+      "When an ally faints, this Pokémon gains its Ability.",
+      "Das Pokémon übernimmt die Fähigkeit eines Mitstreiters, wenn dieser besiegt wird.",
+      "倒された 味方の 特性を 受け継ぎ同じ 特性に 変わる。"
+    ],
+    [
+      "Raises this Pokémon's highest stat by one stage when it faints another Pokémon.",
+      "Besiegt das Pokémon ein anderes Pokémon, steigt sein höchster Statuswert.",
+      "相手を 倒したとき自分の いちばん 高い能力が 上がる。"
+    ],
+    [
+      "Changes this Pokémon's type to match its held Memory.",
+      "Das Pokémon passt seinen Typ der getragenen Disc an.",
+      "持っている メモリで自分の タイプが 変わる。"
+    ],
+    [
+      "When this Pokémon enters battle, it changes the terrain to Electric Terrain.",
+      "Das Pokémon erzeugt bei Kampfantritt ein Elektrofeld.",
+      "登場 したときにエレキフィールドを はりめぐらせる。"
+    ],
+    [
+      "When this Pokémon enters battle, it changes the terrain to Psychic Terrain.",
+      "Das Pokémon erzeugt bei Kampfantritt ein Psychofeld.",
+      "登場 したときにサイコフィールドを はりめぐらせる。"
+    ],
+    [
+      "When this Pokémon enters battle, it changes the terrain to Misty Terrain.",
+      "Das Pokémon erzeugt bei Kampfantritt ein Nebelfeld.",
+      "登場 したときにミストフィールドを はりめぐらせる。"
+    ],
+    [
+      "When this Pokémon enters battle, it changes the terrain to Grassy Terrain.",
+      "Das Pokémon erzeugt bei Kampfantritt ein Grasfeld.",
+      "登場 したときにグラスフィールドを はりめぐらせる。"
+    ],
+    [
+      "Other Pokémon cannot lower this Pokémon's stats.",
+      "Die Statuswerte des Pokémon können nicht durch Attacken oder Fähigkeiten anderer Pokémon gesenkt werden.",
+      "相手の 技や 特性で能力を 下げられない。"
+    ],
+    [
+      "When this Pokémon has full HP, regular damage from moves is halved.",
+      "Bei vollen KP wird der erlittene Schaden des Pokémon gesenkt.",
+      "ＨＰが 満タンの ときに受ける ダメージが 少なくなる。"
+    ],
+    [
+      "Reduces super-effective damage to 0.75×.",
+      "Die Stärke von sehr effektiven Angriffen gegen das Pokémon wird gesenkt.",
+      "効果バツグンに なってしまう攻撃の 威力を弱める ことが できる。"
+    ],
+    [
+      "Increases super-effective damage dealt to 1.25×.",
+      "Die Stärke von sehr effektiven Angriffen des Pokémon steigt noch weiter.",
+      "効果バツグンの 攻撃で威力が さらに 上がる。"
+    ],
+    [
+      "Boosts Attack in battle.",
+      "Beim ersten Kampfantritt steigt der Angriff des Pokémon.",
+      "最初に 登場 したとき攻撃が 上がる。"
+    ],
+    [
+      "Boosts Defense in battle.",
+      "Beim ersten Kampfantritt steigt die Verteidigung des Pokémon.",
+      "最初に 登場 したとき防御が 上がる。"
+    ],
+    [
+      "Libero changes the Pokémon's type to that of its previously used attack.",
+      "Jedes Mal, wenn das Pokémon das Kampffeld betritt, nimmt es einmalig beim Einsatz einer Attacke deren Typ an.",
+      "戦闘に 出るたび １回だけ自分が 出す 技と同じ タイプに 変化する。"
+    ],
+    [
+      "If the Pokémon is not holding an item, it will fetch the Poké Ball from the first failed throw of the battle.",
+      "Trägt das Pokémon kein Item bei sich, hebt es den Ball aus dem ersten gescheiterten Fangversuch des Kampfes wieder auf.",
+      "道具を 持っていない 場合１回目に 投げて 失敗 したモンスターボールを 拾ってくる。"
+    ],
+    [
+      "When Ignores moves and abilities that draw in moves.",
+      "Wird das Pokémon von einem Angriff getroffen, verstreut es Teile seines Wollflaums, wodurch die Initiative aller anderen Pokémon sinkt.",
+      "攻撃を 受けると わたげを ばらまいて自分以外の ポケモン すべての素早さを 下げる。"
+    ],
+    [
+      "Ignores moves and abilities that draw in moves.",
+      "Das Pokémon ignoriert die Effekte von Fähigkeiten und Attacken, die Attacken auf sich lenken.",
+      "相手の 技を 引き受ける特性や 技の影響を 無視 できる。"
+    ],
+    [
+      "Reflects any stat-lowering effects.",
+      "Das Pokémon lenkt ausschließlich Effekte, welche seine Statuswerte senken würden, auf den Angreifer um.",
+      "自分が 受けた能力 ダウンの効果 だけを 跳ね返す。"
+    ],
+    [
+      "If a Cramorant with Gulp Missile uses Surf or Dive, it catches prey and changes its form depending on its remaining HP.",
+      "Wenn das Pokémon Surfer oder Taucher einsetzt, fängt es sich dabei Beute. Erleidet es anschließend Schaden, greift es an, indem es die Beute wieder ausspuckt.",
+      "なみのりか ダイビングを すると獲物を くわえてくる。 ダメージを受けると 獲物を 吐きだして 攻撃。"
+    ],
+    [
+      "Ignores moves and abilities that draw in moves.",
+      "Das Pokémon ignoriert die Effekte von Fähigkeiten und Attacken, die Attacken auf sich lenken.",
+      "相手の 技を 引き受ける特性や 技の影響を 無視 できる。"
+    ],
+    [
+      "Boosts the Speed stat drastically when the Pokémon is hit by a Fire- or Water-type move.",
+      "Wird das Pokémon von einer Wasser- oder Feuer-Attacke getroffen, steigt seine Initiative drastisch.",
+      "みずタイプ ほのおタイプの技を 受けると素早さが ぐぐーんと 上がる。"
+    ],
+    [
+      "Boosts sound-based moves and halves damage from the same moves.",
+      "Die Stärke der Geräusch-Attacken des Pokémon steigt und der Schaden, den es selbst durch Geräusch-Attacken erleidet, wird halbiert.",
+      "音技の 威力が 上がる。受けた 音技のダメージは 半分に なる。"
+    ],
+    [
+      "Creates a sandstorm when hit by an attack.",
+      "Wird das Pokémon von einem Angriff getroffen, erzeugt es einen Sandsturm.",
+      "攻撃を 受けると砂あらしを 起こす。"
+    ],
+    [
+      "Halves damage from Special moves.",
+      "Eisflügelstaub schützt das Pokémon, wodurch der Schaden, den es durch Spezial-Angriffe erleidet, halbiert wird.",
+      "こおりのりんぷんに 守られて特殊攻撃で 受けるダメージが 半減 する。"
+    ],
+    [
+      "Doubles the effect of berries.",
+      "Das Pokémon verdoppelt den Effekt von Beeren, indem es sie heranreifen lässt.",
+      "熟成 させることできのみの 効果が倍に なる。"
+    ],
+    [
+      "The Pokémon’s ice head can take a physical attack as a substitute, but the attack also changes the Pokémon’s appearance. The ice will be restored when it snows.",
+      "Der Eisblock um seinen Kopf blockt einen physischen Angriff ab, was jedoch einen Formwechsel bewirkt. Durch Schnee wird der Eisblock wiederhergestellt.",
+      "物理攻撃は 頭の 氷がみがわりに なるが 姿も 変わる。氷は ゆきが 降ると 元に戻る。"
+    ],
+    [
+      "Just being next to the Pokémon powers up moves.",
+      "Das Pokémon erhöht bei direkt benachbarten Pokémon die Stärke von Attacken.",
+      "隣に いるだけで技の 威力が 上がる。"
+    ],
+    [
+      "Changes type depending on the terrain.",
+      "Der Typ des Pokémon ändert sich in Abhängigkeit vom Zustand des Feldes.",
+      "フィールドの 状態に あわせてポケモンの タイプが 変わる。"
+    ],
+    [
+      "Nullifies effects of Light Screen, Reflect, and Aurora Veil.",
+      "Das Pokémon hebt bei Kampfantritt die Wirkung von Lichtschild, Reflektor und Auroraschleier auf Mitstreiter- und Gegnerseite auf.",
+      "登場 したときに 敵と 味方のひかりのかべ リフレクターオーロラベールの 効果が 消える。"
+    ],
+    [
+      "Powers up ally Pokémon's Steel-type moves.",
+      "Die Stärke von Stahl-Angriffen auf der Mitstreiterseite steigt.",
+      "味方の はがねタイプの攻撃の 威力が 上がる。"
+    ],
+    [
+      "When hit by a move that makes direct contact, the Pokémon and the attacker will faint after three turns unless they switch out of battle.",
+      "Wird das Pokémon bei einer Attacke berührt, wird es zusammen mit dem Angreifer nach drei Runden besiegt. Rettung ist durch Auswechseln möglich.",
+      "接触する 技を 受けるとお互い ３ターン たつと ひんしになる。交代すると 効果は なくなる。"
+    ],
+    [
+      "Swaps abilities with opponents on contact.",
+      "Wird das Pokémon bei einem Angriff berührt, tauscht es seine Fähigkeit mit der des Angreifers.",
+      "接触する 技で攻撃 してきた ポケモンと特性を 入れ替える。"
+    ],
+    [
+      "Boosts the Pokémon's Attack stat but only allows the use of the first selected move.",
+      "Der Angriff des Pokémon steigt, aber es kann nur die zuerst gewählte Attacke einsetzen.",
+      "攻撃は 上がるが最初に 選んだ技しか 出せなくなる。"
+    ],
+    [
+      "Neutralizes abilities of all Pokémon in battle.",
+      "Solange das Pokémon am Kampf beteiligt ist, werden die Fähigkeiten aller anderen Pokémon unterdrückt oder aufgehoben.",
+      "かがくへんかガスの ポケモンが 場にいるとすべての ポケモンの 特性の効果が 消えたり 発動 しなくなる。"
+    ],
+    [
+      "Prevents the Pokémon and its allies from being poisoned.",
+      "Die Pokémon auf der Mitstreiterseite sind vor Vergiftung geschützt.",
+      "自分も 味方もどくの 状態異常を受けなくなる。"
+    ],
+    [
+      "Causes Morpeko to change its form each turn, alternating between Full Belly Mode and Hangry Mode",
+      "Das Pokémon ändert zum Ende jeder Runde seine Form und wechselt somit zwischen dem Pappsatt- und dem Kohldampfmuster.",
+      "ターンの 終わりに まんぷくもようはらぺこもよう まんぷくもよう……と交互に 姿を 変える。"
+    ],
+    [
+      "Enables the Pokémon to move first occasionally.",
+      "Das Pokémon handelt gelegentlich vor anderen Pokémon.",
+      "相手より 先に行動できることが ある。"
+    ],
+    [
+      "Contact moves can strike through Protect/Detect.",
+      "Wenn das Pokémon eine Attacke einsetzt, bei der das Ziel berührt wird, trifft diese auch dann, wenn sich das Ziel selbst schützt.",
+      "相手に 接触する 技なら守りの 効果を無視して 攻撃することが できる。"
+    ],
+    [
+      "Resets all stat changes upon entering battlefield.",
+      "Das Pokémon versprüht bei Kampfantritt Arznei aus seiner Muschel, die alle Statusveränderungen von Mitstreitern aufhebt.",
+      "登場 したときに貝がらから 薬を 振りまいて味方の 能力変化を 元に戻す。"
+    ],
+    [
+      "Powers up Electric-type moves.",
+      "Die Stärke von Elektro-Attacken des Pokémon steigt.",
+      "でんきタイプの 技の威力が 上がる。"
+    ],
+    [
+      "Powers up Dragon-type moves.",
+      "Die Stärke von Drachen-Attacken des Pokémon steigt.",
+      "ドラゴンタイプの 技の威力が 上がる。"
+    ],
+    [
+      "Boosts Attack after knocking out a Pokémon.",
+      "Besiegt das Pokémon ein anderes Pokémon, stößt es ein frostiges Wiehern aus, wodurch sein Angriff steigt.",
+      "相手を 倒すと冷たい 声で いなないて攻撃が 上がる。"
+    ],
+    [
+      "Boosts Special Attack after knocking out a Pokémon.",
+      "Besiegt das Pokémon ein anderes Pokémon, stößt es ein furchteinflößendes Wiehern aus, wodurch sein Spezial-Angriff steigt.",
+      "相手を 倒すと恐ろしい 声で いなないて特攻が 上がる。"
+    ],
+    [
+      "Combines the effects of Unnerve and Chilling Neigh.",
+      "Das Pokémon verfügt sowohl über Coronospas Fähigkeit Anspannung als auch über Polaross’ Fähigkeit Helles Wiehern.",
+      "バドレックスの きんちょうかんとブリザポスの しろのいななきの二つの 特性を あわせ持つ。"
+    ],
+    [
+      "Combines the effects of Unnerve and Grim Neigh.",
+      "Das Pokémon verfügt sowohl über Coronospas Fähigkeit Anspannung als auch über Phantoross’ Fähigkeit Dunkles Wiehern.",
+      "バドレックスの きんちょうかんとレイスポスの くろのいななきの二つの 特性を あわせ持つ。"
+    ],
+    [
+      "Contact changes the attacker's Ability to Lingering Aroma.",
+      "Das Pokémon überträgt bei Berührung die Fähigkeit Duftschwade auf den Angreifer.",
+      "相手に 触られるととれないにおいが相手に うつってしまう。"
+    ],
+    [
+      "Turns the ground into Grassy Terrain when the Pokémon is hit by an attack.",
+      "Wird das Pokémon von einem Angriff getroffen, erzeugt es ein Grasfeld.",
+      "攻撃を 受けるとグラスフィールドに する。"
+    ],
+    [
+      "Raises Attack when hit by a Fire-type move. Cannot be burned.",
+      "Wird das Pokémon von einer Feuer-Attacke getroffen, steigt sein Angriff. Außerdem kann es keine Verbrennungen erleiden.",
+      "ほのおタイプの 技を 受けると攻撃が 上がる。やけど状態に ならない。"
+    ],
+    [
+      "When the Pokémon's HP drops below half, Anger Shell lowers its Defense and Special Defense but its Attack, Special Attack and Speed are raised.",
+      "Fallen die KP des Pokémon durch einen Angriff auf die Hälfte des Maximalwerts oder weniger, sinken Vert. und Sp.-Vert., aber Ang., Sp.-Ang. und Initiative steigen.",
+      "相手の攻撃で ＨＰが 半分に なると怒りで 防御と 特防が 下がるが攻撃 特攻 素早さが 上がる。"
+    ],
+    [
+      "Protects from status conditions and halves damage from Ghost-type moves.",
+      "Das Pokémon kann dank seines läuternden Salzes keine Statusprobleme erleiden und der durch Geister-Attacken erlittene Schaden wird halbiert.",
+      "清らかな塩で 状態異常に ならない。ゴーストタイプの 技のダメージを 半減させる。"
+    ],
+    [
+      "Immune to Fire-type moves, and Defense is sharply boosted.",
+      "Wird das Pokémon von einer Feuer-Attacke getroffen, erleidet es keinen Schaden. Stattdessen steigt seine Verteidigung stark.",
+      "ほのおタイプの 技を 受けるとダメージを 受けずに防御が ぐーんと 上がる。"
+    ],
+    [
+      "Gives immunity to wind moves, and causes the Pokémon's Attack to increase by one stage when hit by one.",
+      "Wirkt Rückenwind oder wird das Pokémon von einer Wind-Attacke getroffen, steigt sein Angriff. Außerdem erleidet es keinen Schaden durch Wind-Attacken.",
+      "おいかぜが 吹いたり 風技を 受けるとダメージを 受けずに攻撃が 上がる。"
+    ],
+    [
+      "Boosts Attack if intimidated, and prevents being forced to switch out.",
+      "Wird das Pokémon bedroht, steigt sein Angriff. Attacken und Items, durch die Pokémon ausgetauscht werden, haben keine Wirkung auf es.",
+      "いかく されると 攻撃が 上がる。ポケモンを 入れ替えさせる技や 道具が 効かない。"
+    ],
+    [
+      "Powers up Rock-type moves.",
+      "Die Stärke von Gesteins-Attacken des Pokémon steigt.",
+      "いわタイプの 技の威力が 上がる。"
+    ],
+    [
+      "When hit by a wind move, the power of the next Electric-type move it uses is doubled.",
+      "Wird das Pokémon von einer Wind-Attacke getroffen, lädt es sich auf. Dadurch steigt die Stärke seiner nächsten Elektro-Attacke.",
+      "風技を 受けるとじゅうでん 状態に なる。"
+    ],
+    [
+      "Transforms into its Hero Form when switching out.",
+      "Wird das Pokémon ausgewechselt, nimmt es die Heldenform an.",
+      "手持ちに ひっこむとマイティフォルムに 変化する。"
+    ],
+    [
+      "Goes inside the mouth of an ally Dondozo if one is on the field.",
+      "Befindet sich ein Heerashai auf der Mitstreiterseite, springt das Pokémon bei Kampfantritt in dessen Maul und gibt von dort aus Befehle.",
+      "登場したとき 味方にヘイラッシャが いると 口の中に入って そこから 指令を だす。"
+    ],
+    [
+      "When hit by an attack, the power of the next Electric-type move it uses is doubled.",
+      "Wenn das Pokémon Schaden erleidet, lädt es sich auf. Dadurch steigt die Stärke seiner nächsten Elektro-Attacke.",
+      "ダメージを 受けるとじゅうでん 状態に なる。"
+    ],
+    [
+      "Raises highest stat in harsh sunlight, or if holding Booster Energy.",
+      "Bei Sonnenschein oder wenn das Pokémon eine Energiekapsel trägt, steigt sein höchster Statuswert.",
+      "ブーストエナジーを 持たせるか天気が 晴れのときいちばん 高い能力が 上がる。"
+    ],
+    [
+      "Raises highest stat on Electric Terrain, or if holding Booster Energy.",
+      "Wenn ein Elektrofeld aktiv ist oder das Pokémon eine Energiekapsel trägt, steigt sein höchster Statuswert.",
+      "ブーストエナジーを 持たせるかエレキフィールドのときいちばん 高い能力が 上がる。"
+    ],
+    [
+      "Gives immunity to status moves.",
+      "Dank seines robusten Körpers aus reinem, rostfreiem Gold kann das Pokémon nicht von Status-Attacken getroffen werden.",
+      "酸化せず 丈夫な 黄金の体は相手からの 変化技を 受けない。"
+    ],
+    [
+      "Lowers Special Attack of all Pokémon except itself.",
+      "Mit der Macht seines Unheil bringenden Gefäßes schwächt das Pokémon den Spezial-Angriff aller anderen Pokémon.",
+      "災厄を 呼ぶ 器の力で自分以外の 特攻が 弱くなる。"
+    ],
+    [
+      "Lowers Defense of all Pokémon except itself.",
+      "Mit der Macht seines Unheil bringenden Schwertes schwächt das Pokémon die Verteidigung aller anderen Pokémon.",
+      "災厄を 呼ぶ 剣の力で自分以外の 防御が 弱くなる。"
+    ],
+    [
+      "Lowers Attack of all Pokémon except itself.",
+      "Mit der Macht seiner Unheil bringenden Holztafeln schwächt das Pokémon den Angriff aller anderen Pokémon.",
+      "災厄を 呼ぶ 木札の力で自分以外の 攻撃が 弱くなる。"
+    ],
+    [
+      "Lowers Special Defense of all Pokémon except itself.",
+      "Mit der Macht seiner Unheil bringenden Juwelen schwächt das Pokémon die Spezial-Verteidigung aller anderen Pokémon.",
+      "災厄を 呼ぶ 勾玉の力で自分以外の 特防が 弱くなる。"
+    ],
+    [
+      "Turns the sunlight harsh when entering battle, and boosts Attack while active.",
+      "Das Pokémon erzeugt bei Kampfantritt Sonnenschein. Bei Sonnenschein verstärkt ein urzeitlicher Puls seinen Angriff.",
+      "登場したとき 天気を 晴れにする。日差しが 強いと 古代の鼓動により 攻撃が 高まる。"
+    ],
+    [
+      "Creates an Electric Terrain when entering battle, and boosts Special Attack while active.",
+      "Das Pokémon erzeugt bei Kampfantritt ein Elektrofeld. Wenn ein Elektrofeld aktiv ist, verstärkt ein futuristischer Motor seinen Spezial-Angriff.",
+      "登場したとき エレキフィールドを はる。エレキフィールドだと 未来の機関により 特攻が 高まる。"
+    ],
+    [
+      "Copies stat boosts by the opponent.",
+      "Wenn ein Statuswert eines Gegners steigt, profitiert das Pokémon ebenfalls davon und der gleiche Statuswert steigt auch bei ihm.",
+      "相手の 能力が 上がったとき自分も 便乗して同じように 能力を 上げる。"
+    ],
+    [
+      "Causes the Pokémon to reuse an already consumed Berry at the end of the next turn.",
+      "Wenn das Pokémon eine Beere isst, stößt es diese am Ende der nächsten Runde wieder aus seinem Magen auf und verspeist sie erneut.",
+      "きのみを 食べると次のターンの 終わりに 胃から出して もう１回だけ 食べる。"
+    ],
+    [
+      "Powers up slicing moves.",
+      "Die Stärke von Schnitt-Attacken des Pokémon steigt.",
+      "相手を 切る技の威力が 上がる。"
+    ],
+    [
+      "Attack and Special Attack are boosted for each party Pokémon that has been defeated.",
+      "Bei Kampfantritt steigen der Angriff und Spezial-Angriff des Pokémon ein bisschen für jedes bis dahin besiegte Team-Mitglied.",
+      "登場したとき 今まで 倒された味方の 数が 多いほど少しずつ 攻撃と 特攻が 上がる。"
+    ],
+    [
+      "Copies ally's stat changes on entering battle.",
+      "Das Pokémon kopiert bei Kampfantritt die Statusveränderungen eines Mitstreiters.",
+      "登場 したときに味方の 能力変化を コピーする。"
+    ],
+    [
+      "Scatters poison spikes at the feet of the opposing team when the Pokémon takes damage from physical moves.",
+      "Erleidet das Pokémon Schaden durch eine physische Attacke, verstreut es giftige Stacheln auf der gegnerischen Seite.",
+      "物理技で ダメージを 受けると相手の 足下にどくびしが ちらばる。"
+    ],
+    [
+      "Prevents the opponent from using any moves that have priority, such as Quick Attack.",
+      "Der rätselhafte Schweif, der den Kopf des Pokémon umhüllt, hindert Gegner daran, Erstschlag-Attacken gegen die Mitstreiterseite einzusetzen.",
+      "頭を包む 謎のしっぽがこちらに むかって 先制技を出せない ようにする。"
+    ],
+    [
+      "Restores HP when hit by a Ground-type move.",
+      "Wird das Pokémon von einer Boden-Attacke getroffen, erleidet es keinen Schaden, sondern regeneriert stattdessen KP.",
+      "じめんタイプの 技を 受けるとダメージを 受けずに 回復する。"
+    ],
+    [
+      "Status moves go last, but are not affected by the opponent's ability.",
+      "Beim Einsatz von Status-Attacken handelt das Pokémon stets langsamer, aber dafür kann es sie ungeachtet der Fähigkeit des Zieles einsetzen.",
+      "変化技を 出すとき必ず 行動が 遅くなるが相手の 特性に ジャマされない。"
+    ],
+    [
+      "The Pokémon ignores changes to opponents' evasiveness, its accuracy can't be lowered, and it can hit Ghost types with Normal- and Fighting-type moves.",
+      "Die Genauigkeit des Pokémon kann nicht gesenkt werden. Es ignoriert Änderungen am Ausweichwert des Zieles und trifft mit Normal- und Kampf-Attacken Geister-Pokémon.",
+      "ノーマル かくとうタイプの技を ゴーストタイプに 当てることが できる。 相手の 回避率の 変化を 無視し 命中率も 下げられない。"
+    ],
+    [
+      "Once per battle, when a Pokémon with Supersweet Syrup enters the battle, it lowers the evasion stat of all adjacent opponents by one stage.",
+      "Beim ersten Kampfantritt verbreitet das Pokémon den Duft süßen Nektars und senkt so den Ausweichwert seiner Gegner.",
+      "最初に 登場 したとき 甘ったるい 蜜の香りを ふりまいて 相手の 回避率を 下げる。"
+    ],
+    [
+      "When a Pokémon with Hospitality enters a battle, it restores HP for an ally by 25%.",
+      "Bei Kampfantritt zeigt das Pokémon seine Gastlichkeit, indem es die KP seines Mitstreiters ein wenig auffüllt.",
+      "登場したとき 味方を もてなして HPを 少しだけ 回復してあげる。"
+    ],
+    [
+      "May cause bad poisoning when the Pokémon hits an opponent with a move.",
+      "Durch die toxischen Stoffe in seiner Kette werden Ziele, die das Pokémon mit einer Attacke trifft, gelegentlich schwer vergiftet.",
+      "毒素を ふくんだ 鎖の力で 技を 当てた 相手を 猛毒の状態に することが ある。"
+    ],
+    [
+      "When Terapagos enters the battle, it turns into its Terastal Form until the end of the battle.",
+      "Bei Kampfantritt absorbiert das Pokémon Energie in seiner Umgebung und nimmt die Terakristall-Form an.",
+      "登場したとき 周囲の エネルギーを 吸収し テラスタルフォルムに 変化する。"
+    ],
+    [
+      "All damage-dealing moves that hit the Pokémon when its HP is full will not be very effective.",
+      "Der Panzer des Pokémon birgt die Kraft aller Typen in sich. Alle Schaden verursachenden Attacken, die es bei vollen KP treffen, sind nicht sehr effektiv.",
+      "全タイプの力を 秘めた甲羅は HPが 満タンの ときに 受ける ダメージを すべて 今ひとつに する。"
+    ],
+    [
+      "As soon as Terapagos assumes its Stellar Form, it will immediately neutralize weather and terrain effects.",
+      "Wenn Terapagos die Stellarform annimmt, eliminiert es dank seiner verborgenen Kräfte sämtliche Wettereffekte und Felder.",
+      "テラパゴスが ステラフォルムに なったとき 秘められた力で 天気と フィールドの 影響を すべて ゼロにする。"
+    ],
+    [
+      "Pokémon poisoned by Pecharunt's moves will also become confused.",
+      "Wenn Infamomo ein Ziel mit einer Attacke vergiftet, so wird dieses auch verwirrt.",
+      "モモワロウの 技によって どく状態に なった 相手は こんらん状態にも なってしまう。"
+    ],
+    [
+      "When the Pokémon uses contact moves, it can hit even targets that are protecting themselves.",
+      "Trifft mit Kontakt-Attacken auch Ziele, die sich schützen.",
+      "接触技を使う時 相手の守りの効果を無視して 本来の1/4のダメージを与える。 相手の守りの効果以外は発動される。"
+    ],
+    [
+      "The Pokémon's Normal-type moves become Dragon-type moves and their power is boosted by 20%.",
+      "Normal-Attacken werden zu Drachen-Attacken und sind 20 % stärker.",
+      "ノーマルタイプの技がドラゴンタイプになり 威力が1.2倍になる。"
+    ],
+    [
+      "The Pokémon can use its moves as if the weather were harsh sunlight.",
+      "Kann Attacken so einsetzen, als wäre das Wetter sehr sonnig.",
+      "天気が にほんばれ状態でなくても にほんばれ状態として 技を使うことができる。"
+    ],
+    [
+      "When the Pokémon takes damage from a move, it burns the attacker.",
+      "Verbrennt den Angreifer, wenn es durch eine Attacke Schaden nimmt.",
+      "技のダメージを受けると 相手をやけど状態にする。"
+    ],
+    [
+      "The Pokémon floats off the ground, making it immune to Ground-type moves, as well as the Spikes, Toxic Spikes, and Sticky Web statuses. When the Pokémon knocks out a target with an attack, its highest stat is boosted by 1 stage.",
+      "Schwebt über dem Boden und ist immun gegen Boden-Attacken und Stacheln. Besiegt es ein Ziel, steigt sein höchster Wert.",
+      "地面から浮き、じめん技や設置技を受けない。攻撃で相手を倒すと最も高い能力が1段階上がる。"
+    ],
+    [
+      "Boosts the power of the Pokémon's Fire-type moves by 50%.",
+      "Feuer-Attacken sind 50 % stärker.",
+      "ほのおタイプの技の威力が1.5倍になる。"
+    ],
+    [
+      "A Pokémon with Aura Guard takes half damage from moves that make contact.",
+      "Erleidet nur halben Schaden durch Kontakt-Attacken.",
+      "接触技で受けるダメージが半分になる。"
+    ],
+    [
+      "When the Pokémon enters a battle, its Sp. Atk stat is boosted by 1 stage.",
+      "Beim Kampfantritt steigt der Spezial-Angriff um 1 Stufe.",
+      "登場したとき特攻が1段階上がる。"
+    ]
+  ],
+  "weather": [
+    1, 12, 24, 32, 33, 43, 44, 58, 69, 75, 80, 86, 92, 93, 95, 97, 101, 114,
+    116, 121, 141, 145, 148, 158, 188, 189, 190, 201, 280, 287, 304, 308
+  ]
+}

@@ -126,20 +126,6 @@ export function getRandomItemSlug(currentSlug, rng = Math.random) {
   return pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))]
 }
 
-// Link Trade is an evolution method with its own SVG icon, not a sprite
-const NO_SPRITE_SLUGS = new Set(['link-trade'])
-
-// `count` distinct random curated slugs for the closed Itemdex quick picks
-export function getRandomQuickPicks(count = 6, rng = Math.random) {
-  const pool = getCuratedCatalog().filter((slug) => !NO_SPRITE_SLUGS.has(slug))
-  // Partial Fisher–Yates shuffle, then take the first `count`
-  for (let i = 0; i < Math.min(count, pool.length); i++) {
-    const j = i + Math.floor(rng() * (pool.length - i))
-    ;[pool[i], pool[j]] = [pool[j], pool[i]]
-  }
-  return pool.slice(0, count)
-}
-
 // Local entry (names + optional held-item desc) for a slug, or null
 export function getLocalItem(slug) {
   return LOCAL_ITEMS.get(slug) ?? null

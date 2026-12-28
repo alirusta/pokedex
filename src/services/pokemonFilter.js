@@ -122,6 +122,56 @@ export function searchAbilities(abilities, query, lang = 'en', limit = 8) {
   return hits.slice(0, limit).map((h) => h.ability)
 }
 
+// Weather keyword in each language, so "weather" / "Wetter" / "天気" finds weather abilities
+const WEATHER_WORDS = ['weather', 'wetter', '天気'].map(normalizeName)
+
+// Ability Browser search: matches EN/DE/JA names and the 1-line effects in any
+// language, ignoring case, accents and dakuten. Name matches come first.
+export function searchAbilityEffects(abilities, data, query, lang = 'en') {
+  const q = normalizeName(query)
+  if (!q) return abilities
+  const compact = q.replace(/ /g, '')
+  const hasName = (text) => {
+    const n = normalizeName(text)
+    return n.includes(q) || n.replace(/ /g, '').includes(compact)
+  }
+  // Word-start match for Latin effect queries avoids false hits like "rain" in "terrain"/"trainers"
+  // or "sand" across spaces in "moves and", while still matching prefixes like "paraly" -> "paralysis".
+  const isLatin = /^[a-z0-9 ]+$/.test(q)
+  const effectRe = isLatin
+    ? new RegExp(`(?:^|[^a-z0-9])${q.replace(/[.*+?^$()|[\]\\]/g, '\\$&')}`)
+    : null
+  const hasEffect = (text) => {
+    const n = normalizeName(text)
+    return effectRe ? effectRe.test(n) : n.includes(q)
+  }
+  const weatherQuery =
+    q.length >= 3 && WEATHER_WORDS.some((w) => w.startsWith(q) || q.includes(w))
+  const weather = new Set(data?.weather ?? [])
+  const hits = []
+  for (const ability of abilities) {
+    const names = [
+      ability.slug,
+      ability.names.en,
+      ability.names.de,
+      ability.names.ja,
+    ]
+    const nameHit = names.some(hasName)
+    const effectHit =
+      (data?.effects[ability.index] ?? []).some(hasEffect) ||
+      (weatherQuery && weather.has(ability.index))
+    if (!nameHit && !effectHit) continue
+    const local = normalizeName(ability.names[lang] || ability.names.en)
+    hits.push({ ability, rank: nameHit ? (local.startsWith(q) ? 0 : 1) : 2 })
+  }
+  hits.sort(
+    (a, b) =>
+      a.rank - b.rank ||
+      (a.ability.names[lang] || '').localeCompare(b.ability.names[lang] || ''),
+  )
+  return hits.map((h) => h.ability)
+}
+
 // Finds an ability by its PokéAPI slug (used by the ability badges on cards)
 export function findAbilityBySlug(abilities, slug) {
   return abilities.find((a) => a.slug === slug) ?? null
@@ -138,4 +188,17 @@ export function loadFilterIndex() {
     },
   )
   return indexPromise
+}
+
+// 1-line ability effects, loaded once when the Ability Browser first opens
+let effectsPromise = null
+export function loadAbilityEffects() {
+  effectsPromise ??= import('../data/abilityEffects.json').then(
+    (mod) => mod.default,
+    (err) => {
+      effectsPromise = null
+      throw err
+    },
+  )
+  return effectsPromise
 }
