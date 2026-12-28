@@ -54,6 +54,17 @@
 
   /* Focus ring */
   --focus-ring: #38bdf8;
+
+  /* Shared wide-view width; below 1024px views keep their own caps */
+  --dex-wide-max-width: 1040px;
+}
+
+/* Wide desktop: Pokédex viewer, Filter/Categories, Team Lab and Battle Arena
+   fill the available width up to ~1400px */
+@media (min-width: 1024px) {
+  :root {
+    --dex-wide-max-width: min(100%, 1400px);
+  }
 }
 
 *,

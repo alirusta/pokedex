@@ -418,6 +418,8 @@ export function App() {
 
   // The screen is open when the active mode shows a loaded entry
   const screenOpen = itemsMode ? isItemOpen && Boolean(item) : isOpen
+  // Desktop shell also widens while the Filter or Categories panel is open
+  const shellWide = screenOpen || (itemsMode ? categoriesOpen : filterOpen)
 
   return (
     <>
@@ -481,7 +483,7 @@ export function App() {
               favorites={store.favorites}
               lang={lang}
               t={t}
-              wide={isOpen}
+              wide={shellWide}
               onSelect={(slug) => search(slug)}
             />
           )}
@@ -491,6 +493,7 @@ export function App() {
             t={t}
             isLoading={itemsMode ? isItemLoading : isLoading || isFormLoading}
             isOpen={screenOpen}
+            isWide={shellWide}
             onClose={handleClose}
             prevId={
               itemsMode ? (currentItemSlug ? prevItemSlug : null) : prevId

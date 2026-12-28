@@ -207,7 +207,7 @@
   }
 
   .shelfWide {
-    max-width: clamp(630px, 76vw, 1400px);
+    max-width: var(--dex-wide-max-width);
   }
 }
 
