@@ -447,8 +447,8 @@ export function PokemonFilter({
           query={browser.query}
           page={browser.page}
           pageSize={wide ? ABILITY_PAGE_SIZE_WIDE : FILTER_PAGE_SIZE}
-          onQuery={(query) => onBrowser({ ...browser, query })}
-          onPage={(page) => onBrowser({ ...browser, page })}
+          onQuery={(query) => onBrowser((prev) => ({ ...prev, query }))}
+          onPage={(page) => onBrowser((prev) => ({ ...prev, page }))}
         />
       ) : (
         <>
