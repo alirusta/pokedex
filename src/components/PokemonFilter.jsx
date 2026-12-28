@@ -378,24 +378,36 @@ export function PokemonFilter({
     onPage(1)
   }
 
-  const typeSelect = (slot) => (
-    <label className={styles.field}>
-      <span className={styles.label}>{f[slot]}</span>
-      <select
-        className={styles.control}
-        value={filters[slot] ?? ''}
-        onChange={(e) => setFilter({ [slot]: e.target.value || null })}
-        disabled={!index}
-      >
-        <option value="">{f.anyType}</option>
-        {TYPE_SLUGS.map((slug) => (
-          <option key={slug} value={slug}>
-            {t.types[slug]}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
+  // Disable whichever type is already picked in the other dropdown so the same type cannot be chosen twice
+  const typeSelect = (slot) => {
+    const otherSlot = slot === 'type1' ? 'type2' : 'type1'
+    const otherType = filters[otherSlot]
+    return (
+      <label className={styles.field}>
+        <span className={styles.label}>{f[slot]}</span>
+        <select
+          className={styles.control}
+          value={filters[slot] ?? ''}
+          onChange={(e) => {
+            const next = e.target.value || null
+            setFilter(
+              next && next === otherType
+                ? { [slot]: next, [otherSlot]: null }
+                : { [slot]: next },
+            )
+          }}
+          disabled={!index}
+        >
+          <option value="">{f.anyType}</option>
+          {TYPE_SLUGS.map((slug) => (
+            <option key={slug} value={slug} disabled={slug === otherType}>
+              {t.types[slug]}
+            </option>
+          ))}
+        </select>
+      </label>
+    )
+  }
 
   return (
     <section
