@@ -279,3 +279,31 @@ test('filterPokemon supports pure single-type filtering via SINGLE_TYPE_VALUE', 
     [429, 25],
   )
 })
+
+test('wide desktop paginates 20 Pokémon and 18 abilities, clamping across breakpoints', async () => {
+  const { FILTER_PAGE_SIZE_WIDE, ABILITY_PAGE_SIZE_WIDE } =
+    await import('../src/services/pokemonFilter.js')
+  assert.equal(FILTER_PAGE_SIZE_WIDE, 20)
+  assert.equal(ABILITY_PAGE_SIZE_WIDE, 18)
+  const list = Array.from({ length: 50 }, (_, i) => i)
+  // Page 5 at 12 per page holds the last items; at 20 per page there are 3 pages
+  assert.equal(paginateFilter(list, 5, 12).page, 5)
+  const wide = paginateFilter(list, 5, FILTER_PAGE_SIZE_WIDE)
+  assert.equal(wide.totalPages, 3)
+  assert.equal(wide.page, 3)
+  assert.deepEqual(wide.items, [40, 41, 42, 43, 44, 45, 46, 47, 48, 49])
+  assert.equal(paginateFilter(list, 1, 20).items.length, 20)
+  // Back to compact keeps the stored page valid
+  assert.equal(paginateFilter(list, wide.page, 12).page, 3)
+
+  const firstWide = paginateFilter(abilities, 1, ABILITY_PAGE_SIZE_WIDE)
+  assert.equal(firstWide.items.length, 18)
+  assert.equal(firstWide.totalPages, Math.ceil(314 / 18))
+  // Last compact page (27) clamps to the last wide page (18)
+  const lastCompact = paginateFilter(abilities, 99).page
+  assert.equal(lastCompact, 27)
+  assert.equal(
+    paginateFilter(abilities, lastCompact, ABILITY_PAGE_SIZE_WIDE).page,
+    18,
+  )
+})
