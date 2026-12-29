@@ -625,7 +625,12 @@
   width: 96px;
   height: 22px;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(15, 23, 42, 0.22), transparent 72%);
+  background: radial-gradient(
+    ellipse,
+    rgba(15, 23, 42, 0.26),
+    rgba(248, 250, 252, 0.22) 50%,
+    transparent 74%
+  );
 }
 
 .spriteMissing {
@@ -639,6 +644,9 @@
   height: 104px;
   object-fit: contain;
   image-rendering: pixelated;
+  /* Soft light + dark rim so dark Pokémon stay readable on dark arenas */
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.7))
+    drop-shadow(0 2px 3px rgba(15, 23, 42, 0.35));
   transition:
     opacity 260ms ease,
     transform 260ms ease;
@@ -2164,13 +2172,13 @@
   background: rgba(71, 105, 150, 0.2);
 }
 .tint_heavyRain {
-  background: rgba(40, 70, 125, 0.28);
+  background: rgba(30, 52, 100, 0.4);
 }
 .tint_sun {
   background: rgba(245, 180, 50, 0.14);
 }
 .tint_harshSun {
-  background: rgba(240, 140, 30, 0.16);
+  background: rgba(245, 130, 20, 0.28);
 }
 .tint_sand {
   background: rgba(180, 140, 70, 0.24);
@@ -2257,7 +2265,7 @@
   inset: 0;
 }
 
-/* Rain: angled streaks falling across the stage */
+/* Rain: angled streaks falling across the full stage height (top is % of the stage) */
 .rainDrop {
   position: absolute;
   top: -18%;
@@ -2271,14 +2279,45 @@
 
 @keyframes rainFall {
   from {
+    top: -18%;
     transform: translate3d(0, 0, 0) rotate(14deg);
   }
   to {
-    transform: translate3d(-40px, 340px, 0) rotate(14deg);
+    top: 108%;
+    transform: translate3d(-40px, 0, 0) rotate(14deg);
   }
 }
 
-/* Snow / hail: gently falling flakes */
+/* Heavy rain (Primordial Sea): denser, faster, bolder and steeper streaks + deeper mist */
+.heavyRainLayer {
+  background: linear-gradient(
+    180deg,
+    rgba(30, 58, 110, 0.28),
+    rgba(51, 65, 85, 0.18)
+  );
+}
+
+.heavyRainLayer .rainDrop {
+  width: 3px;
+  height: 26px;
+  background: linear-gradient(180deg, rgba(96, 165, 250, 0), #bfdbfe);
+  transform: rotate(20deg);
+  animation-duration: calc(var(--dur, 0.8s) * 0.7);
+  animation-name: heavyRainFall;
+}
+
+@keyframes heavyRainFall {
+  from {
+    top: -20%;
+    transform: translate3d(0, 0, 0) rotate(20deg);
+  }
+  to {
+    top: 110%;
+    transform: translate3d(-64px, 0, 0) rotate(20deg);
+  }
+}
+
+/* Snow: gently falling round flakes */
 .snowFlake {
   position: absolute;
   top: -10%;
@@ -2293,19 +2332,78 @@
 
 @keyframes snowFall {
   from {
+    top: -10%;
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(14px, 320px, 0);
+    top: 106%;
+    transform: translate3d(14px, 0, 0);
   }
 }
 
-/* Sandstorm: diagonal dust streaks sweeping sideways */
+/* Hail: faster, steeper faceted ice shards with a crisp highlight */
+.hailStone {
+  position: absolute;
+  top: -12%;
+  width: 7px;
+  height: 11px;
+  background: linear-gradient(135deg, #ffffff 0 45%, #7dd3fc 55%, #0284c7 100%);
+  clip-path: polygon(50% 0, 100% 38%, 72% 100%, 18% 88%, 0 30%);
+  animation: hailFall calc(var(--dur, 0.8s) * 0.75) linear var(--delay, 0s) 3
+    both;
+}
+
+@keyframes hailFall {
+  from {
+    top: -12%;
+    transform: translate3d(0, 0, 0) rotate(20deg);
+  }
+  to {
+    top: 110%;
+    transform: translate3d(-70px, 0, 0) rotate(200deg);
+  }
+}
+
+/* Sandstorm: sweeping sand haze over the whole stage */
+.sandLayer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at 20% 40%,
+      rgba(194, 146, 66, 0.38),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 75% 65%,
+      rgba(168, 120, 48, 0.34),
+      transparent 62%
+    ),
+    linear-gradient(100deg, rgba(180, 134, 60, 0.22), rgba(214, 170, 96, 0.3));
+  animation: sandHaze 1.5s ease-in-out both;
+}
+
+@keyframes sandHaze {
+  0% {
+    opacity: 0;
+    transform: translateX(-6%);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+    transform: translateX(6%);
+  }
+}
+
+/* Sandstorm: diagonal dust streaks sweeping sideways at spread heights (--y) */
 .sandGrain {
   position: absolute;
-  top: calc(var(--delay, 0s) * 150%);
-  left: -20% !important;
-  width: 46px;
+  top: var(--y, 50%);
+  left: -20%;
+  width: var(--w, 46px);
   height: 3px;
   border-radius: 3px;
   background: linear-gradient(90deg, rgba(180, 130, 50, 0), #b4823a);
@@ -2314,16 +2412,19 @@
     both;
 }
 
+/* left is % of the stage, so streaks cross the full width on every screen */
 @keyframes sandSweep {
   from {
+    left: -20%;
     transform: translate3d(0, 0, 0) rotate(-12deg);
     opacity: 0;
   }
   20% {
-    opacity: 0.9;
+    opacity: var(--o, 0.9);
   }
   to {
-    transform: translate3d(120vw, 60px, 0) rotate(-12deg);
+    left: 110%;
+    transform: translate3d(0, 60px, 0) rotate(-12deg);
     opacity: 0;
   }
 }
@@ -2334,6 +2435,17 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* Harsh sun (Desolate Land): stronger amber-gold glow and rays */
+.harshSunFlare {
+  background: radial-gradient(
+    circle at 6% 8%,
+    rgba(251, 191, 36, 0.55),
+    rgba(245, 158, 11, 0.28) 35%,
+    rgba(234, 88, 12, 0.1) 70%
+  );
+  filter: saturate(1.35) brightness(1.08);
 }
 
 /* The core group is placed at ~6% / 8% of the stage */
@@ -2470,10 +2582,19 @@
   pointer-events: none;
 }
 
+/* Gently muted so busy backdrops sit behind the fighters; soft scrim on top */
 .backdropSvg {
   display: block;
   width: 100%;
   height: 100%;
+  filter: saturate(0.74) contrast(0.9);
+}
+
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(241, 245, 249, 0.1);
 }
 
 /* Dark arenas: light ground pads so the Pokémon still stand on something */
