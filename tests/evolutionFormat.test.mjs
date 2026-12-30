@@ -425,7 +425,7 @@ test('local default-form slugs use the same overrides', () => {
   }
 })
 
-test('override items refer to existing Itemdex entries, except Gimmighoul Coins', () => {
+test('override items refer to existing Itemdex entries', () => {
   assert.equal(EVOLUTION_OVERRIDES.kingambit.itemSlug, 'leaders-crest')
   assert.equal(EVOLUTION_OVERRIDES.gholdengo.itemSlug, 'gimmighoul-coin')
   assert.equal(EVOLUTION_OVERRIDES.ursaluna.itemSlug, 'peat-block')
@@ -434,8 +434,8 @@ test('override items refer to existing Itemdex entries, except Gimmighoul Coins'
     'peat-block',
     'scroll-of-darkness',
     'scroll-of-waters',
+    'gimmighoul-coin',
   ]) {
     assert.ok(getItemCategory(slug), slug)
   }
-  assert.equal(getItemCategory('gimmighoul-coin'), null)
 })
