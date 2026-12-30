@@ -286,10 +286,14 @@ export function chooseAiAction(request, battleState, dex, sideId, memory = {}) {
     }
   }
 
+  // Dynamax turns status moves into Max Guard, so save it for an attack
+  const chosen = active.moves[bestMoveIdx]
+  const chosenMove = dex.moves.get(chosen.id || chosen.move)
   let suffix = ''
   if (active.canMegaEvo) suffix = ' mega'
   else if (active.canUltraBurst) suffix = ' ultra'
-  else if (active.canDynamax) suffix = ' dynamax'
+  else if (active.canDynamax && chosenMove.category !== 'Status')
+    suffix = ' dynamax'
 
   return `move ${bestMoveIdx + 1}${suffix}`
 }

@@ -3,12 +3,12 @@ import styles from './BattleArena.module.css'
 // Which burst effect each weather key uses
 const EFFECT = {
   rain: 'rain',
-  heavyRain: 'rain',
+  heavyRain: 'heavyRain',
   sun: 'sun',
-  harshSun: 'sun',
+  harshSun: 'harshSun',
   sand: 'sand',
   snow: 'snow',
-  hail: 'snow',
+  hail: 'hail',
   strongWinds: 'wind',
 }
 
@@ -87,27 +87,61 @@ function WeatherIcon({ effect }) {
   )
 }
 
+// Badge icon family for each burst effect
+const ICON = {
+  rain: 'rain',
+  heavyRain: 'rain',
+  sun: 'sun',
+  harshSun: 'sun',
+  sand: 'sand',
+  snow: 'snow',
+  hail: 'snow',
+  wind: 'wind',
+}
+
+// Even slot across -4%..104% plus a small deterministic jitter, so particles
+// cover the full stage width (the old i * 97 pattern left the left third empty)
+function spreadX(i, count) {
+  const slot = count > 1 ? i / (count - 1) : 0.5
+  const jitter = (((i * 37) % 11) - 5) * 0.35
+  return (-4 + slot * 108 + jitter).toFixed(1)
+}
+
 // Falling streaks / flakes, spread across the stage by index
-function Particles({ count, kind }) {
+function Particles({ count, kind, sand = false }) {
   return Array.from({ length: count }, (_, i) => (
     <span
       key={i}
       className={styles[kind]}
-      style={{
-        left: `${(i * 97) % 100}%`,
-        '--delay': `${((i * 37) % 60) / 100}s`,
-        '--dur': `${0.7 + ((i * 13) % 40) / 100}s`,
-      }}
+      style={
+        sand
+          ? {
+              // Sand sweeps sideways, so spread it vertically instead
+              '--y': `${(6 + (i / (count - 1)) * 88 + (((i * 29) % 7) - 3) * 0.6).toFixed(1)}%`,
+              '--w': `${28 + ((i * 17) % 40)}px`,
+              '--o': `${(0.55 + ((i * 7) % 5) * 0.1).toFixed(2)}`,
+              '--delay': `${((i * 37) % 60) / 100}s`,
+              '--dur': `${0.6 + ((i * 13) % 50) / 100}s`,
+            }
+          : {
+              left: `${spreadX(i, count)}%`,
+              '--delay': `${((i * 37) % 60) / 100}s`,
+              '--dur': `${0.7 + ((i * 13) % 40) / 100}s`,
+            }
+      }
     />
   ))
 }
 
 // The short effect that plays once per weather start / end-of-turn upkeep
 function WeatherBurst({ effect }) {
-  if (effect === 'rain') {
+  if (effect === 'rain' || effect === 'heavyRain') {
+    const heavy = effect === 'heavyRain'
     return (
-      <div className={styles.rainLayer}>
-        <Particles count={26} kind="rainDrop" />
+      <div
+        className={`${styles.rainLayer} ${heavy ? styles.heavyRainLayer : ''}`}
+      >
+        <Particles count={heavy ? 44 : 26} kind="rainDrop" />
       </div>
     )
   }
@@ -118,14 +152,21 @@ function WeatherBurst({ effect }) {
       </div>
     )
   }
-  if (effect === 'sand') {
+  if (effect === 'hail') {
     return (
-      <div className={styles.sandLayer}>
-        <Particles count={24} kind="sandGrain" />
+      <div className={styles.snowLayer}>
+        <Particles count={30} kind="hailStone" />
       </div>
     )
   }
-  if (effect === 'sun') {
+  if (effect === 'sand') {
+    return (
+      <div className={styles.sandLayer}>
+        <Particles count={36} kind="sandGrain" sand />
+      </div>
+    )
+  }
+  if (effect === 'sun' || effect === 'harshSun') {
     // Flat-top hexagon points around (cx, cy)
     const hex = (cx, cy, r) =>
       Array.from({ length: 6 }, (_, i) => {
@@ -151,7 +192,7 @@ function WeatherBurst({ effect }) {
     })
     return (
       <svg
-        className={styles.sunFlare}
+        className={`${styles.sunFlare} ${effect === 'harshSun' ? styles.harshSunFlare : ''}`}
         viewBox="0 0 1000 400"
         preserveAspectRatio="xMinYMin slice"
         aria-hidden="true"
@@ -308,7 +349,7 @@ export function BattleWeather({ weather, burstId, t }) {
         className={`${styles.weatherBadge} ${styles[`badge_${weather}`] || ''}`}
         role="status"
       >
-        <WeatherIcon effect={effect} />
+        <WeatherIcon effect={ICON[effect] ?? 'rain'} />
         <span>{label}</span>
       </div>
     </>

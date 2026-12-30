@@ -5,9 +5,44 @@ import { getEntryBySlug, getSpeciesById } from './pokemonSearch'
 let simPromise = null
 export function loadSim() {
   if (!simPromise) {
-    simPromise = import('@pkmn/sim')
+    simPromise = import('@pkmn/sim').then((sim) => {
+      allowDynamaxOutsideGen8(sim)
+      return sim
+    })
   }
   return simPromise
+}
+
+// @pkmn/sim only allows Dynamax in Gen 8, but battles here run as gen9customgame.
+// Lift that gen check so each side can Dynamax once, keeping every other rule
+// (once per side, no Dynamax while able to Mega Evolve or after Mega Evolving).
+function allowDynamaxOutsideGen8(sim) {
+  const proto = sim.Side.prototype
+  const canDynamaxNow = proto.canDynamaxNow
+  proto.canDynamaxNow = function () {
+    if (this.battle.gen === 8) return canDynamaxNow.call(this)
+    // Sides start with dynamaxUsed = true outside Gen 8; clear it once per side
+    if (!this.dynamaxUnlocked) {
+      this.dynamaxUnlocked = true
+      this.dynamaxUsed = false
+    }
+    return !this.dynamaxUsed
+  }
+  // Choosing "dynamax" is also rejected outside Gen 8, so parse that choice as Gen 8
+  const chooseMove = proto.chooseMove
+  proto.chooseMove = function (moveText, targetLoc = 0, event = '') {
+    const battle = this.battle
+    if (battle.gen === 8 || event !== 'dynamax') {
+      return chooseMove.call(this, moveText, targetLoc, event)
+    }
+    const gen = battle.gen
+    battle.gen = 8
+    try {
+      return chooseMove.call(this, moveText, targetLoc, event)
+    } finally {
+      battle.gen = gen
+    }
+  }
 }
 
 // Base playback durations (ms) at 1x speed; 2x scales by 0.48, instant flushes at 0ms
@@ -615,7 +650,9 @@ export class BattleSession {
         ).toLowerCase()
 
         let matchIdx = pool.findIndex(
-          (m, i) => !used.has(i) && m.speciesName.toLowerCase() === spLower,
+          (m, i) =>
+            !used.has(i) &&
+            (m.gmaxFrom || m.speciesName).toLowerCase() === spLower,
         )
         if (matchIdx < 0) {
           matchIdx = pool.findIndex(
@@ -639,6 +676,8 @@ export class BattleSession {
         if (sp?.exists) {
           applySpeciesForm(target, this.dex, sp.name)
         }
+        // Requests still name the base species, so keep the Gmax look while it lasts
+        if (target.gmaxFrom) this._applyGmaxForm(target, true)
         target.item = itemInfo(this.dex, p.item)
         return target
       })
@@ -679,13 +718,38 @@ export class BattleSession {
     this.state.choiceLocked = locked
   }
 
+  // Swap a mon to its Gigantamax form (sprite + name) and back to the stored base form
+  _applyGmaxForm(mon, on) {
+    if (on) {
+      if (!mon.gmaxFrom) mon.gmaxFrom = mon.speciesName
+      const base =
+        this.dex.species.get(mon.gmaxFrom).baseSpecies || mon.gmaxFrom
+      applySpeciesForm(
+        mon,
+        this.dex,
+        this.dex.species.get(mon.gmaxFrom + '-Gmax').exists
+          ? mon.gmaxFrom + '-Gmax'
+          : base + '-Gmax',
+      )
+    } else {
+      const base = mon.gmaxFrom
+      mon.gmaxFrom = null
+      applySpeciesForm(mon, this.dex, base)
+    }
+  }
+
   _monFromIdent(ident) {
     const { side, name } = parseIdent(ident)
     const sideObj = this.state.sides[side]
     if (!sideObj) return null
     const clean = name.toLowerCase()
     return (
-      sideObj.pokemon.find((m) => m.speciesName.toLowerCase() === clean) ||
+      sideObj.pokemon.find(
+        (m) =>
+          m.speciesName.toLowerCase() === clean ||
+          // A Gigantamaxed mon shows its Gmax name, but the sim still uses the base name
+          (m.gmaxFrom && m.gmaxFrom.toLowerCase() === clean),
+      ) ||
       sideObj.pokemon[sideObj.activeIndex] ||
       null
     )
@@ -1050,6 +1114,30 @@ export class BattleSession {
       const mon =
         this.state.sides[side]?.pokemon[this.state.sides[side].activeIndex]
       if (mon) mon.status = null
+      return
+    }
+
+    // Gigantamax only shows in |-start|...|Dynamax|Gmax; the species itself stays the same
+    if (
+      (cmd === '-start' || cmd === '-end') &&
+      (parts[3] || '').trim() === 'Dynamax'
+    ) {
+      const isGmax = cmd === '-start' && (parts[4] || '').trim() === 'Gmax'
+      // Dynamax always affects the active mon; its label may be the base species name
+      const side = this.state.sides[parseIdent(parts[2]).side]
+      const mon = side?.pokemon[side.activeIndex]
+      if (mon && (isGmax || (cmd === '-end' && mon.gmaxFrom))) {
+        this._applyGmaxForm(mon, isGmax)
+        this.beatCounter += 1
+        this._enqueueBeat(
+          {
+            type: 'transform',
+            side: parseIdent(parts[2]).side,
+            nonce: this.beatCounter,
+          },
+          BEAT_MS.transform,
+        )
+      }
       return
     }
 

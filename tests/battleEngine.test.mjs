@@ -100,3 +100,144 @@ test('starters stay hidden until their own send-out beat', async () => {
   assert.equal(active(last, 'p1').recalled, false)
   assert.equal(active(last, 'p2').recalled, false)
 })
+
+// Runs a battle at instant speed and returns the session snapshots per P1 choice
+async function playBattle(p1, p2, p1Choices) {
+  const sim = await loadSim()
+  const snaps = []
+  let waiting
+  const next = () => new Promise((resolve) => (waiting = resolve))
+  let ready = next()
+  const session = new BattleSession({
+    sim,
+    p1Team: { members: p1 },
+    p2Team: { members: p2 },
+    speed: 'instant',
+    onStateChange: (s) => {
+      snaps.push(s)
+      if (s.waitingForPlayer || s.status === 'ended') waiting(s)
+    },
+  })
+  session.start()
+  let s = await ready
+  for (const choice of p1Choices) {
+    if (s.status === 'ended') break
+    ready = next()
+    session.chooseP1(choice)
+    s = await ready
+  }
+  session.destroy()
+  return snaps
+}
+
+const blissey = [{ slug: 'blissey', moves: ['protect'], level: 100 }]
+const activeOf = (s, side) => s.sides[side].pokemon[s.sides[side].activeIndex]
+test('G-Max Charizard can Dynamax in Gen 9, doubles HP and reverts after 3 turns', async () => {
+  const snaps = await playBattle(
+    [
+      {
+        slug: 'charizard',
+        gmax: true,
+        moves: ['flamethrower'],
+        level: 100,
+      },
+    ],
+    blissey,
+    ['move 1 dynamax', 'move 1', 'move 1', 'move 1'],
+  )
+  // Turn 1 request offers Dynamax
+  const first = snaps.find((s) => s.waitingForPlayer)
+  assert.equal(first.request.active[0].canDynamax, true)
+
+  const gmaxStates = snaps.filter(
+    (s) => activeOf(s, 'p1').speciesName === 'Charizard-Gmax',
+  )
+  assert.ok(gmaxStates.length > 0, 'Gmax form shown')
+  assert.equal(activeOf(gmaxStates[0], 'p1').spriteSlug, 'charizard-gmax')
+  const base = activeOf(first, 'p1')
+  // HP doubles once the silent Dynamax heal lands
+  assert.equal(
+    Math.max(...gmaxStates.map((s) => activeOf(s, 'p1').maxHp)),
+    base.maxHp * 2,
+  )
+
+  // Turns 1-3 use G-Max Wildfire, turn 4 is back to Flamethrower and base form
+  const p1Moves = snaps
+    .at(-1)
+    .log.filter((e) => e.kind === 'move' && e.side === 'p1')
+    .map((e) => e.move)
+  assert.deepEqual(p1Moves, [
+    'G-Max Wildfire',
+    'G-Max Wildfire',
+    'G-Max Wildfire',
+    'Flamethrower',
+  ])
+  const last = snaps.at(-1)
+  assert.equal(activeOf(last, 'p1').speciesName, 'Charizard')
+  assert.equal(activeOf(last, 'p1').maxHp, base.maxHp)
+  assert.equal(last.request.active[0].canDynamax, undefined)
+})
+
+test('a Water move under Dynamax becomes Max Geyser and starts rain', async () => {
+  const snaps = await playBattle(
+    [{ slug: 'blastoise', moves: ['surf'], level: 100 }],
+    // Blissey attacks instead of Protect, which would block Max Geyser's rain
+    [{ slug: 'blissey', moves: ['tackle'], level: 100 }],
+    ['move 1 dynamax'],
+  )
+  const log = snaps.at(-1).log
+  assert.ok(log.some((e) => e.kind === 'move' && /Max Geyser/.test(e.move)))
+  assert.equal(snaps.at(-1).weather, 'rain')
+})
+
+test('Mega Stone holders still Mega Evolve and cannot Dynamax', async () => {
+  const snaps = await playBattle(
+    [
+      {
+        slug: 'charizard',
+        item: 'Charizardite X',
+        moves: ['flare-blitz'],
+        level: 100,
+      },
+    ],
+    blissey,
+    ['move 1 mega'],
+  )
+  const first = snaps.find((s) => s.waitingForPlayer)
+  assert.equal(first.request.active[0].canMegaEvo, true)
+  assert.equal(first.request.active[0].canDynamax, undefined)
+  assert.equal(snaps.at(-1).sides.p1.pokemon[0].speciesName, 'Charizard-Mega-X')
+  assert.equal(snaps.at(-1).p1UsedMega, true)
+})
+
+test('alternate forms keep their own Gigantamax form beside a related Pokemon', async () => {
+  for (const [slug, other, expected, types] of [
+    [
+      'urshifu-rapid-strike',
+      'urshifu',
+      'Urshifu-Rapid-Strike',
+      ['fighting', 'water'],
+    ],
+    [
+      'toxtricity-low-key',
+      'toxtricity',
+      'Toxtricity-Low-Key',
+      ['electric', 'poison'],
+    ],
+  ]) {
+    const snaps = await playBattle(
+      [
+        { slug, gmax: true, moves: ['tackle'], level: 100 },
+        { slug: other, moves: ['tackle'], level: 100 },
+      ],
+      blissey,
+      ['move 1 dynamax', 'move 1', 'move 1'],
+    )
+    const active = snaps.filter((s) => s.waitingForPlayer).slice(1)
+    assert.equal(activeOf(active[0], 'p1').speciesName, expected + '-Gmax')
+    assert.deepEqual(activeOf(active[0], 'p1').types, types)
+    assert.equal(active[0].sides.p1.pokemon[1].gmaxFrom || null, null)
+    assert.equal(activeOf(snaps.at(-1), 'p1').speciesName, expected)
+    assert.ok(snaps.at(-1).sides.p1.pokemon.every((m) => !m.gmaxFrom))
+  }
+})
