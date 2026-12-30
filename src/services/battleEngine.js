@@ -650,7 +650,9 @@ export class BattleSession {
         ).toLowerCase()
 
         let matchIdx = pool.findIndex(
-          (m, i) => !used.has(i) && m.speciesName.toLowerCase() === spLower,
+          (m, i) =>
+            !used.has(i) &&
+            (m.gmaxFrom || m.speciesName).toLowerCase() === spLower,
         )
         if (matchIdx < 0) {
           matchIdx = pool.findIndex(
@@ -722,7 +724,13 @@ export class BattleSession {
       if (!mon.gmaxFrom) mon.gmaxFrom = mon.speciesName
       const base =
         this.dex.species.get(mon.gmaxFrom).baseSpecies || mon.gmaxFrom
-      applySpeciesForm(mon, this.dex, `${base}-Gmax`)
+      applySpeciesForm(
+        mon,
+        this.dex,
+        this.dex.species.get(mon.gmaxFrom + '-Gmax').exists
+          ? mon.gmaxFrom + '-Gmax'
+          : base + '-Gmax',
+      )
     } else {
       const base = mon.gmaxFrom
       mon.gmaxFrom = null
@@ -1115,7 +1123,9 @@ export class BattleSession {
       (parts[3] || '').trim() === 'Dynamax'
     ) {
       const isGmax = cmd === '-start' && (parts[4] || '').trim() === 'Gmax'
-      const mon = this._monFromIdent(parts[2])
+      // Dynamax always affects the active mon; its label may be the base species name
+      const side = this.state.sides[parseIdent(parts[2]).side]
+      const mon = side?.pokemon[side.activeIndex]
       if (mon && (isGmax || (cmd === '-end' && mon.gmaxFrom))) {
         this._applyGmaxForm(mon, isGmax)
         this.beatCounter += 1

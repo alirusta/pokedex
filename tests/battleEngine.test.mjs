@@ -209,3 +209,35 @@ test('Mega Stone holders still Mega Evolve and cannot Dynamax', async () => {
   assert.equal(snaps.at(-1).sides.p1.pokemon[0].speciesName, 'Charizard-Mega-X')
   assert.equal(snaps.at(-1).p1UsedMega, true)
 })
+
+test('alternate forms keep their own Gigantamax form beside a related Pokemon', async () => {
+  for (const [slug, other, expected, types] of [
+    [
+      'urshifu-rapid-strike',
+      'urshifu',
+      'Urshifu-Rapid-Strike',
+      ['fighting', 'water'],
+    ],
+    [
+      'toxtricity-low-key',
+      'toxtricity',
+      'Toxtricity-Low-Key',
+      ['electric', 'poison'],
+    ],
+  ]) {
+    const snaps = await playBattle(
+      [
+        { slug, gmax: true, moves: ['tackle'], level: 100 },
+        { slug: other, moves: ['tackle'], level: 100 },
+      ],
+      blissey,
+      ['move 1 dynamax', 'move 1', 'move 1'],
+    )
+    const active = snaps.filter((s) => s.waitingForPlayer).slice(1)
+    assert.equal(activeOf(active[0], 'p1').speciesName, expected + '-Gmax')
+    assert.deepEqual(activeOf(active[0], 'p1').types, types)
+    assert.equal(active[0].sides.p1.pokemon[1].gmaxFrom || null, null)
+    assert.equal(activeOf(snaps.at(-1), 'p1').speciesName, expected)
+    assert.ok(snaps.at(-1).sides.p1.pokemon.every((m) => !m.gmaxFrom))
+  }
+})
