@@ -368,8 +368,7 @@
 }
 
 @media (pointer: coarse) {
-  .triggerHelp,
-  .triggerList span .triggerItem {
+  .triggerList:has([aria-expanded]) .triggerBadge {
     min-width: 40px;
     min-height: 40px;
   }
