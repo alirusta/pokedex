@@ -1,4 +1,11 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import {
+  cloneElement,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { formatSlug } from '../services/pokeapi'
 import { getEntryBySlug } from '../services/pokemonSearch'
 import { getItemName, getItemCategory } from '../services/itemdex'
@@ -19,7 +26,8 @@ const TIP_OPEN_EVENT = 'itemdex-tip-open'
 
 // Small ⓘ button with a tooltip on hover, focus or tap; Escape / outside tap closes it.
 // A tap pins the tooltip open, since touch also focuses the button.
-function InfoTip({ text, label }) {
+export function InfoTip({ text, label, badge, badgeClassName, linkedBadge }) {
+  const evolution = badge != null || linkedBadge != null
   const [open, setOpen] = useState(false)
   const pinned = useRef(false)
   const id = useId()
@@ -78,18 +86,45 @@ function InfoTip({ text, label }) {
   return (
     <span
       ref={ref}
-      className={`${styles.tip} ${open ? styles.tipOpen : ''}`}
+      className={`${styles.tip} ${open ? styles.tipOpen : ''} ${evolution ? styles.evoTip : ''}`}
       onPointerEnter={(event) => {
-        if (event.pointerType === 'mouse') setOpen(true)
+        if (
+          event.pointerType === 'mouse' &&
+          (!evolution ||
+            window.matchMedia('(hover: hover) and (pointer: fine)').matches)
+        )
+          setOpen(true)
+      }}
+      onFocus={(event) => {
+        // Keyboard focus on an item badge also explains the evolution
+        if (linkedBadge != null && event.target.matches(':focus-visible'))
+          setOpen(true)
       }}
       onPointerLeave={(event) => {
         if (event.pointerType === 'mouse' && !pinned.current) setOpen(false)
       }}
+      onBlur={(event) => {
+        if (
+          linkedBadge != null &&
+          !ref.current?.contains(event.relatedTarget) &&
+          !pinned.current
+        )
+          setOpen(false)
+      }}
     >
+      {linkedBadge != null
+        ? cloneElement(linkedBadge, {
+            'aria-describedby': open ? id : undefined,
+          })
+        : null}
       <button
         type="button"
-        className={styles.tipBtn}
-        aria-label={label}
+        className={
+          badge != null
+            ? badgeClassName
+            : `${styles.tipBtn} ${evolution ? styles.evoTipBtn : ''}`
+        }
+        aria-label={badge != null ? undefined : label}
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
         onClick={(event) => {
@@ -110,9 +145,12 @@ function InfoTip({ text, label }) {
           // Only keyboard focus opens it; touch focus is followed by the tap click
           if (event.target.matches(':focus-visible')) setOpen(true)
         }}
-        onBlur={() => !pinned.current && setOpen(false)}
+        onBlur={(event) => {
+          if (evolution && ref.current?.contains(event.relatedTarget)) return
+          if (!pinned.current) setOpen(false)
+        }}
       >
-        ⓘ
+        {badge ?? 'ⓘ'}
       </button>
       <span ref={textRef} role="tooltip" id={id} className={styles.tipText}>
         {text}

@@ -240,6 +240,7 @@ export function TrainingPlanDialog({
             evo.details,
             lang,
             t,
+            evo.slug,
           ).join(' · ')
           const primary = `${evoName} — ${triggerText}`
           return {

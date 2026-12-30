@@ -488,3 +488,18 @@
     justify-content: flex-start;
   }
 }
+
+/* Evolution badges reuse the item tooltip without shifting the chain */
+.evoTip {
+  max-width: 100%;
+  min-width: 0;
+  margin-left: 0;
+  gap: 0.1rem;
+}
+
+@media (pointer: coarse) {
+  .evoTipBtn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

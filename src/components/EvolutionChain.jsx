@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { fetchEvolutionChain, formatSlug } from '../services/pokeapi'
 import {
-  formatEvolutionTriggers,
+  findEvolutionOverride,
+  getEvolutionInfo,
   pickPrimaryDetail,
 } from '../utils/evolutionFormat'
+import { getItemCategory, loadItemCatalog } from '../services/itemdex'
+import { InfoTip } from './Itemdex'
 import styles from './EvolutionChain.module.css'
 
 function isLinearTree(node) {
@@ -61,12 +64,28 @@ function StageCard({ node, isCurrent, onSelectPokemon, lang, t }) {
   )
 }
 
-function TriggerBadges({ details, lang, t, onSelectItem }) {
-  const badges = formatEvolutionTriggers(details, lang, t)
+// Whether any evolved species needs the lazy Itemdex catalog
+function needsItemCatalog(node) {
+  if (!node) return false
+  const override = findEvolutionOverride(node.slug)
+  return Boolean(
+    override?.itemSlug ||
+    override?.alternatives ||
+    node.evolvesTo.some(needsItemCatalog),
+  )
+}
+
+function TriggerBadges({ species, details, lang, t, onSelectItem }) {
+  const { badges, description, itemSlugs, replaced } = getEvolutionInfo(
+    details,
+    lang,
+    t,
+    species,
+  )
   // Item slugs behind the item badges, so they can link to the Itemdex
   const detail = pickPrimaryDetail(details)
   const itemLinks = new Map()
-  if (onSelectItem && detail?.itemSlug) {
+  if (onSelectItem && !replaced && detail?.itemSlug) {
     itemLinks.set(
       detail.itemNames?.[lang] ||
         detail.itemNames?.en ||
@@ -74,7 +93,7 @@ function TriggerBadges({ details, lang, t, onSelectItem }) {
       detail.itemSlug,
     )
   }
-  if (onSelectItem && detail?.heldItemSlug) {
+  if (onSelectItem && !replaced && detail?.heldItemSlug) {
     const itemName =
       detail.heldItemNames?.[lang] ||
       detail.heldItemNames?.en ||
@@ -84,11 +103,17 @@ function TriggerBadges({ details, lang, t, onSelectItem }) {
       detail.heldItemSlug,
     )
   }
+  // New links only for items that actually exist in the Itemdex catalog
+  if (onSelectItem && replaced) {
+    for (const [badge, slug] of itemSlugs) {
+      if (getItemCategory(slug)) itemLinks.set(badge, slug)
+    }
+  }
   return (
     <div className={styles.triggerList}>
-      {badges.map((badge) => {
+      {badges.map((badge, index) => {
         const itemSlug = itemLinks.get(badge)
-        return itemSlug ? (
+        const content = itemSlug ? (
           <button
             key={badge}
             type="button"
@@ -102,6 +127,18 @@ function TriggerBadges({ details, lang, t, onSelectItem }) {
           <span key={badge} className={styles.triggerBadge}>
             {badge}
           </span>
+        )
+        // One explanation is enough for badges that share it (e.g. Peat Block + Full Moon)
+        if (!description || (index > 0 && !replaced)) return content
+        return (
+          <InfoTip
+            key={badge}
+            text={description}
+            label={t.evoTriggers.details.replace('{name}', badge)}
+            badge={itemSlug ? undefined : badge}
+            badgeClassName={`${styles.triggerBadge} ${styles.triggerHelp}`}
+            linkedBadge={itemSlug ? content : undefined}
+          />
         )
       })}
     </div>
@@ -146,6 +183,7 @@ function BranchTree({
                 <div className={styles.connector}>
                   <TriggerBadges
                     onSelectItem={onSelectItem}
+                    species={stage.slug}
                     details={stage.details}
                     lang={lang}
                     t={t}
@@ -175,6 +213,7 @@ function BranchTree({
               <div key={child.slug} className={styles.branchCell}>
                 <TriggerBadges
                   onSelectItem={onSelectItem}
+                  species={child.slug}
                   details={child.details}
                   lang={lang}
                   t={t}
@@ -190,6 +229,7 @@ function BranchTree({
                   <div key={grandChild.slug} className={styles.subEvolution}>
                     <span className={styles.downArrow} aria-hidden="true" />
                     <TriggerBadges
+                      species={grandChild.slug}
                       details={grandChild.details}
                       lang={lang}
                       t={t}
@@ -236,6 +276,13 @@ export function EvolutionChain({
 
     let ignore = false
     fetchEvolutionChain(evolutionChainUrl)
+      // Load the catalog first so item badges don't change after the first render
+      .then(async (chain) => {
+        if (needsItemCatalog(chain)) {
+          await loadItemCatalog().catch(() => null)
+        }
+        return chain
+      })
       .then((chain) => {
         if (ignore) return
         setState({
@@ -291,6 +338,7 @@ export function EvolutionChain({
               <div className={styles.connector}>
                 <TriggerBadges
                   onSelectItem={onSelectItem}
+                  species={stage.slug}
                   details={stage.details}
                   lang={lang}
                   t={t}

@@ -490,6 +490,46 @@ export const STRATEGIC_ITEM_TEXT = {
     de: 'Ein Caesurio mit diesem Item entwickelt sich zu Gladimperio, wenn es 3 Anführer-Caesurio besiegt.',
     ja: 'キリキザンに持たせて、群れを率いるキリキザンを3匹倒すとドドゲザンに進化する。',
   },
+  'gimmighoul-coin': {
+    en: 'Evolution item. Gimmighoul evolves into Gholdengo when leveled up while carrying 999 coins.',
+    de: 'Entwicklungsitem. Gierspenst entwickelt sich bei einem Levelaufstieg zu Monetigo, wenn man 999 Münzen besitzt.',
+    ja: '進化のどうぐ。コインを999枚持った状態でコレクレーがレベルアップするとサーフゴーに進化する。',
+  },
+  'strawberry-sweet': {
+    en: 'Evolution item. Milcery holding it evolves into Alcremie with a Strawberry decoration when you spin your character.',
+    de: 'Entwicklungsitem. Hält Hokumil es, entwickelt es sich zu Pokusan mit Zucker-Erdbeere-Verzierung, wenn du deine Spielfigur drehst.',
+    ja: '進化のどうぐ。マホミルに持たせて主人公をくるくる回すと、いちごアの飾りをつけたマホイップに進化する。',
+  },
+  'berry-sweet': {
+    en: 'Evolution item. Milcery holding it evolves into Alcremie with a Berry decoration when you spin your character.',
+    de: 'Entwicklungsitem. Hält Hokumil es, entwickelt es sich zu Pokusan mit Zucker-Beere-Verzierung, wenn du deine Spielfigur drehst.',
+    ja: '進化のどうぐ。マホミルに持たせて主人公をくるくる回すと、ベリーアの飾りをつけたマホイップに進化する。',
+  },
+  'love-sweet': {
+    en: 'Evolution item. Milcery holding it evolves into Alcremie with a Love decoration when you spin your character.',
+    de: 'Entwicklungsitem. Hält Hokumil es, entwickelt es sich zu Pokusan mit Zucker-Herz-Verzierung, wenn du deine Spielfigur drehst.',
+    ja: '進化のどうぐ。マホミルに持たせて主人公をくるくる回すと、ハートアの飾りをつけたマホイップに進化する。',
+  },
+  'star-sweet': {
+    en: 'Evolution item. Milcery holding it evolves into Alcremie with a Star decoration when you spin your character.',
+    de: 'Entwicklungsitem. Hält Hokumil es, entwickelt es sich zu Pokusan mit Zucker-Stern-Verzierung, wenn du deine Spielfigur drehst.',
+    ja: '進化のどうぐ。マホミルに持たせて主人公をくるくる回すと、スターアの飾りをつけたマホイップに進化する。',
+  },
+  'clover-sweet': {
+    en: 'Evolution item. Milcery holding it evolves into Alcremie with a Clover decoration when you spin your character.',
+    de: 'Entwicklungsitem. Hält Hokumil es, entwickelt es sich zu Pokusan mit Zucker-Kleeblatt-Verzierung, wenn du deine Spielfigur drehst.',
+    ja: '進化のどうぐ。マホミルに持たせて主人公をくるくる回すと、よつばアの飾りをつけたマホイップに進化する。',
+  },
+  'flower-sweet': {
+    en: 'Evolution item. Milcery holding it evolves into Alcremie with a Flower decoration when you spin your character.',
+    de: 'Entwicklungsitem. Hält Hokumil es, entwickelt es sich zu Pokusan mit Zucker-Blume-Verzierung, wenn du deine Spielfigur drehst.',
+    ja: '進化のどうぐ。マホミルに持たせて主人公をくるくる回すと、おはなアの飾りをつけたマホイップに進化する。',
+  },
+  'ribbon-sweet': {
+    en: 'Evolution item. Milcery holding it evolves into Alcremie with a Ribbon decoration when you spin your character.',
+    de: 'Entwicklungsitem. Hält Hokumil es, entwickelt es sich zu Pokusan mit Zucker-Schleife-Verzierung, wenn du deine Spielfigur drehst.',
+    ja: '進化のどうぐ。マホミルに持たせて主人公をくるくる回すと、リボンアの飾りをつけたマホイップに進化する。',
+  },
   'linking-cord': {
     en: 'A mysterious cord from Pokémon Legends: Arceus. It evolves Kadabra, Machoke, Graveler and Haunter on its own, without a trade.',
     de: 'Eine geheimnisvolle Schnur aus Pokémon-Legenden: Arceus. Sie entwickelt Kadabra, Maschock, Georok und Alpollo von allein, ganz ohne Tausch.',

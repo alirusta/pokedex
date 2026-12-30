@@ -557,7 +557,8 @@ function resolveSpeciesNamesByUrl(speciesRef) {
   return local?.names ?? extractLocalizedNames(null, slug)
 }
 
-function normalizeEvolutionDetail(detail, itemMap) {
+// Keeps the conditions the evolution badges need from one PokéAPI detail entry
+export function normalizeEvolutionDetail(detail, itemMap = new Map()) {
   const itemSlug = detail?.item?.name ?? null
   const heldItemSlug = detail?.held_item?.name ?? null
   return {
@@ -585,6 +586,11 @@ function normalizeEvolutionDetail(detail, itemMap) {
     partyType: detail?.party_type?.name ?? null,
     tradeSpeciesNames: resolveSpeciesNamesByUrl(detail?.trade_species),
     hasLocation: Boolean(detail?.location?.name),
+    usedMove: detail?.used_move?.name ?? null,
+    minMoveCount: detail?.min_move_count ?? null,
+    minSteps: detail?.min_steps ?? null,
+    minDamageTaken: detail?.min_damage_taken ?? null,
+    needsMultiplayer: Boolean(detail?.needs_multiplayer),
   }
 }
 

@@ -340,3 +340,36 @@
     background: #cbd5e1;
   }
 }
+
+/* Plain badge that opens its full evolution explanation */
+.triggerHelp {
+  border: 0;
+  font-family: inherit;
+  cursor: help;
+  max-width: 100%;
+}
+
+/* Room for the longer explained badges on desktop */
+@media (min-width: 461px) {
+  .connector:has([aria-expanded]) {
+    max-width: 176px;
+  }
+}
+
+.triggerHelp:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .triggerHelp:hover {
+    background: #cbd5e1;
+  }
+}
+
+@media (pointer: coarse) {
+  .triggerList:has([aria-expanded]) .triggerBadge {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

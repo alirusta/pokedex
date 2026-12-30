@@ -133,6 +133,15 @@ export const ITEM_EVOLUTIONS = {
   'scroll-of-darkness': [['kubfu', 'urshifu-single-strike']],
   'scroll-of-waters': [['kubfu', 'urshifu-rapid-strike']],
   'leaders-crest': [['bisharp', 'kingambit']],
+  'gimmighoul-coin': [['gimmighoul', 'gholdengo']],
+  // Alcremie Sweets: Milcery holds one and spins; the Sweet sets Alcremie's decoration
+  'strawberry-sweet': [['milcery', 'alcremie']],
+  'berry-sweet': [['milcery', 'alcremie']],
+  'love-sweet': [['milcery', 'alcremie']],
+  'star-sweet': [['milcery', 'alcremie']],
+  'clover-sweet': [['milcery', 'alcremie']],
+  'flower-sweet': [['milcery', 'alcremie']],
+  'ribbon-sweet': [['milcery', 'alcremie']],
   // Link Trade pseudo-item: every evolution that happens by trading without a held item
   'link-trade': [
     ['kadabra', 'alakazam'],
