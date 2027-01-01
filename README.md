@@ -88,7 +88,7 @@ The tests in `tests/` cover pure logic such as the Trainer Card and badges, trai
 .github/workflows/  # CI workflow (lint, format check, tests, build)
 src/
 ├── components/     # Pokédex shell, search, card, Sprite Viewer, Inspector, Itemdex, filters, Team Lab, Battle Arena, Trainer Card (+ CSS Modules)
-├── config/         # Legal link configuration
+├── config/         # Legal link configuration (Impressum URL)
 ├── data/           # Compact static EN / DE / JA autocomplete index
 ├── hooks/          # Language, Pokémon data, sound, teams, bezel light
 ├── i18n/           # EN / DE / JA translations
@@ -107,7 +107,10 @@ Grand Pokédex is an unofficial, non-commercial fan and portfolio project. Poké
 - [`@pkmn/sim`](https://github.com/pkmn/ps) — battle simulator (MIT)
 - [Montserrat](https://fonts.google.com/specimen/Montserrat) — self-hosted font (SIL Open Font License 1.1)
 
+## Privacy & Legal
+
+No accounts, analytics or tracking cookies: all saved data stays in the browser's `localStorage`. The full privacy policy (EN / DE / JA) is built into the app's footer, and the Impressum links to the author's website.
+
 ## Roadmap
 
 - **Battle music:** Custom royalty-free battle music tracks to re-enable the Music button, plus optional real 8-bit move sound effect clips.
-- **Legal pages:** Link the Privacy Policy and Impressum from the author's personal website in the footer.
