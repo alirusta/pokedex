@@ -2,7 +2,7 @@
 
 **Live demo:** [pokedex.alirusta.workers.dev](https://pokedex.alirusta.workers.dev)
 
-A personal Pokédex built with React and the [PokéAPI](https://pokeapi.co/), designed like a classic red Pokédex that smoothly folds open. It has grown into a small Pokémon companion: browse entries, build teams in the Team Lab, and battle in a turn-based Battle Arena with iconic trainers, all saved locally in your browser.
+A personal Pokédex built with React and the [PokéAPI](https://pokeapi.co/), designed like a classic red Pokédex that smoothly folds open. It has grown into a small Pokémon companion: browse entries and items, filter Pokémon by type and ability, build teams in the Team Lab, and battle in a turn-based Battle Arena with iconic trainers, weather and lore-matched arenas, all saved locally in your browser.
 
 ## Current Features
 
@@ -15,19 +15,28 @@ A personal Pokédex built with React and the [PokéAPI](https://pokeapi.co/), de
 - **In-LCD Sprite Viewer:** Click any sprite or the expand button to zoom (`1×`–`5×` via wheel, pinch, double-click/tap, or toolbar), pan, toggle Light/Dark backdrop, pop out to a native fullscreen `<dialog>`, and switch Front/Back, Shiny, Form, or Version (including Official Artwork and Pokémon HOME) while zoomed.
 - **In-screen Inspector (Overview, Moves & Evolutions):** Switch the lower LCD between **Overview** (entry text, height/weight, base stats, clickable abilities with localized descriptions), **Moves** (Level-Up / All filter, paginated with swipe support, lazy-loaded elemental move pills with inline SVG type symbols, and Move Detail with Power/Accuracy/PP and type effectiveness matchups), and **Evolutions** (lazy-loaded interactive linear and branching evolution chains with localized trigger badges and item names).
 - **Audio & cries:** Plays official PokéAPI cries with legacy fallback, controlled by a persisted header mute toggle.
+- **Real evolution triggers:** Evolution badges show the actual method (level, item, trade, Link Trade, friendship, special items like the Gimmighoul Coin or Alcremie Sweets) instead of a generic "Special" label.
 - **Multilingual (EN / DE / JA):** Instant language switching for UI copy, stats, types, official Pokémon names, abilities, and moves.
+
+### Itemdex & Filters
+
+- **Itemdex:** Search every item in EN / DE / JA right in the Pokédex tab, browse 8 strategic categories (including fossils and TMs), and see TM moves, evolution uses, form changes, and wild holders (one row with an expandable `+N more`).
+- **Pokémon Filter:** Filter by type and ability, including a pure single-type option, with duplicate types blocked across dropdowns.
+- **Ability Browser:** Browse and search all 314 abilities from the filter panel.
 
 ### Favorites & Team Lab
 
 - **Favorites:** Star Pokémon into a collapsible Favorites shelf.
 - **Teams:** Add the current Pokémon or form to a team with `+ Team`, and manage up to 6-member teams (new, rename, duplicate, delete) in the wider Team Lab workspace.
 - **Editions & Training Plan:** Pick a game edition per team (National Dex or Gen I–IX version groups) to filter available Pokémon and learnsets, and plan each member's training steps (evolutions, TMs, level-up moves, items, custom steps) with notes.
-- **Competitive sets:** Edit nature, EVs, IVs, ability, item, Tera type, and moves per member.
+- **Competitive sets:** Edit nature, EVs, IVs, ability, item, Tera type, and moves per member, with a trilingual move and held-item picker, guards against species-locked items, a stats legend, and a type coverage modal.
 - **Import & export:** Import teams from Pokémon Showdown / Poképaste text or PKHeX Showdown `.txt` exports, export teams as Showdown text, share a team via URL, and back up or restore all teams as JSON.
 
 ### Battle Arena
 
 - **Turn-based battles powered by [`@pkmn/sim`](https://github.com/pkmn/ps):** Real Pokémon Showdown battle mechanics, lazy-loaded only when the Battle Arena opens so the Pokédex stays light. Choose 6v6 or 1v1, playback speed (1×, 2×, Instant), and your trainer avatar.
+- **Weather & arenas:** Sun, rain, sandstorm and snow effects on the battlefield, and lore-matched arenas with an arena picker.
+- **Fair scaling & mechanics:** Opponent levels scale to your team, with Mega Evolution, Gen 9 Dynamax and Gigantamax handled correctly.
 - **30 iconic & World Champion trainers:** Gym Leaders, Elite Four, rivals and villains, Champions, and World Champions with pixel trainer sprites, each with a curated level-50 team.
 - **Randomizer:** Three modes (Mayhem, Optimized, Legendaries) generate random opposing teams, with Shiny support.
 - **Battle audio:** PokéAPI cries and synthesized sound effects. The Music button is paused until custom royalty-free battle tracks are ready.
@@ -42,6 +51,7 @@ A personal Pokédex built with React and the [PokéAPI](https://pokeapi.co/), de
 - ESLint 10 & Prettier 3
 - Node 24 built-in test runner (`node --test`)
 - GitHub Actions CI
+- Cloudflare Workers hosting (static assets)
 
 ## Local Setup
 
@@ -77,7 +87,7 @@ The tests in `tests/` cover pure logic such as the Trainer Card and badges, trai
 ```text
 .github/workflows/  # CI workflow (lint, format check, tests, build)
 src/
-├── components/     # Pokédex shell, search, card, Sprite Viewer, Inspector, Team Lab, Battle Arena, Trainer Card (+ CSS Modules)
+├── components/     # Pokédex shell, search, card, Sprite Viewer, Inspector, Itemdex, filters, Team Lab, Battle Arena, Trainer Card (+ CSS Modules)
 ├── config/         # Legal link configuration
 ├── data/           # Compact static EN / DE / JA autocomplete index
 ├── hooks/          # Language, Pokémon data, sound, teams, bezel light
@@ -100,5 +110,4 @@ Grand Pokédex is an unofficial, non-commercial fan and portfolio project. Poké
 ## Roadmap
 
 - **Battle music:** Custom royalty-free battle music tracks to re-enable the Music button, plus optional real 8-bit move sound effect clips.
-- **Legal pages:** Live Privacy Policy and Impressum URLs once the author's personal website is deployed.
-- **Safari:** Direct verification in Safari.
+- **Legal pages:** Link the Privacy Policy and Impressum from the author's personal website in the footer.
