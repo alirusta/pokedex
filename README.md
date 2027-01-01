@@ -22,7 +22,7 @@ A personal Pokédex built with React and the [PokéAPI](https://pokeapi.co/), de
 
 - **Itemdex:** Search every item in EN / DE / JA right in the Pokédex tab, browse 8 strategic categories (including fossils and TMs), and see TM moves, evolution uses, form changes, and wild holders (one row with an expandable `+N more`).
 - **Pokémon Filter:** Filter by type and ability, including a pure single-type option, with duplicate types blocked across dropdowns.
-- **Ability Browser:** Browse and search all 314 abilities and jump straight to the Pokémon that have them.
+- **Ability Browser:** Browse and search all 314 abilities from the filter panel.
 
 ### Favorites & Team Lab
 
