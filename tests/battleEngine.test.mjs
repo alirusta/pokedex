@@ -362,3 +362,56 @@ test('Gigantamax still swaps the sprite and is tracked as Dynamax', async () => 
   assert.equal(activeOf(last, 'p1').speciesName, 'Charizard')
   assert.equal(activeOf(last, 'p1').dynamax, false)
 })
+
+test('silent heals update HP without a log line or heal beat; normal heals still log', async () => {
+  const sim = await loadSim()
+  let ready
+  const started = new Promise((resolve) => (ready = resolve))
+  const session = new BattleSession({
+    sim,
+    p1Team: {
+      members: [{ slug: 'blissey', moves: ['soft-boiled'], level: 100 }],
+    },
+    p2Team: {
+      members: [{ slug: 'chansey', moves: ['soft-boiled'], level: 100 }],
+    },
+    speed: 'instant',
+    onStateChange: (s) => {
+      if (s.waitingForPlayer) ready()
+    },
+  })
+  session.start()
+  await started
+
+  // Collect beats without playing them back
+  const beats = []
+  session._enqueueBeat = (beat) => {
+    beats.push({
+      beat,
+      mon: {
+        ...session.state.sides.p1.pokemon[session.state.sides.p1.activeIndex],
+      },
+    })
+  }
+  session.state.log = []
+  const mon = session.state.sides.p1.pokemon[session.state.sides.p1.activeIndex]
+  mon.hp = 100
+  mon.hpPct = 25
+
+  session._handleProtocolLine('|-heal|p1a: Blissey|644/644|[silent]')
+  assert.equal(mon.hp, 644)
+  assert.equal(mon.maxHp, 644)
+  assert.equal(mon.hpPct, 100)
+  assert.deepEqual(session.state.log, [])
+  assert.ok(beats.every((b) => b.beat?.type !== 'heal'))
+  assert.ok(
+    beats.some((b) => b.mon.hp === 644),
+    'updated HP is shown',
+  )
+
+  session._handleProtocolLine('|-heal|p1a: Blissey|644/672')
+  assert.equal(session.state.log.length, 1)
+  assert.equal(session.state.log[0].kind, 'heal')
+  assert.equal(beats.at(-1).beat.type, 'heal')
+  session.destroy()
+})

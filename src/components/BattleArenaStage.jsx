@@ -89,6 +89,12 @@ function CombatantHud({
   const statusLabel = statusCode
     ? t.battle.status[statusCode] || statusCode.toUpperCase()
     : null
+  const dynamaxLabel = mon.dynamax
+    ? (mon.dynamaxTurns === 1
+        ? t.battle.dynamaxBadgeOne
+        : t.battle.dynamaxBadge
+      ).replace('{n}', mon.dynamaxTurns)
+    : ''
 
   return (
     <div
@@ -141,11 +147,13 @@ function CombatantHud({
           </span>
         )}
         {mon.dynamax && !mon.fainted && (
-          <span className={styles.dynamaxPill}>
-            {(mon.dynamaxTurns === 1
-              ? t.battle.dynamaxBadgeOne
-              : t.battle.dynamaxBadge
-            ).replace('{n}', mon.dynamaxTurns)}
+          <span
+            className={styles.dynamaxPill}
+            role="img"
+            aria-label={dynamaxLabel}
+            title={dynamaxLabel}
+          >
+            {t.battle.dynamaxBadgeShort.replace('{n}', mon.dynamaxTurns)}
           </span>
         )}
       </div>

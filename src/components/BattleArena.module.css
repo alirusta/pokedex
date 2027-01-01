@@ -717,10 +717,15 @@
 
 /* Dynamax: bigger sprite with a red/pink glow while it lasts */
 .dynamaxed .spriteImg {
-  transform: scale(1.22);
+  transform: scale(1.45);
   transform-origin: 50% 100%;
   filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.7))
     drop-shadow(0 0 7px #f43f5e) drop-shadow(0 0 14px rgba(244, 63, 94, 0.7));
+}
+
+.oppRow .dynamaxed .spriteImg {
+  /* The opponent sits near the top of the field, so grow downward */
+  transform-origin: 50% 10%;
 }
 
 .dynamaxPill {
@@ -1699,7 +1704,25 @@
   }
 
   .hudCard {
+    position: relative;
     padding: 0.45rem 0.55rem;
+  }
+
+  /* Narrow cards: pin the pill to the outer edge so the rows don't shift */
+  .dynamaxPill {
+    position: absolute;
+    right: 6px;
+    z-index: 3;
+    line-height: 1;
+    padding: 2px 5px;
+  }
+
+  .hudOpp .dynamaxPill {
+    top: -8px;
+  }
+
+  .hudPlayer .dynamaxPill {
+    bottom: -8px;
   }
 
   .monName {

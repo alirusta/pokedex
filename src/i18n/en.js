@@ -634,6 +634,7 @@ export const en = {
     yourMove: 'Choose a move',
     dynamaxBadge: 'Dynamax · {n} turns left',
     dynamaxBadgeOne: 'Dynamax · 1 turn left',
+    dynamaxBadgeShort: 'Dynamax · {n}',
     forceSwitchPrompt: 'Choose your next Pokémon',
     switchLabel: 'Switch Pokémon',
     autoRunning: 'Auto-Battle in progress…',

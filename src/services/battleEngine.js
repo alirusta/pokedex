@@ -1095,7 +1095,12 @@ export class BattleSession {
         return
       }
 
-      // -heal
+      // -heal: silent heals (e.g. Dynamax max-HP change) only update HP
+      if (parts.slice(4).some((p) => p.trim() === '[silent]')) {
+        // Refresh the view without a heal log or animation
+        this._enqueueBeat(null, 0)
+        return
+      }
       this._flushPendingCallouts(side)
       this._pushLog({
         kind: 'heal',

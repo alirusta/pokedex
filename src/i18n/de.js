@@ -639,6 +639,7 @@ export const de = {
     yourMove: 'Wähle eine Attacke',
     dynamaxBadge: 'Dynamax · noch {n} Runden',
     dynamaxBadgeOne: 'Dynamax · noch 1 Runde',
+    dynamaxBadgeShort: 'Dynamax · {n}',
     forceSwitchPrompt: 'Wähle dein nächstes Pokémon',
     switchLabel: 'Pokémon wechseln',
     autoRunning: 'Auto-Kampf läuft…',

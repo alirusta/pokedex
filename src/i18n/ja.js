@@ -636,6 +636,7 @@ export const ja = {
     yourMove: 'わざを選ぶ',
     dynamaxBadge: 'ダイマックス · 残り{n}ターン',
     dynamaxBadgeOne: 'ダイマックス · 残り1ターン',
+    dynamaxBadgeShort: 'ダイマックス · {n}',
     forceSwitchPrompt: '次のポケモンを選ぼう',
     switchLabel: 'ポケモン交代',
     autoRunning: 'オートバトル進行中…',
