@@ -219,6 +219,7 @@ export function BattleSprite({
     isPhysicalLunge ? (side === 'p1' ? styles.lungeP1 : styles.lungeP2) : '',
     isPhysicalTarget || isHit ? styles.hitFlash : '',
     isTransform ? styles.transformFlash : '',
+    mon.dynamax && !mon.fainted ? styles.dynamaxed : '',
   ]
     .filter(Boolean)
     .join(' ')

@@ -241,3 +241,177 @@ test('alternate forms keep their own Gigantamax form beside a related Pokemon', 
     assert.ok(snaps.at(-1).sides.p1.pokemon.every((m) => !m.gmaxFrom))
   }
 })
+
+// Snapshots where the given side's active mon is Dynamaxed, with its turns left
+const dynamaxTurnsOf = (snaps, side) =>
+  snaps
+    .filter((s) => activeOf(s, side).dynamax)
+    .map((s) => activeOf(s, side).dynamaxTurns)
+const logKinds = (s) => s.log.map((e) => e.kind)
+
+test('plain Dynamax marks the mon, counts down turns and ends after 3 turns', async () => {
+  const snaps = await playBattle(
+    [{ slug: 'blissey', moves: ['soft-boiled'], level: 100 }],
+    [{ slug: 'chansey', moves: ['soft-boiled'], level: 100 }],
+    ['move 1 dynamax', 'move 1', 'move 1', 'move 1'],
+  )
+  const turns = dynamaxTurnsOf(snaps, 'p1')
+  assert.ok(turns.length > 0, 'plain Dynamax is tracked')
+  assert.deepEqual([...new Set(turns)], [3, 2, 1])
+  // The request while Dynamaxed carries the Max Move data for the buttons
+  const during = snaps.find(
+    (s) => s.waitingForPlayer && activeOf(s, 'p1').dynamax,
+  )
+  assert.deepEqual(during.request.active[0].maxMoves.maxMoves[0], {
+    move: 'maxguard',
+    target: 'self',
+    id: 'maxguard',
+    name: 'Max Guard',
+    type: 'normal',
+    category: 'Status',
+    basePower: 0,
+    accuracy: true,
+    priority: 0,
+    shortDesc: during.request.active[0].maxMoves.maxMoves[0].shortDesc,
+  })
+  const last = snaps.at(-1)
+  assert.equal(activeOf(last, 'p1').dynamax, false)
+  assert.ok(logKinds(last).includes('dynamax'))
+  assert.ok(logKinds(last).includes('dynamaxEnd'))
+})
+
+test('Max Moves take type and power from the base move', async () => {
+  const snaps = await playBattle(
+    [
+      {
+        slug: 'cinderace',
+        moves: ['flare-blitz', 'temper-flare', 'protect'],
+        level: 100,
+      },
+    ],
+    [{ slug: 'blissey', moves: ['soft-boiled'], level: 100 }],
+    ['move 1 dynamax'],
+  )
+  const during = snaps.find(
+    (s) => s.waitingForPlayer && activeOf(s, 'p1').dynamax,
+  )
+  const max = during.request.active[0].maxMoves.maxMoves
+  assert.deepEqual(
+    max.map((m) => [m.name, m.type, m.basePower]),
+    [
+      ['Max Flare', 'fire', 140],
+      ['Max Flare', 'fire', 130],
+      ['Max Guard', 'normal', 0],
+    ],
+  )
+})
+
+test('switching out clears plain Dynamax', async () => {
+  const snaps = await playBattle(
+    [
+      { slug: 'blissey', moves: ['soft-boiled'], level: 100 },
+      { slug: 'pikachu', moves: ['tackle'], level: 100 },
+    ],
+    [{ slug: 'chansey', moves: ['soft-boiled'], level: 100 }],
+    ['move 1 dynamax', 'switch 2'],
+  )
+  assert.ok(dynamaxTurnsOf(snaps, 'p1').length > 0)
+  const last = snaps.at(-1)
+  assert.equal(activeOf(last, 'p1').speciesName, 'Pikachu')
+  assert.ok(last.sides.p1.pokemon.every((m) => !m.dynamax))
+})
+
+test('fainting clears plain Dynamax', async () => {
+  const snaps = await playBattle(
+    [
+      { slug: 'magikarp', moves: ['tackle'], level: 1 },
+      { slug: 'pikachu', moves: ['tackle'], level: 100 },
+    ],
+    [{ slug: 'machamp', moves: ['dynamic-punch'], level: 100 }],
+    ['move 1 dynamax', 'switch 2'],
+  )
+  assert.ok(
+    snaps.some((s) =>
+      s.sides.p1.pokemon.some((m) => m.speciesName === 'Magikarp' && m.dynamax),
+    ),
+  )
+  const karp = snaps
+    .at(-1)
+    .sides.p1.pokemon.find((m) => m.speciesName === 'Magikarp')
+  assert.equal(karp.fainted, true)
+  assert.equal(karp.dynamax, false)
+})
+
+test('Gigantamax still swaps the sprite and is tracked as Dynamax', async () => {
+  const snaps = await playBattle(
+    [{ slug: 'charizard', gmax: true, moves: ['flamethrower'], level: 100 }],
+    [{ slug: 'chansey', moves: ['soft-boiled'], level: 100 }],
+    ['move 1 dynamax', 'move 1', 'move 1', 'move 1'],
+  )
+  const gmax = snaps.filter(
+    (s) => activeOf(s, 'p1').speciesName === 'Charizard-Gmax',
+  )
+  assert.ok(gmax.length > 0)
+  assert.ok(gmax.every((s) => activeOf(s, 'p1').dynamax))
+  assert.equal(
+    gmax.find((s) => s.waitingForPlayer).request.active[0].maxMoves.maxMoves[0]
+      .name,
+    'G-Max Wildfire',
+  )
+  const last = snaps.at(-1)
+  assert.equal(activeOf(last, 'p1').speciesName, 'Charizard')
+  assert.equal(activeOf(last, 'p1').dynamax, false)
+})
+
+test('silent heals update HP without a log line or heal beat; normal heals still log', async () => {
+  const sim = await loadSim()
+  let ready
+  const started = new Promise((resolve) => (ready = resolve))
+  const session = new BattleSession({
+    sim,
+    p1Team: {
+      members: [{ slug: 'blissey', moves: ['soft-boiled'], level: 100 }],
+    },
+    p2Team: {
+      members: [{ slug: 'chansey', moves: ['soft-boiled'], level: 100 }],
+    },
+    speed: 'instant',
+    onStateChange: (s) => {
+      if (s.waitingForPlayer) ready()
+    },
+  })
+  session.start()
+  await started
+
+  // Collect beats without playing them back
+  const beats = []
+  session._enqueueBeat = (beat) => {
+    beats.push({
+      beat,
+      mon: {
+        ...session.state.sides.p1.pokemon[session.state.sides.p1.activeIndex],
+      },
+    })
+  }
+  session.state.log = []
+  const mon = session.state.sides.p1.pokemon[session.state.sides.p1.activeIndex]
+  mon.hp = 100
+  mon.hpPct = 25
+
+  session._handleProtocolLine('|-heal|p1a: Blissey|644/644|[silent]')
+  assert.equal(mon.hp, 644)
+  assert.equal(mon.maxHp, 644)
+  assert.equal(mon.hpPct, 100)
+  assert.deepEqual(session.state.log, [])
+  assert.ok(beats.every((b) => b.beat?.type !== 'heal'))
+  assert.ok(
+    beats.some((b) => b.mon.hp === 644),
+    'updated HP is shown',
+  )
+
+  session._handleProtocolLine('|-heal|p1a: Blissey|644/672')
+  assert.equal(session.state.log.length, 1)
+  assert.equal(session.state.log[0].kind, 'heal')
+  assert.equal(beats.at(-1).beat.type, 'heal')
+  session.destroy()
+})
