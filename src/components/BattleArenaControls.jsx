@@ -1,5 +1,6 @@
 import { getMegaButtonState } from '../services/battleForms'
 import { getLocalizedSpeciesName } from '../services/battlePresets'
+import { getMoveDisplayName } from '../services/nameSearch'
 import { SwitchSprite } from './BattleArenaSprites'
 import { hpColorClass } from './battleArenaHp'
 import { FALLBACK_TYPE_COLOR, TYPE_COLORS } from './typeColors'
@@ -41,6 +42,9 @@ function formatLogEntry(entry, lang, t) {
     }
     case 'transform':
       return L.transform.replace('{species}', name)
+    case 'dynamax':
+    case 'dynamaxEnd':
+      return L[entry.kind].replace('{species}', name)
     case 'faint':
       return L.faint.replace('{species}', name)
     case 'win':
@@ -93,6 +97,27 @@ export function BattleArenaControls({
   const canDynamax = Boolean(activeReq?.canDynamax)
   const hasGimmick = canMega || megaUsed || canUltra || canDynamax
   const requestId = battleState.requestId ?? 0
+  // While Dynamaxed the buttons show the Max Moves the sim will actually use
+  const maxMoves = activeReq?.maxMoves?.maxMoves
+  const moves =
+    p1ActiveMon?.dynamax && maxMoves
+      ? activeReq.moves.map((m, i) => {
+          const mm = maxMoves[i]
+          if (!mm?.name) return m
+          const slug = mm.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+          return {
+            ...m,
+            move: getMoveDisplayName(slug, lang, mm.name),
+            type: mm.type,
+            category: mm.category,
+            basePower: mm.basePower,
+            accuracy: mm.accuracy,
+            priority: mm.priority,
+            shortDesc: mm.shortDesc,
+            disabled: Boolean(m.disabled || mm.disabled),
+          }
+        })
+      : activeReq?.moves
   const activeInspectedIdx =
     inspectedMove?.requestId === requestId ? inspectedMove.idx : null
   // Desktop hover/focus preview; a pinned ⓘ description stays until unpinned or the turn ends
@@ -102,9 +127,7 @@ export function BattleArenaControls({
     if (!pinnedActive) setInspectedMove({ requestId, idx })
   }
   const inspectedMoveData =
-    activeInspectedIdx !== null
-      ? (activeReq?.moves?.[activeInspectedIdx] ?? null)
-      : null
+    activeInspectedIdx !== null ? (moves?.[activeInspectedIdx] ?? null) : null
   const megaUsedInfoShown =
     megaUsed &&
     inspectedMove?.requestId === requestId &&
@@ -139,7 +162,7 @@ export function BattleArenaControls({
           ) : battleState.status === 'running' &&
             battleState.waitingForPlayer ? (
             <>
-              {!isForceSwitch && activeReq?.moves && (
+              {!isForceSwitch && moves && (
                 <div className={styles.movesSection}>
                   <div className={styles.sectionHead}>
                     <span className={styles.fieldLabel}>
@@ -175,7 +198,7 @@ export function BattleArenaControls({
                     )}
                   </div>
                   <div className={styles.moveGrid}>
-                    {activeReq.moves.map((m, idx) => {
+                    {moves.map((m, idx) => {
                       const c = TYPE_COLORS[m.type] ?? FALLBACK_TYPE_COLOR
                       const catLabel =
                         m.category === 'Physical'

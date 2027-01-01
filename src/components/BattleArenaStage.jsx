@@ -140,6 +140,14 @@ function CombatantHud({
             {statusLabel}
           </span>
         )}
+        {mon.dynamax && !mon.fainted && (
+          <span className={styles.dynamaxPill}>
+            {(mon.dynamaxTurns === 1
+              ? t.battle.dynamaxBadgeOne
+              : t.battle.dynamaxBadge
+            ).replace('{n}', mon.dynamaxTurns)}
+          </span>
+        )}
       </div>
       <div
         className={styles.hpTrack}

@@ -334,12 +334,48 @@ function enrichRequest(dex, req) {
       target: data?.target || 'normal',
     }
   })
+  const active = { ...req.active[0], moves: enrichedMoves }
+  // While Dynamaxed the request lists the Max Moves by id only; add name, type and power
+  const maxMoves = req.active[0].maxMoves?.maxMoves
+  if (maxMoves) {
+    active.maxMoves = {
+      maxMoves: maxMoves.map((mm, i) =>
+        enrichMaxMove(dex, mm, enrichedMoves[i]),
+      ),
+    }
+  }
   return {
     ...req,
-    active: [
-      { ...req.active[0], moves: enrichedMoves },
-      ...req.active.slice(1),
-    ],
+    active: [active, ...req.active.slice(1)],
+  }
+}
+
+// Max Move power comes from the base move; a few G-Max moves keep their own fixed power
+const FIXED_POWER_GMAX = new Set([
+  'gmaxdrumsolo',
+  'gmaxfireball',
+  'gmaxhydrosnipe',
+])
+function enrichMaxMove(dex, mm, base) {
+  const data = dex.moves.get(mm.move)
+  const baseData = base ? dex.moves.get(base.id || base.move) : null
+  const status = base?.category === 'Status'
+  let basePower = 0
+  if (!status) {
+    basePower = FIXED_POWER_GMAX.has(data.id)
+      ? data.basePower
+      : baseData?.maxMove?.basePower || data.basePower || 0
+  }
+  return {
+    ...mm,
+    id: data.id,
+    name: data.name,
+    type: (data?.type || 'Normal').toLowerCase(),
+    category: status ? 'Status' : base?.category || data.category,
+    basePower,
+    accuracy: true,
+    priority: base?.priority ?? 0,
+    shortDesc: data.shortDesc || data.desc || '',
   }
 }
 
@@ -738,6 +774,14 @@ export class BattleSession {
     }
   }
 
+  // Drop Dynamax (and the Gigantamax look) from a mon
+  _clearDynamax(mon) {
+    if (!mon?.dynamax) return
+    mon.dynamax = false
+    mon.dynamaxTurns = 0
+    if (mon.gmaxFrom) this._applyGmaxForm(mon, false)
+  }
+
   _monFromIdent(ident) {
     const { side, name } = parseIdent(ident)
     const sideObj = this.state.sides[side]
@@ -852,6 +896,14 @@ export class BattleSession {
     if (cmd === 'turn') {
       this._flushPendingCallouts()
       this.state.turn = Number(parts[2]) || this.state.turn + 1
+      // Dynamax lasts the turn it starts plus the next two
+      for (const id of ['p1', 'p2']) {
+        for (const m of this.state.sides[id].pokemon) {
+          if (m.dynamax && m.dynamaxTurn < this.state.turn) {
+            m.dynamaxTurns = Math.max(1, m.dynamaxTurns - 1)
+          }
+        }
+      }
       this._pushLog({ kind: 'turn', turn: this.state.turn })
       this.beatCounter += 1
       this._enqueueBeat(
@@ -915,6 +967,8 @@ export class BattleSession {
         mon.recalled = false
         mon.speed = null
       }
+      // Dynamax ends on switch-out (usually via -end just before); make sure it is gone
+      if (prevMon && prevMon !== nextMon) this._clearDynamax(prevMon)
       this.hasSentOut[side] = true
       this._pushLog({
         kind: 'switch',
@@ -1117,27 +1171,38 @@ export class BattleSession {
       return
     }
 
-    // Gigantamax only shows in |-start|...|Dynamax|Gmax; the species itself stays the same
+    // Dynamax: |-start|...|Dynamax| marks plain Dynamax, |Gmax marks Gigantamax
     if (
       (cmd === '-start' || cmd === '-end') &&
       (parts[3] || '').trim() === 'Dynamax'
     ) {
       const isGmax = cmd === '-start' && (parts[4] || '').trim() === 'Gmax'
       // Dynamax always affects the active mon; its label may be the base species name
-      const side = this.state.sides[parseIdent(parts[2]).side]
+      const sideId = parseIdent(parts[2]).side
+      const side = this.state.sides[sideId]
       const mon = side?.pokemon[side.activeIndex]
-      if (mon && (isGmax || (cmd === '-end' && mon.gmaxFrom))) {
-        this._applyGmaxForm(mon, isGmax)
-        this.beatCounter += 1
-        this._enqueueBeat(
-          {
-            type: 'transform',
-            side: parseIdent(parts[2]).side,
-            nonce: this.beatCounter,
-          },
-          BEAT_MS.transform,
-        )
+      if (!mon) return
+      if (cmd === '-start') {
+        mon.dynamax = true
+        mon.dynamaxTurns = 3
+        mon.dynamaxTurn = this.state.turn
+        if (isGmax) this._applyGmaxForm(mon, true)
+      } else {
+        // Switching out already ends Dynamax before the switch; skip a second revert
+        if (!mon.dynamax) return
+        this._clearDynamax(mon)
       }
+      this._pushLog({
+        kind: cmd === '-start' ? 'dynamax' : 'dynamaxEnd',
+        side: sideId,
+        dexNum: mon.dexNum,
+        species: mon.speciesName,
+      })
+      this.beatCounter += 1
+      this._enqueueBeat(
+        { type: 'transform', side: sideId, nonce: this.beatCounter },
+        BEAT_MS.transform,
+      )
       return
     }
 
@@ -1196,6 +1261,8 @@ export class BattleSession {
         mon.hpPct = 0
         mon.fainted = true
         mon.status = null
+        // A fainted mon sends no -end Dynamax line
+        this._clearDynamax(mon)
       }
       this._pushLog({
         kind: 'faint',
